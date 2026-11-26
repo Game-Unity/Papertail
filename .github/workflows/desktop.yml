@@ -61,7 +61,7 @@ jobs:
           NOTARIZED: ${{ github.event_name != 'pull_request' && vars.MAC_SIGNING != 'off' && secrets.MAC_CERTIFICATE != '' && secrets.APPLE_API_KEY != '' }}
         run: |
           set -e
-          for app in desktop/dist/out/mac-arm64/Notedrop.app desktop/dist/out/mac/Notedrop.app; do
+          for app in desktop/dist/out/mac-arm64/Papertail.app desktop/dist/out/mac/Papertail.app; do
             if [ "$SIGNED" != true ]; then
               # No signing secrets (pull requests): electron-builder leaves only the linker's ad hoc
               # signature on the binaries, which --strict rejects. Seal the bundle ad hoc so the check
@@ -81,7 +81,7 @@ jobs:
             fi
           done
           if [ "$NOTARIZED" = true ]; then
-            for dmg in desktop/dist/out/Notedrop-mac-*.dmg; do
+            for dmg in desktop/dist/out/Papertail-mac-*.dmg; do
               xcrun stapler validate "$dmg"
               spctl --assess --type open --context context:primary-signature --verbose=4 "$dmg"
             done
@@ -98,7 +98,7 @@ jobs:
         with:
           name: notedrop-${{ runner.os }}
           path: |
-            desktop/dist/out/Notedrop-*
+            desktop/dist/out/Papertail-*
             desktop/dist/out/latest*.yml
           if-no-files-found: error
           retention-days: 14
@@ -121,5 +121,5 @@ jobs:
         run: |
           # A tag with a dash (v2.5.0-beta.1) is a pre-release: normal users and the updaters skip it.
           pre=$([[ "$TAG" == *-* ]] && echo --prerelease || true)
-          gh release view "$TAG" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1 || gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --draft $pre --title "Notedrop ${TAG#v}" --notes "See CHANGELOG.md."
+          gh release view "$TAG" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1 || gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --draft $pre --title "Papertail ${TAG#v}" --notes "See CHANGELOG.md."
           gh release upload "$TAG" files/* --repo "$GITHUB_REPOSITORY" --clobber

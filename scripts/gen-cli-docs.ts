@@ -24,9 +24,9 @@ function flagRow(f: FlagSpec): string {
 }
 
 function commandSection(c: CommandSpec): string {
-  const out = [`### etude ${c.name}`, "", `<a id="${anchor(c.name)}"></a>`, "", c.summary];
+  const out = [`### papertail ${c.name}`, "", `<a id="${anchor(c.name)}"></a>`, "", c.summary];
   if (c.description) out.push("", c.description.trim());
-  out.push("", "```", `etude ${c.name}${c.args?.length ? " " + argsLabel(c) : ""}${flagsOf(c).length ? " [flags]" : ""}`, "```");
+  out.push("", "```", `papertail ${c.name}${c.args?.length ? " " + argsLabel(c) : ""}${flagsOf(c).length ? " [flags]" : ""}`, "```");
   const traits = [c.writes ? "writes" : "read-only", c.dryRun ? "`--dry-run`" : null, c.confirm ? "needs `--yes`" : null, c.noDb ? "no database" : null].filter(Boolean);
   out.push("", `*${traits.join(" · ")}*`);
   if (c.args?.length) {
@@ -38,9 +38,9 @@ function commandSection(c: CommandSpec): string {
     out.push("", "| Flag | Type | Description |", "| --- | --- | --- |");
     for (const f of flags) out.push(flagRow(f));
   }
-  if (c.dynamicFlags) out.push("", "Any other `--<field> VALUE` or `--<field>-file PATH` sets that field of the item (see `etude type show <type>` for field names).");
+  if (c.dynamicFlags) out.push("", "Any other `--<field> VALUE` or `--<field>-file PATH` sets that field of the item (see `papertail type show <type>` for field names).");
   if (c.output) out.push("", `Output: ${c.output}`);
-  if (c.examples?.length) out.push("", "```sh", ...c.examples, "```");
+  if (c.examples?.length) out.push("", "```sh", ...c.examples.map((e) => e.replace(/\b(?:papertail|notedrop|etude)(?=\s+(?:--|[a-z<]))/g, "papertail")), "```");
   return out.join("\n");
 }
 
@@ -55,7 +55,7 @@ export function generate(): string {
   out.push("", "### Command tree", "");
   for (const g of GROUPS) {
     const cmds = visible.filter((c) => c.name.startsWith(g.name + " "));
-    out.push(`- **${g.name}**: ${g.summary}${g.defaultVerb ? ` (\`etude ${g.name}\` alone runs \`${g.defaultVerb}\`)` : ""}`);
+    out.push(`- **${g.name}**: ${g.summary}${g.defaultVerb ? ` (\`papertail ${g.name}\` alone runs \`${g.defaultVerb}\`)` : ""}`);
     for (const c of cmds) out.push(`  - [\`${c.name}\`](#${anchor(c.name)}) ${c.summary}`);
   }
   const top = visible.filter((c) => !c.name.includes(" "));
@@ -70,7 +70,7 @@ export function generate(): string {
   for (const c of top) out.push("", commandSection(c));
   if (legacy.length) {
     out.push("", "## Other spellings", "", "Kept so older scripts keep working. Each takes the same arguments and flags as its target.", "", "| Command | Same as |", "| --- | --- |");
-    for (const c of legacy) out.push(`| \`etude ${c.name}\` | [\`etude ${c.aliasOf}\`](#${anchor(c.aliasOf!)}) |`);
+    for (const c of legacy) out.push(`| \`papertail ${c.name}\` | [\`papertail ${c.aliasOf}\`](#${anchor(c.aliasOf!)}) |`);
   }
   return out.join("\n") + "\n";
 }

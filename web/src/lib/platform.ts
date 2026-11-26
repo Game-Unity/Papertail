@@ -1,5 +1,5 @@
-// Where Notedrop is running, read from the Capacitor bridge when there is one (no Capacitor import).
-// Store rules follow from it. The store apps sell one thing, Notedrop Sync, through Apple In-App
+// Where Papertail is running, read from the Capacitor bridge when there is one (no Capacitor import).
+// Store rules follow from it. The store apps sell one thing, Papertail Sync, through Apple In-App
 // Purchase or Google Play Billing (lib/storekit.ts, prices from the store); everything else bought on etude.study stays out of
 // the apps: purchased decks show as a library only (no prices, no buy buttons, no links to buy), and
 // nothing points to the website to pay. The desktop app and the browser link to etude.study.

@@ -13,14 +13,14 @@ const version: string = JSON.parse(readFileSync(join(import.meta.dirname, "..", 
 
 const layouts = {
   linux: { from: "linux-unpacked", exe: "notedrop-desktop", resources: "resources" },
-  win32: { from: "win-unpacked", exe: "Notedrop.exe", resources: "resources" },
-  darwin: { from: join(process.arch === "arm64" ? "mac-arm64" : "mac", "Notedrop.app"), exe: join("Contents", "MacOS", "Notedrop"), resources: join("Contents", "Resources") },
+  win32: { from: "win-unpacked", exe: "Papertail.exe", resources: "resources" },
+  darwin: { from: join(process.arch === "arm64" ? "mac-arm64" : "mac", "Papertail.app"), exe: join("Contents", "MacOS", "Papertail"), resources: join("Contents", "Resources") },
 } as const;
 const layout = layouts[process.platform as keyof typeof layouts];
 if (!layout) throw new Error(`no packaged app for ${process.platform}`);
 
 const scratch = mkdtempSync(join(tmpdir(), "etude-smoke-"));
-const appDir = join(scratch, "Notedrop");
+const appDir = join(scratch, "Papertail");
 cpSync(join(OUT, layout.from), appDir, { recursive: true, verbatimSymlinks: true });
 const exe = join(appDir, layout.exe);
 const app = join(appDir, layout.resources, "app");
@@ -68,13 +68,13 @@ const out =
     ? execFileSync("cmd.exe", ["/d", "/c", launcher, "version"], { env: plainEnv, encoding: "utf8" })
     : execFileSync(launcher, ["version"], { env: plainEnv, encoding: "utf8" });
 check("the etude command runs the app's engine", JSON.parse(out).version === version);
-const notedropLauncher = join(app, "desktop", "bin", process.platform === "win32" ? "notedrop.cmd" : "notedrop");
-check("the notedrop launcher is there", existsSync(notedropLauncher));
-const notedropOut =
+const papertailLauncher = join(app, "desktop", "bin", process.platform === "win32" ? "papertail.cmd" : "papertail");
+check("the papertail launcher is there", existsSync(papertailLauncher));
+const papertailOut =
   process.platform === "win32"
-    ? execFileSync("cmd.exe", ["/d", "/c", notedropLauncher, "version"], { env: plainEnv, encoding: "utf8" })
-    : execFileSync(notedropLauncher, ["version"], { env: plainEnv, encoding: "utf8" });
-check("the notedrop command runs the app's engine", JSON.parse(notedropOut).version === version);
+    ? execFileSync("cmd.exe", ["/d", "/c", papertailLauncher, "version"], { env: plainEnv, encoding: "utf8" })
+    : execFileSync(papertailLauncher, ["version"], { env: plainEnv, encoding: "utf8" });
+check("the papertail command runs the app's engine", JSON.parse(papertailOut).version === version);
 
 // Kept when something fails, to look into.
 rmSync(scratch, { recursive: true, force: true });

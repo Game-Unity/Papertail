@@ -12,15 +12,15 @@ depends=('gtk3' 'nss' 'alsa-lib' 'libxss' 'libxtst' 'xdg-utils')
 provides=('notedrop' 'etude')
 # Prebuilt: stripping Electron's binaries can break them.
 options=('!strip' '!debug')
-source=("etude-$pkgver.deb::https://github.com/Game-Unity/Notedrop/releases/download/v$pkgver/Notedrop-linux-amd64.deb")
+source=("etude-$pkgver.deb::https://github.com/Game-Unity/Notedrop/releases/download/v$pkgver/Papertail-linux-amd64.deb")
 sha256sums=('SKIP')
 
 package() {
   bsdtar -xf data.tar.xz -C "$pkgdir"
   # Updates come with the system's (yay -Syu); the app says so instead of downloading them.
-  echo pacman > "$pkgdir/opt/Notedrop/resources/package-type"
+  echo pacman > "$pkgdir/opt/Papertail/resources/package-type"
   install -d "$pkgdir/usr/bin"
-  ln -s /opt/Notedrop/resources/app/desktop/bin/etude "$pkgdir/usr/bin/etude"
-  ln -s /opt/Notedrop/resources/app/desktop/bin/notedrop "$pkgdir/usr/bin/notedrop"
-  install -Dm644 "$pkgdir/opt/Notedrop/resources/app/LICENSE" "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+  ln -s /opt/Papertail/resources/app/desktop/bin/etude "$pkgdir/usr/bin/etude"
+  ln -s /opt/Papertail/resources/app/desktop/bin/papertail "$pkgdir/usr/bin/papertail"
+  install -Dm644 "$pkgdir/opt/Papertail/resources/app/LICENSE" "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
 }

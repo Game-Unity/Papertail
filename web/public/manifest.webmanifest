@@ -1,12 +1,11 @@
 {
-  "name": "Notedrop",
-  "short_name": "Notedrop",
+  "name": "Papertail",
+  "short_name": "Papertail",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#000000",
-  "theme_color": "#000000",
+  "background_color": "#1c1c1c",
+  "theme_color": "#1c1c1c",
   "icons": [
-    { "src": "/notedrop-apple-touch-icon.png", "sizes": "180x180", "type": "image/png" },
-    { "src": "/notedrop-icon-512.png", "sizes": "512x512", "type": "image/png" }
+    { "src": "/icon-512.png?v=13", "sizes": "512x512", "type": "image/png", "purpose": "any" }
   ]
 }

@@ -26,9 +26,9 @@ if [ -f "$APPARMOR_PROFILE_DEST" ]; then
   rm -f "$APPARMOR_PROFILE_DEST"
 fi
 # Etude: remove the etude command if it's the app's.
+if [ "`readlink /usr/bin/papertail`" = '/opt/${sanitizedProductName}/resources/app/desktop/bin/papertail' ]; then
+    rm -f /usr/bin/papertail
+fi
 if [ "`readlink /usr/bin/etude`" = '/opt/${sanitizedProductName}/resources/app/desktop/bin/etude' ]; then
     rm -f /usr/bin/etude
-fi
-if [ "`readlink /usr/bin/notedrop`" = '/opt/${sanitizedProductName}/resources/app/desktop/bin/notedrop' ]; then
-    rm -f /usr/bin/notedrop
 fi

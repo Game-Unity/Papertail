@@ -98,7 +98,7 @@ export async function checkForUpdates(): Promise<UpdateState> {
 export async function restartToUpdate(): Promise<boolean> {
   if (state.mode === "store" || !state.ready) return false;
   if (!dataPaths) {
-    set({ error: "The update can't install because the Notedrop data directory isn't known." });
+    set({ error: "The update can't install because the Papertail data directory isn't known." });
     return false;
   }
   try {

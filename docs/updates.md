@@ -2,7 +2,7 @@
 
 Notedrop has three update owners. A source checkout retains the Git updater and fast-forwards only its `origin` when `origin` is exactly `Game-Unity/Notedrop`. A GitHub-distributed packaged desktop app reads electron-builder update metadata from the `Game-Unity/Notedrop` GitHub releases. A Microsoft Store build has all internal update controls disabled and is updated only by the Store. The Etude website, Account, Sync and Market remain external upstream services, but they are not update sources.
 
-The staged desktop package contains an immutable `notedrop.distribution` marker. GitHub packages use `github`, Store packages use `microsoft-store`, and source development remains `development`. Store builds do not initialize electron-updater, schedule update checks, expose update notices, or run the `/api/update` and `notedrop update` paths. The About page still reads its version from the normal server settings.
+The staged desktop package contains an immutable `notedrop.distribution` marker. GitHub packages use `github`, Store packages use `microsoft-store`, and source development remains `development`. Store builds do not initialize electron-updater, schedule update checks, expose update notices, or run the `/api/update` and `papertail update` paths. The About page still reads its version from the normal server settings.
 
 ## Desktop identities and migration
 
@@ -23,7 +23,7 @@ If an update fails, Notedrop restores the old Git commit, reruns the dependency 
 Stop the running server, then restore an update snapshot:
 
 ```sh
-notedrop db restore ~/.notedrop/update-backups/update-<version>-<timestamp> --yes
+papertail db restore ~/.notedrop/update-backups/update-<version>-<timestamp> --yes
 ```
 
 The current database and data files are backed up again before restoration. The restored database must pass SQLite integrity checking. Restore does not delete the previous snapshot.

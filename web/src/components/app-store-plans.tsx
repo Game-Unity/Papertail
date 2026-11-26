@@ -1,4 +1,4 @@
-// Notedrop Sync plans from the store, in the iOS app (App Store) and the Android app (Google Play), via
+// Papertail Sync plans from the store, in the iOS app (App Store) and the Android app (Google Play), via
 // lib/storekit.ts. Prices, names and periods come from the store, localized for the person's country;
 // nothing here is hard-coded. Apple asks for the plan's name, length and price, the auto-renewal
 // terms, Terms and Privacy links, and a way to restore purchases next to the buy button (App Store

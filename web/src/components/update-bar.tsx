@@ -20,9 +20,9 @@ export const versionOf = (st: UpdateStatus) => (st.kind === "git" ? `${st.versio
 const behindOf = (st: UpdateStatus) => (st.kind === "git" ? st.behind : st.kind === "desktop" && st.mode === "self" ? (st.ready ? 1 : 0) : st.latest ? 1 : 0);
 const DOWNLOAD = "https://github.com/Game-Unity/Notedrop/releases/latest";
 
-/** The news in a few words: "3 updates available", "Notedrop 2.5.1 is out", "Notedrop 2.5.1 is ready". */
+/** The news in a few words: "3 updates available", "Papertail 2.5.1 is out", "Papertail 2.5.1 is ready". */
 const headline = (st: UpdateStatus) =>
-  st.kind === "git" ? (st.behind === 1 ? "1 update available" : `${st.behind} updates available`) : st.kind === "desktop" && st.ready ? `Notedrop ${st.latest} is ready` : `Notedrop ${st.latest} is out`;
+  st.kind === "git" ? (st.behind === 1 ? "1 update available" : `${st.behind} updates available`) : st.kind === "desktop" && st.ready ? `Papertail ${st.latest} is ready` : `Papertail ${st.latest} is out`;
 
 /** In the desktop app: its own updater, or (link, system) the engine's check worded for how this copy updates. */
 async function fetchStatus(force: boolean): Promise<UpdateStatus> {
@@ -67,7 +67,7 @@ async function update(onDone?: () => void) {
       return;
     }
     if (!r.restarting) {
-      toast.success(`Updated to ${r.to}`, { description: "Restart Notedrop to run the new version." });
+      toast.success(`Updated to ${r.to}`, { description: "Restart Papertail to run the new version." });
       onDone?.();
       set({ phase: "idle" });
       await check();
@@ -85,7 +85,7 @@ async function update(onDone?: () => void) {
         }
       } catch {}
     }
-    toast.error("Notedrop hasn't come back yet", { description: "The update finished; reload the page in a moment." });
+    toast.error("Papertail hasn't come back yet", { description: "The update finished; reload the page in a moment." });
     set({ phase: "idle" });
   } catch (e) {
     toast.error("Update failed", { description: (e as Error).message.slice(0, 400) });
@@ -119,7 +119,7 @@ export function useUpdater() {
 function DesktopDetails({ st }: { st: Extract<UpdateStatus, { kind: "desktop" }> }) {
   const text =
     st.mode === "self"
-      ? "Restart Notedrop to finish. A safety backup is created before the installer starts."
+      ? "Restart Papertail to finish. A safety backup is created before the installer starts."
       : st.mode === "system"
         ? "It comes with your system's updates (on Arch: yay -Syu)."
         : "Download it and install it over this one. Your collection stays as it is.";
@@ -148,7 +148,7 @@ function UpdateDetails({ st, onUpdate }: { st: UpdateStatus; onUpdate(): void })
   if (st.kind !== "git")
     return (
       <div className="px-4 py-3 text-sm">
-        <div className="font-medium">Notedrop {st.latest} is out</div>
+        <div className="font-medium">Papertail {st.latest} is out</div>
         <div className="mt-1 text-xs text-muted-foreground">This copy wasn't installed from git, so it can't update itself. Download the new version from GitHub.</div>
         <Button size="sm" className="mt-3" asChild>
           <a href={st.url} target="_blank" rel="noreferrer">
@@ -177,7 +177,7 @@ function UpdateDetails({ st, onUpdate }: { st: UpdateStatus; onUpdate(): void })
         {st.behind > st.incoming.length && <li className="py-1 text-muted-foreground">and {st.behind - st.incoming.length} more</li>}
       </ul>
       <div className="flex items-center justify-between gap-3 border-t px-4 py-3">
-        <span className="text-xs text-muted-foreground">{st.blocked ?? (st.canRestart ? "Takes about a minute." : "Restart Notedrop afterwards.")}</span>
+        <span className="text-xs text-muted-foreground">{st.blocked ?? (st.canRestart ? "Takes about a minute." : "Restart Papertail afterwards.")}</span>
         <Button size="sm" className="shrink-0" disabled={!!st.blocked} onClick={onUpdate}>
           Update
         </Button>
@@ -196,7 +196,7 @@ export function SidebarUpdate({ collapsed }: { collapsed: boolean }) {
   const [open, setOpen] = useState(false);
   if (!st || (!behind && !busy)) return null;
   const count = st.kind === "git" ? String(st.behind) : null;
-  const label = busy ? (phase === "updating" ? "Updating…" : "Restarting…") : st.kind === "git" ? "Update Notedrop" : headline(st);
+  const label = busy ? (phase === "updating" ? "Updating…" : "Restarting…") : st.kind === "git" ? "Update Papertail" : headline(st);
   const aria = busy ? label : st.kind === "git" ? `Update available: ${st.behind} new commit${st.behind === 1 ? "" : "s"}` : label;
   const button = (
     <button
@@ -258,7 +258,7 @@ export function useUpdateDot() {
   return internalUpdatesAvailable() && (behind > 0 || busy);
 }
 
-/** Settings → About: whether Notedrop is current, and "Check for updates" / "Review update". */
+/** Settings → About: whether Papertail is current, and "Check for updates" / "Review update". */
 export function UpdateSettingsRow() {
   const { st, phase, busy, behind } = useUpdater();
   if (!internalUpdatesAvailable()) return null;
@@ -282,7 +282,7 @@ export function UpdateSettingsRow() {
         ) : st.kind === "desktop" && st.mode === "self" && st.latest ? (
           <>
             <Loader2 className="size-3.5 animate-spin text-muted-foreground" />
-            Downloading Notedrop {st.latest}… {st.percent ?? 0}%
+            Downloading Papertail {st.latest}… {st.percent ?? 0}%
           </>
         ) : st.checkError ? (
           <span className="text-muted-foreground">Couldn't check: {st.checkError}</span>

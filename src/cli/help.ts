@@ -64,6 +64,6 @@ export function commandHelp(c: CommandSpec): string {
   const traits = [c.writes ? "writes" : "read-only", c.dryRun ? "supports --dry-run" : null, c.confirm ? "needs --yes" : null].filter(Boolean);
   out.push("", `(${traits.join(", ")})`);
   if (c.output) out.push("", `Output: ${c.output}`);
-  if (c.examples?.length) out.push("", "Examples:", ...c.examples.map((e) => `  ${e.replace(/^etude\b/, CLI)}`));
+  if (c.examples?.length) out.push("", "Examples:", ...c.examples.map((e) => `  ${e.replace(/\b(?:papertail|notedrop|etude)(?=\s+(?:--|[a-z<]))/g, CLI)}`));
   return out.join("\n") + "\n";
 }

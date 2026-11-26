@@ -175,7 +175,7 @@ export function DeckTree({ deckName, dataKey }: { deckName: string; dataKey: num
   if (!deckName || (!activeDeck && !deckError && decks)) return null;
 
   return (
-    <nav id="notedrop-tree" className="nd-tree-shell" aria-label="Deck navigation">
+    <nav id="Papertail-tree" className="nd-tree-shell" aria-label="Deck navigation">
       {deckError ? (
         <p role="alert" className="nd-tree-error">Deck navigation could not be loaded: {deckError}</p>
       ) : !decks || !root || !activeDeck ? (

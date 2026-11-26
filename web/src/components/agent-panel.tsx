@@ -1,4 +1,4 @@
-// "Ask Notedrop": the assistant's side panel. The panel pushes the page on desktop and is a full-screen sheet on phones; the launcher lives in the sidebar dock.
+// "Ask Papertail": the assistant's side panel. The panel pushes the page on desktop and is a full-screen sheet on phones; the launcher lives in the sidebar dock.
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { ArrowUp, Ban, CalendarCheck, Check, ChevronDown, ChevronLeft, ChevronRight, CornerDownRight, Ellipsis, FileText, FileUp, FolderTree, ImageIcon, Loader2, Package, Palette, Pencil, Plus, RotateCcw, Settings2, Square, SquarePen, Trash2, X } from "lucide-react";
 import { toast } from "sonner";
@@ -456,7 +456,7 @@ export function AgentPanel({ width, setWidth, onClose, onChanged, embedded }: { 
     <div
       ref={panel}
       role="complementary"
-      aria-label="Ask Notedrop"
+      aria-label="Ask Papertail"
       data-agent-panel
       className={cn(
         "flex flex-col bg-background text-foreground",
@@ -557,7 +557,7 @@ export function AgentPanel({ width, setWidth, onClose, onChanged, embedded }: { 
             <div className="mt-auto flex flex-col items-start gap-3 pb-2">
               <Logo className="size-11" />
               <p className="text-[17px] font-semibold tracking-tight">Set up an AI provider first</p>
-              <p className="text-[13px] text-muted-foreground">Ask Notedrop uses the model you connect in Settings: your ChatGPT plan, an API key, or a local server.</p>
+              <p className="text-[13px] text-muted-foreground">Ask Papertail uses the model you connect in Settings: your ChatGPT plan, an API key, or a local server.</p>
               <Button size="sm" variant="outline" onClick={openAiSettings}>
                 Settings → AI
               </Button>
@@ -614,7 +614,7 @@ export function AgentPanel({ width, setWidth, onClose, onChanged, embedded }: { 
                 addFiles(files);
               }
             }}
-            placeholder="Ask Notedrop…"
+            placeholder="Ask Papertail…"
             aria-label="Message"
             className="block max-h-52 min-h-11 w-full resize-none bg-transparent px-3 pt-3 pb-1.5 text-sm text-foreground leading-normal outline-none placeholder:text-muted-foreground [field-sizing:content] max-sm:text-base"
           />

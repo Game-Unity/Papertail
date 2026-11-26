@@ -1,5 +1,5 @@
 // Applies theme variables, shadcn's dark class, the color scheme and a localStorage copy that
-// index.html applies before the first paint. NoteDrop keeps the browser theme-color fixed.
+// index.html applies before the first paint. Papertail keeps the browser theme-color fixed.
 import { useEffect, useState } from "react";
 import { BUILTIN_THEMES, DEFAULT_THEME, themeCss, type Scheme, type Theme } from "../../../src/core/themes.ts";
 import { api } from "@/lib/api";

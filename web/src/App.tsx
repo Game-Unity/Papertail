@@ -283,7 +283,7 @@ export function App() {
     const deck = params.get("deck") ?? undefined;
     const q = params.get("q") ?? undefined;
     const card = params.get("card") ? Number(params.get("card")) : undefined;
-    const title = params.get("title") ?? (deck ? deck.split("::").pop()! : q ? q : "Notedrop");
+    const title = params.get("title") ?? (deck ? deck.split("::").pop()! : q ? q : "Papertail");
     return (
       <TooltipProvider delayDuration={300}>
         <EmbedStudy scope={{ deck, q }} limit={Math.max(1, Number(params.get("n") ?? 10))} cardId={card} title={title} />
@@ -350,7 +350,7 @@ export function App() {
     const btn = (
       <button
         onClick={toggleChat}
-        aria-label="Ask Notedrop"
+        aria-label="Ask Papertail"
         data-agent-launcher
         className={cn(
           "flex h-8 items-center gap-2.5 rounded-md text-sm text-muted-foreground transition-colors hover:bg-sidebar-accent hover:text-foreground",
@@ -359,14 +359,14 @@ export function App() {
         )}
       >
         <Sparkles className={cn("size-4 shrink-0", agent.open && "text-highlight")} />
-        {!collapsed && !phone && <span className="nd-primary-sidebar-label whitespace-nowrap">Ask Notedrop</span>}
+        {!collapsed && !phone && <span className="nd-primary-sidebar-label whitespace-nowrap">Ask Papertail</span>}
       </button>
     );
     return (
       <Tooltip>
         <TooltipTrigger asChild>{btn}</TooltipTrigger>
         <TooltipContent side="right">
-          Ask Notedrop <span className="opacity-60">· {AGENT_SHORTCUT}</span>
+          Ask Papertail <span className="opacity-60">· {AGENT_SHORTCUT}</span>
         </TooltipContent>
       </Tooltip>
     );
@@ -396,7 +396,7 @@ export function App() {
             <div className={cn("nd-primary-sidebar-header mb-6 flex h-8 items-center", collapsed || phone ? "justify-center" : "justify-between pl-2")}>
               {!collapsed && !phone && (
                 <div className="nd-primary-sidebar-brand flex h-8 items-center gap-2.5 rounded-md px-2 text-sm text-muted-foreground">
-                  <Logo className="size-4 shrink-0" />
+                  <Logo className="size-[17px] shrink-0" />
                   <Wordmark className="whitespace-nowrap" />
                 </div>
               )}

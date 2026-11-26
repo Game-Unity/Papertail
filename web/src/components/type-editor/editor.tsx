@@ -471,7 +471,7 @@ export function TypeEditor({ id, previewHost, previewFooterHost, sampleHost }: {
 
       {saved?.builtin && (
         <p className="text-sm text-muted-foreground">
-          This is a built-in type. Saving makes it your own version: Notedrop updates won't replace it, and you can reset it to the shipped version at any time.
+          This is a built-in type. Saving makes it your own version: Papertail updates won't replace it, and you can reset it to the shipped version at any time.
         </p>
       )}
 
@@ -705,7 +705,7 @@ export function TypeEditor({ id, previewHost, previewFooterHost, sampleHost }: {
           <AlertDialogHeader>
             <AlertDialogTitle>Make {saved?.name} your own?</AlertDialogTitle>
             <AlertDialogDescription>
-              Saving replaces the built-in version for every item that uses it{items ? ` (${items} item${items === 1 ? "" : "s"})` : ""}. Later Notedrop updates won't change your version. You can reset to the shipped version at any time.
+              Saving replaces the built-in version for every item that uses it{items ? ` (${items} item${items === 1 ? "" : "s"})` : ""}. Later Papertail updates won't change your version. You can reset to the shipped version at any time.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

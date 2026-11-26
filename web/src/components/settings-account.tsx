@@ -1,4 +1,4 @@
-// Settings → Account: the optional Notedrop account. Sign in by email code or passkey; then passkeys,
+// Settings → Account: the optional Papertail account. Sign in by email code or passkey; then passkeys,
 // devices, email, data export and deletion. Selling lives in the Market.
 import { useCallback, useEffect, useId, useState } from "react";
 import type { ReactNode } from "react";
@@ -64,7 +64,7 @@ export function AccountSection() {
     <Section
       id="account"
       title="Account"
-      description="Optional. An Etude account provides Sync and decks from the paid Etude Market. Notedrop works without one."
+      description="Optional. An Etude account provides Sync and decks from the paid Etude Market. Papertail works without one."
     >
       {!st && !loadError && (
         <Block>
@@ -279,7 +279,7 @@ function Passkeys({ rpId, guarded }: { rpId?: string; guarded: Guarded }) {
   return (
     <Block
       title="Passkeys"
-      description={here ? "Sign in with your fingerprint, face or device PIN instead of an email code." : isNativeApp() ? NATIVE_COPY.passkeysElsewhere : `Passkeys for this Etude account belong to ${rpId ?? "the server"}, so they can be added from Notedrop or etude.study.`}
+      description={here ? "Sign in with your fingerprint, face or device PIN instead of an email code." : isNativeApp() ? NATIVE_COPY.passkeysElsewhere : `Passkeys for this Etude account belong to ${rpId ?? "the server"}, so they can be added from Papertail or etude.study.`}
       aside={here ? (
         <Button variant="outline" size="sm" className="h-10 gap-1.5 md:h-8" onClick={() => void guarded("add a passkey", async () => {
           const o = await account.passkeyRegisterOptions();

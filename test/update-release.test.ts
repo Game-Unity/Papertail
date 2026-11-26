@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 
 const read = (path: string) => readFileSync(path, "utf8");
 
-test("desktop update and release configuration is fixed to Notedrop", () => {
+test("desktop update and release configuration is fixed to Papertail", () => {
   const build = read("desktop/build.ts");
   const storeBuild = read("scripts/build-store.ts");
   const updates = read("desktop/updates.ts");
@@ -48,9 +48,10 @@ test("Microsoft Store builds suppress every updater surface but keep the About v
 
 test("desktop package keeps compatibility names without using them as release identity", () => {
   const pkg = JSON.parse(read("desktop/package.json"));
-  assert.equal(pkg.productName, "Notedrop");
+  assert.equal(pkg.productName, "Papertail");
   assert.equal(pkg.name, "notedrop-desktop");
   const root = JSON.parse(read("package.json"));
-  assert.equal(root.bin.notedrop, "./bin/notedrop.js");
+  assert.equal(root.bin.papertail, "./bin/papertail.js");
   assert.equal(root.bin.etude, "./bin/etude.js");
+  assert.equal(root.bin.notedrop, undefined);
 });

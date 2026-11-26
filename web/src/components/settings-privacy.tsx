@@ -47,7 +47,7 @@ export function PrivacySection() {
         aside={<BigSwitch id="privacy-usage" checked={prefs?.usageStats ?? false} disabled={!prefs} onCheckedChange={(v) => void set({ usageStats: v })} />}
       />
       {prefs && !active && (
-        <Block description="This copy of Notedrop isn't sending either right now (ETUDE_TELEMETRY=0, or an etude serve started outside the app). The switches apply wherever this collection opens in the app." />
+        <Block description="This copy of Papertail isn't sending either right now (ETUDE_TELEMETRY=0, or an etude serve started outside the app). The switches apply wherever this collection opens in the app." />
       )}
     </Section>
   );

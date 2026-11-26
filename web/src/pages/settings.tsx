@@ -192,7 +192,7 @@ export function SettingsPage() {
                     <Wordmark className="text-[1.35rem] leading-none" />
                     <div className="mt-0.5 text-xs text-muted-foreground">Based on Etude</div>
                     <p className="mt-1 text-xs text-muted-foreground">
-                      Notedrop is an open-source fork of Etude focused on improving the interface and workflows. It builds on Etude’s platform, including its accounts, Sync, and Market.
+                      Papertail is an open-source fork of Etude focused on improving the interface and workflows. It builds on Etude’s platform, including its accounts, Sync, and Market.
                     </p>
                     <div className="mt-1 text-xs text-muted-foreground">
                       Version <span className="font-mono text-[12px] text-foreground/90">{saved.version ?? "unknown"}</span> · FSRS-6 · AGPL-3.0
@@ -210,12 +210,12 @@ export function SettingsPage() {
                   ))}
                 </div>
                 {!serverless() && internalUpdatesAvailable() && <p className="text-xs text-muted-foreground">
-                  From a terminal: <code className="rounded bg-muted px-1 py-0.5 font-mono text-[11.5px] text-foreground/85">notedrop update --check</code>
+                  From a terminal: <code className="rounded bg-muted px-1 py-0.5 font-mono text-[11.5px] text-foreground/85">papertail update --check</code>
                 </p>}
               </Block>
               <Block
                 title="First-run setup"
-                description="The questions Notedrop asks on a new install: AI grading, Sync, and something to start with. Your decks stay as they are."
+                description="The questions Papertail asks on a new install: AI grading, Sync, and something to start with. Your decks stay as they are."
                 stackAside
                 aside={
                   <Button variant="outline" size="sm" className="h-10 gap-1.5 md:h-8" onClick={() => window.dispatchEvent(new Event(ONBOARDING_EVENT))}>

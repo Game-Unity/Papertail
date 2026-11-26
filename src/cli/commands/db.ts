@@ -86,7 +86,7 @@ command({
   writes: true,
   confirm: true,
   noDb: true,
-  examples: ["notedrop db restore ~/.notedrop/backups/etude-20261020-190000.db --yes", "notedrop db restore ~/.notedrop/update-backups/update-1.0.0-20261020-190000 --yes"],
+  examples: ["papertail db restore ~/.notedrop/backups/etude-20261020-190000.db --yes", "papertail db restore ~/.notedrop/update-backups/update-1.0.0-20261020-190000 --yes"],
   output: "{ restored, previous, from? }",
   async run(ctx) {
     const src = resolve(ctx.args.backup);

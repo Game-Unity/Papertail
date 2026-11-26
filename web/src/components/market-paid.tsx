@@ -311,8 +311,8 @@ export function SellingView() {
       {!c || c.setupRequired ? (
         <div className="rounded-xl border p-5" data-creator-setup={c ? "again" : "new"}>
           <h3 className="text-base font-semibold">{c ? "Set up selling again" : "Sell your decks"}</h3>
-          {c && <p className="mt-2 max-w-prose rounded-lg border border-warning/40 bg-warning/10 px-3 py-2 text-sm text-foreground/90" data-setup-again>Notedrop now sells through your own Stripe account, so your earlier payout setup no longer works. Set it up once more; your decks stay as they are.</p>}
-          <p className="mt-2 max-w-prose text-sm text-muted-foreground">You sell through your own Stripe account. Set a price of US$5 or more; Stripe's processing fee comes out of each sale and Notedrop keeps 20%. Refunds, disputes and your own sales tax are yours to handle, and payouts follow your Stripe settings. Open to creators in the US, Canada, the UK, the EEA and Switzerland.</p>
+          {c && <p className="mt-2 max-w-prose rounded-lg border border-warning/40 bg-warning/10 px-3 py-2 text-sm text-foreground/90" data-setup-again>Papertail now sells through your own Stripe account, so your earlier payout setup no longer works. Set it up once more; your decks stay as they are.</p>}
+          <p className="mt-2 max-w-prose text-sm text-muted-foreground">You sell through your own Stripe account. Set a price of US$5 or more; Stripe's processing fee comes out of each sale and Papertail keeps 20%. Refunds, disputes and your own sales tax are yours to handle, and payouts follow your Stripe settings. Open to creators in the US, Canada, the UK, the EEA and Switzerland.</p>
           <div className="mt-4 flex flex-wrap items-end gap-2">
             <label className="flex flex-col gap-1.5 text-xs font-medium text-muted-foreground">
               Where you live or your business is registered
@@ -328,7 +328,7 @@ export function SellingView() {
               {busy === "start" ? <Loader2 className="size-4 animate-spin" /> : <ExternalLink className="size-4" />} Set up with Stripe
             </Button>
           </div>
-          <p className="mt-3 max-w-prose text-xs text-muted-foreground">Stripe verifies your identity and holds your bank details; Notedrop never sees them.</p>
+          <p className="mt-3 max-w-prose text-xs text-muted-foreground">Stripe verifies your identity and holds your bank details; Papertail never sees them.</p>
         </div>
       ) : null}
       {c && (
@@ -336,7 +336,7 @@ export function SellingView() {
           <div className="grid gap-3 sm:grid-cols-3" data-sales>
             <Stat label="Stripe account" value={c.setupRequired ? "Set up again" : c.chargesEnabled ? "Ready to sell" : c.detailsSubmitted ? "Under review by Stripe" : "Setup not finished"} tone={c.chargesEnabled && !c.setupRequired ? "ok" : "warn"} />
             <Stat label="Sales" value={String(state.sales?.totals.count ?? 0)} />
-            <Stat label="Your earnings" value={money(state.sales?.totals.earnings ?? 0)} sub={state.sales?.totals.gross ? `of ${money(state.sales.totals.gross)} gross, before Stripe's fees` : "after Notedrop's 20%, before Stripe's fees"} />
+            <Stat label="Your earnings" value={money(state.sales?.totals.earnings ?? 0)} sub={state.sales?.totals.gross ? `of ${money(state.sales.totals.gross)} gross, before Stripe's fees` : "after Papertail's 20%, before Stripe's fees"} />
           </div>
           <div className="flex flex-wrap gap-2">
             {!c.setupRequired && !c.chargesEnabled && <Button variant="outline" size="sm" className="h-10 gap-1.5 md:h-8" onClick={() => void act("onb", async () => openOutside((await account.onboarding()).url))}><ExternalLink className="size-4" />Finish Stripe setup</Button>}
@@ -377,7 +377,7 @@ export function SellingView() {
           {state.sales && state.sales.sales.length > 0 && (
             <div className="overflow-hidden rounded-xl border">
               <table className="w-full text-sm">
-                <thead className="bg-muted/40 text-xs text-muted-foreground"><tr><th className="px-3 py-2 text-left font-medium">Date</th><th className="px-3 py-2 text-left font-medium">Deck</th><th className="px-3 py-2 text-right font-medium">Price</th><th className="px-3 py-2 text-right font-medium" title="After Notedrop's 20%, before Stripe's processing fee">Yours</th></tr></thead>
+                <thead className="bg-muted/40 text-xs text-muted-foreground"><tr><th className="px-3 py-2 text-left font-medium">Date</th><th className="px-3 py-2 text-left font-medium">Deck</th><th className="px-3 py-2 text-right font-medium">Price</th><th className="px-3 py-2 text-right font-medium" title="After Papertail's 20%, before Stripe's processing fee">Yours</th></tr></thead>
                 <tbody>
                   {state.sales.sales.map((s) => (
                     <tr key={s.order} className="border-t">
@@ -389,7 +389,7 @@ export function SellingView() {
                   ))}
                 </tbody>
               </table>
-              <div className="border-t px-3 py-2 text-xs text-muted-foreground">Yours: after Notedrop's 20%, before Stripe's processing fee.</div>
+              <div className="border-t px-3 py-2 text-xs text-muted-foreground">Yours: after Papertail's 20%, before Stripe's processing fee.</div>
             </div>
           )}
         </>
@@ -445,7 +445,7 @@ function ChangesNote({ l, busy, onEdit, onWithdraw }: { l: Listing; busy: boolea
         {r.changed.includes("cover") && <PrivateCover url={r.cover} className="h-10 w-16 shrink-0" />}
         <div className="min-w-0 flex-1">
           <div className="font-medium text-warning">Changes waiting for review</div>
-          <div className="text-foreground/80">New {what}{detail}. Buyers still see the approved page until the Notedrop team approves this.</div>
+          <div className="text-foreground/80">New {what}{detail}. Buyers still see the approved page until the Papertail team approves this.</div>
         </div>
         <div className="flex shrink-0 gap-1.5">
           <Button variant="outline" size="sm" className="h-9 md:h-7" disabled={busy} onClick={onEdit}>Edit</Button>
@@ -509,7 +509,7 @@ function EditListingDialog({ listing, onClose, onDone }: { listing: Listing; onC
     try {
       if (Object.keys(patch).length) await account.updateListing(listing.id, patch);
       if (cover) await account.setCover(listing.id, { type: cover.type, data: cover.data });
-      toast.success(reviewed ? "Changes sent for review" : "Listing updated", reviewed ? { description: "Buyers see the approved page until the Notedrop team approves them." } : undefined);
+      toast.success(reviewed ? "Changes sent for review" : "Listing updated", reviewed ? { description: "Buyers see the approved page until the Papertail team approves them." } : undefined);
       onDone();
     } catch (e) {
       setError(msg(e));
@@ -524,7 +524,7 @@ function EditListingDialog({ listing, onClose, onDone }: { listing: Listing; onC
           <DialogTitle>Edit {listing.name}</DialogTitle>
           <DialogDescription>
             {reviewed
-              ? "Every change to a deck on the Market is checked by the Notedrop team first. Until it's approved, buyers see the page as it is now."
+              ? "Every change to a deck on the Market is checked by the Papertail team first. Until it's approved, buyers see the page as it is now."
               : "This listing hasn't been on sale yet, so changes apply right away. It's reviewed when you submit it."}
           </DialogDescription>
         </DialogHeader>
@@ -610,7 +610,7 @@ function NewListingDialog({ onClose, onCreated }: { onClose(): void; onCreated()
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
           <DialogTitle>List a deck</DialogTitle>
-          <DialogDescription>Notedrop exports the deck as it is now. Buyers get later versions you upload, after review.</DialogDescription>
+          <DialogDescription>Papertail exports the deck as it is now. Buyers get later versions you upload, after review.</DialogDescription>
         </DialogHeader>
         <div className="flex flex-col gap-4">
           <label className="flex flex-col gap-1.5 text-xs font-medium text-muted-foreground">

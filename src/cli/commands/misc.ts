@@ -84,7 +84,7 @@ command({
   flags: [{ name: "check", type: "boolean", description: "Only check for new commits; change nothing." }],
   noDb: true,
   writes: true,
-  examples: ["notedrop update --check", "notedrop update"],
+  examples: ["papertail update --check", "papertail update"],
   output: "--check: { kind: git|package, version, commit, behind, incoming: [{ sha, date, subject }], blocked? } · otherwise { result: updated|current, from, to, commits, steps }",
   async run(ctx) {
     const { applyUpdate, updateStatus, UpdateError } = await import("../../core/update.ts");

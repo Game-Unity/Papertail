@@ -22,7 +22,7 @@ if (output) {
     if (/Zibhelina\/etude|Etude-(?:mac|windows|linux)/i.test(text)) {
       throw new Error(`${file} still references an Etude release artifact or repository`);
     }
-    if (!/Notedrop-/.test(text)) throw new Error(`${file} does not reference a Notedrop artifact`);
+    if (!/Papertail-/.test(text)) throw new Error(`${file} does not reference a Papertail artifact`);
   }
 }
 console.log(JSON.stringify({ version, tag: tag ?? null, output: output ?? null }));

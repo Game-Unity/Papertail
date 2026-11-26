@@ -23,7 +23,7 @@ export function dueSearch(deck: string) {
 
 export function partitionProgress(total: number, newCards: number, mastered: number): NoteDropProgress {
   if (![total, newCards, mastered].every(Number.isInteger) || total < 0 || newCards < 0 || mastered < 0 || newCards + mastered > total) {
-    throw new Error("Invalid NoteDrop progress counts");
+    throw new Error("Invalid Papertail progress counts");
   }
   const learning = total - newCards - mastered;
   return {

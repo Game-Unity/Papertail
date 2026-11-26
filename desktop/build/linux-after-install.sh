@@ -57,11 +57,11 @@ if apparmor_status --enabled > /dev/null 2>&1; then
 fi
 
 # Etude: the etude command, the app's own CLI. An etude from npm or a checkout in /usr/bin stays.
+PAPERTAIL_CLI='/opt/${sanitizedProductName}/resources/app/desktop/bin/papertail'
+if [ ! -e /usr/bin/papertail ] || [ "`readlink /usr/bin/papertail`" = "$PAPERTAIL_CLI" ]; then
+    ln -sf "$PAPERTAIL_CLI" /usr/bin/papertail
+fi
 ETUDE_CLI='/opt/${sanitizedProductName}/resources/app/desktop/bin/etude'
 if [ ! -e /usr/bin/etude ] || [ "`readlink /usr/bin/etude`" = "$ETUDE_CLI" ]; then
     ln -sf "$ETUDE_CLI" /usr/bin/etude
-fi
-NOTEDROP_CLI='/opt/${sanitizedProductName}/resources/app/desktop/bin/notedrop'
-if [ ! -e /usr/bin/notedrop ] || [ "`readlink /usr/bin/notedrop`" = "$NOTEDROP_CLI" ]; then
-    ln -sf "$NOTEDROP_CLI" /usr/bin/notedrop
 fi

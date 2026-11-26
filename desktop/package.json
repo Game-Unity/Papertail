@@ -1,7 +1,7 @@
 {
   "name": "notedrop-desktop",
-  "productName": "Notedrop",
-  "description": "The Notedrop desktop app: the Etude-based engine in an Electron window.",
+  "productName": "Papertail",
+  "description": "The Papertail desktop app: the Etude-based engine in an Electron window.",
   "private": true,
   "type": "module",
   "main": "main.mjs",

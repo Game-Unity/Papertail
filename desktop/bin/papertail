@@ -1,5 +1,5 @@
 #!/bin/sh
-# The notedrop command that comes with the desktop app.
+# The papertail command that comes with the desktop app.
 self=$0
 while [ -L "$self" ]; do
   link=$(readlink "$self")
@@ -10,9 +10,9 @@ while [ -L "$self" ]; do
 done
 app=$(cd "$(dirname "$self")/../.." && pwd)
 export NOTEDROP_PROFILE=stable
-export NOTEDROP_CLI_NAME=notedrop
+export NOTEDROP_CLI_NAME=papertail
 case $(uname) in
-  Darwin) exe=$app/../../MacOS/Notedrop; legacy=$app/../../MacOS/Etude ;;
+  Darwin) exe=$app/../../MacOS/Papertail; legacy=$app/../../MacOS/Etude ;;
   *) exe=$app/../../notedrop-desktop; legacy=$app/../../etude-desktop ;;
 esac
 [ -x "$exe" ] || exe=$legacy

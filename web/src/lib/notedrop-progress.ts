@@ -9,8 +9,8 @@ interface CachedProgress {
 }
 
 const CACHE_MS = 30_000;
-const INVALIDATED_EVENT = "notedrop:progress-invalidated";
-const DECK_LIST_UPDATED_EVENT = "notedrop:deck-list-updated";
+const INVALIDATED_EVENT = "Papertail:progress-invalidated";
+const DECK_LIST_UPDATED_EVENT = "Papertail:deck-list-updated";
 const cache = new Map<string, CachedProgress>();
 const inFlight = new Map<string, Promise<NoteDropProgress>>();
 const inFlightDecks = new Map<string, string>();

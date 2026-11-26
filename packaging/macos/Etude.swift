@@ -1,4 +1,4 @@
-// Notedrop.app: starts the bundled Etude-based server and shows it in a native window.
+// Papertail.app: starts the bundled Etude-based server and shows it in a native window.
 // Everything it needs is inside the bundle (Node + the app); data lives in ~/.notedrop.
 import Cocoa
 import WebKit
@@ -7,7 +7,7 @@ let bundle = Bundle.main.resourceURL!
 let nodeBin = bundle.appendingPathComponent("node/bin/node")
 let appDir = bundle.appendingPathComponent("app")
 let home = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent(".notedrop")
-let logURL = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Library/Logs/Notedrop.log")
+let logURL = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Library/Logs/Papertail.log")
 let preferredPort = 4613
 
 /// Is something already listening on this port?
@@ -71,15 +71,15 @@ class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKUIDe
         window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 1180, height: 800),
                           styleMask: [.titled, .closable, .miniaturizable, .resizable, .fullSizeContentView],
                           backing: .buffered, defer: false)
-        window.title = "Notedrop"
+        window.title = "Papertail"
         window.titlebarAppearsTransparent = true
         window.backgroundColor = NSColor(red: 0.04, green: 0.04, blue: 0.05, alpha: 1)
         window.contentView = web
-        window.setFrameAutosaveName("NotedropMain")
-        if !window.setFrameUsingName("NotedropMain") { window.center() }
+        window.setFrameAutosaveName("PapertailMain")
+        if !window.setFrameUsingName("PapertailMain") { window.center() }
         window.makeKeyAndOrderFront(nil)
         buildMenu()
-        showMessage("Starting Notedrop…", detail: "")
+        showMessage("Starting Papertail…", detail: "")
         NSApp.activate(ignoringOtherApps: true)
 
         DispatchQueue.global().async { self.start() }
@@ -105,7 +105,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKUIDe
             Thread.sleep(forTimeInterval: 0.2)
         }
         DispatchQueue.main.async {
-            self.showMessage("Notedrop didn't start.", detail: "The log is in ~/Library/Logs/Notedrop.log. ⌘R tries again.")
+            self.showMessage("Papertail didn't start.", detail: "The log is in ~/Library/Logs/Papertail.log. ⌘R tries again.")
         }
     }
 
@@ -182,9 +182,9 @@ class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKUIDe
         let main = NSMenu()
         let appItem = NSMenuItem(); main.addItem(appItem)
         let appMenu = NSMenu()
-        appMenu.addItem(withTitle: "Hide Notedrop", action: #selector(NSApplication.hide(_:)), keyEquivalent: "h")
+        appMenu.addItem(withTitle: "Hide Papertail", action: #selector(NSApplication.hide(_:)), keyEquivalent: "h")
         appMenu.addItem(.separator())
-        appMenu.addItem(withTitle: "Quit Notedrop", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
+        appMenu.addItem(withTitle: "Quit Papertail", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
         appItem.submenu = appMenu
 
         let fileItem = NSMenuItem(); main.addItem(fileItem)

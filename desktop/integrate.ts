@@ -26,8 +26,8 @@ export async function offerApplicationsFolder(win: BrowserWindow): Promise<boole
   if (process.platform !== "darwin" || !app.isPackaged || app.isInApplicationsFolder() || prefs().declined?.includes("applications")) return false;
   const { response } = await dialog.showMessageBox(win, {
     type: "question",
-    message: "Move Notedrop to the Applications folder?",
-    detail: "Notedrop updates itself only from there. It opens again right after moving.",
+    message: "Move Papertail to the Applications folder?",
+    detail: "Papertail updates itself only from there. It opens again right after moving.",
     buttons: ["Move to Applications", "Not now"],
     defaultId: 0,
     cancelId: 1,
@@ -47,7 +47,7 @@ export async function offerApplicationsFolder(win: BrowserWindow): Promise<boole
 const desktopEntry = () => join(homedir(), ".local", "share", "applications", "notedrop-desktop.desktop");
 
 function entryText(appImage: string): string {
-  return ["[Desktop Entry]", "Type=Application", "Name=Notedrop", "Comment=Spaced repetition with programmable card types", `Exec="${appImage.replaceAll('"', '\\"')}" %U`, "Icon=notedrop-desktop", "Categories=Education;", "Terminal=false", ""].join("\n");
+  return ["[Desktop Entry]", "Type=Application", "Name=Papertail", "Comment=Spaced repetition with programmable card types", `Exec="${appImage.replaceAll('"', '\\"')}" %U`, "Icon=notedrop-desktop", "Categories=Education;", "Terminal=false", ""].join("\n");
 }
 
 function writeEntry(appImage: string, root: string) {
@@ -69,8 +69,8 @@ export async function offerAppMenuEntry(win: BrowserWindow, root: string) {
   if (prefs().declined?.includes("menu")) return;
   const { response } = await dialog.showMessageBox(win, {
     type: "question",
-    message: "Add Notedrop to your app menu?",
-    detail: "Then you can open it like any other app. If you move this file later, Notedrop updates the entry when it opens.",
+    message: "Add Papertail to your app menu?",
+    detail: "Then you can open it like any other app. If you move this file later, Papertail updates the entry when it opens.",
     buttons: ["Add to app menu", "Not now"],
     defaultId: 0,
     cancelId: 1,

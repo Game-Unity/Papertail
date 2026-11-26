@@ -216,7 +216,7 @@ function TypeLibrary({ panelHost }: { panelHost: HTMLElement | null }) {
             </nav>
           )}
           description={inBuiltIn
-            ? "These ship with Notedrop. Open one to see how it's made, or duplicate it to start your own."
+            ? "These ship with Papertail. Open one to see how it's made, or duplicate it to start your own."
             : here
               ? [plural(listed.length, "type"), subfolders.length ? plural(subfolders.length, "folder") : ""].filter(Boolean).join(" · ")
               : "Fields, an HTML/CSS/JS template and a grader. Built\u2011in types are written the same way, so any of them can be copied or changed."}

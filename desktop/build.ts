@@ -75,12 +75,13 @@ const shell = new Set(["main.mjs", "preload.cjs", "pages", "bin"]);
 for (const name of readdirSync(DESKTOP)) {
   if (shell.has(name) || (name.endsWith(".ts") && name !== "build.ts")) cpSync(join(DESKTOP, name), join(APP, "desktop", name), { recursive: true });
 }
+if (process.platform !== "win32") chmodSync(join(APP, "desktop", "bin", "papertail"), 0o755);
 writeFileSync(
   join(APP, "package.json"),
   JSON.stringify(
     {
       name: "notedrop",
-      productName: "Notedrop",
+      productName: "Papertail",
       version: pkg.version,
       description: pkg.description,
       author: pkg.author,
@@ -125,7 +126,7 @@ if (process.platform === "linux" && !hasRpmbuild) console.warn("rpmbuild isn't i
 
 const config: Configuration = {
   appId: "com.gameunity.notedrop.desktop",
-  productName: "Notedrop",
+  productName: "Papertail",
   copyright: "© 2026 Etude contributors",
   directories: { app: "dist/app", output: "dist/out", buildResources: "build" },
   // The engine reads its own files from disk, as in a checkout.
@@ -146,7 +147,7 @@ const config: Configuration = {
       { target: "dmg", arch: ["arm64", "x64"] },
       { target: "zip", arch: ["arm64", "x64"] },
     ],
-    artifactName: "Notedrop-mac-${arch}.${ext}",
+    artifactName: "Papertail-mac-${arch}.${ext}",
     minimumSystemVersion: "12.0",
     hardenedRuntime: true,
     // Absolute: codesign doesn't run from this folder.
@@ -163,27 +164,27 @@ const config: Configuration = {
     ? {
         appx: {
           ...storeIdentity,
-          displayName: "Notedrop",
+          displayName: "Papertail",
           backgroundColor: "#0f0f0f",
-          artifactName: "Notedrop-microsoft-store.${ext}",
+          artifactName: "Papertail-microsoft-store.${ext}",
           // Prevent an updater-specific application manifest extension in Store packages.
           electronUpdaterAware: false,
         },
       }
     : {}),
-  nsis: { oneClick: true, perMachine: false, artifactName: "Notedrop-windows-setup.${ext}" },
+  nsis: { oneClick: true, perMachine: false, artifactName: "Papertail-windows-setup.${ext}" },
   linux: {
     target: ["AppImage", "deb", ...(hasRpmbuild ? ["rpm"] : [])],
     // /usr/bin/etude is the etude command; the app's program gets another name.
     executableName: "notedrop-desktop",
     category: "Education",
-    maintainer: "Notedrop contributors",
+    maintainer: "Papertail contributors",
     synopsis: "Spaced repetition with programmable card types",
     syncDesktopName: true,
   },
-  appImage: { artifactName: "Notedrop-linux-x86_64.AppImage" },
-  deb: { artifactName: "Notedrop-linux-amd64.deb", ...linuxScripts },
-  rpm: { artifactName: "Notedrop-linux-x86_64.rpm", ...linuxScripts },
+  appImage: { artifactName: "Papertail-linux-x86_64.AppImage" },
+  deb: { artifactName: "Papertail-linux-amd64.deb", ...linuxScripts },
+  rpm: { artifactName: "Papertail-linux-x86_64.rpm", ...linuxScripts },
 };
 
 try {
@@ -194,12 +195,12 @@ try {
     let text = readFileSync(yml, "utf8");
     for (const [arch, name] of Object.entries(MAC_NAMES)) {
       for (const ext of [".dmg", ".dmg.blockmap"]) {
-        const from = join(OUT, `Notedrop-mac-${arch}${ext}`);
-        if (existsSync(from)) renameSync(from, join(OUT, `Notedrop-mac-${name}${ext}`));
+        const from = join(OUT, `Papertail-mac-${arch}${ext}`);
+        if (existsSync(from)) renameSync(from, join(OUT, `Papertail-mac-${name}${ext}`));
       }
-      text = text.replaceAll(`Notedrop-mac-${arch}.dmg`, `Notedrop-mac-${name}.dmg`);
+      text = text.replaceAll(`Papertail-mac-${arch}.dmg`, `Papertail-mac-${name}.dmg`);
     }
-    if (notarized) for (const name of Object.values(MAC_NAMES)) text = notarizeDmg(`Notedrop-mac-${name}.dmg`, text);
+    if (notarized) for (const name of Object.values(MAC_NAMES)) text = notarizeDmg(`Papertail-mac-${name}.dmg`, text);
     writeFileSync(yml, text);
   }
 } finally {

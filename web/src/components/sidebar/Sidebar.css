@@ -1418,6 +1418,7 @@ color-mix(in oklab, var(--highlight) 12%, transparent);
   font-size: 14px !important;
   border-radius: 10px !important;
   padding-inline: 0.5rem !important;
+  padding-left: 0 !important;
 }
 .nd-primary-sidebar-header button {
   min-width: 40px !important;

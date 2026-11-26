@@ -20,7 +20,7 @@ const PAGES = pathToFileURL(join(HERE, "pages")).href + "/";
 const VERSION: string = JSON.parse(readFileSync(join(ROOT, "package.json"), "utf8")).version;
 const DISTRIBUTION = updateDistribution(ROOT, process.env, app.isPackaged);
 process.env.NOTEDROP_DISTRIBUTION = DISTRIBUTION;
-const DEFAULT_BG = "#0f0f0f";
+const DEFAULT_BG = "#1c1c1c";
 const isMac = process.platform === "darwin";
 /** What Etude's own pages may use. Everything else (camera, microphone, location, notifications…) is refused. */
 const PERMISSIONS = new Set(["clipboard-read", "clipboard-sanitized-write", "fullscreen"]);
@@ -44,7 +44,7 @@ else {
   });
   app.on("window-all-closed", () => app.quit());
   app.on("before-quit", stopEngine);
-  app.setAboutPanelOptions({ applicationName: "Notedrop", applicationVersion: VERSION, website: "https://github.com/Game-Unity/Notedrop" });
+  app.setAboutPanelOptions({ applicationName: "Papertail", applicationVersion: VERSION, website: "https://github.com/Game-Unity/Notedrop" });
   app.whenReady().then(async () => {
     log(`Etude ${VERSION} starting (Electron ${process.versions.electron}, ${process.platform})`);
     protect();
@@ -93,7 +93,7 @@ async function boot(path = "/") {
     await win?.loadURL(engine.url(path));
   } catch (e) {
     log(`couldn't start: ${(e as Error).message}`);
-    showError("Notedrop couldn't start.", (e as Error).message);
+    showError("Papertail couldn't start.", (e as Error).message);
   } finally {
     booting = false;
   }
@@ -144,7 +144,7 @@ function stopped(code: number) {
     lastCrash = Date.now();
     return void boot(path);
   }
-  showError("Notedrop stopped.", `It stopped twice in a minute (exit code ${code}). The logs say why.`);
+  showError("Papertail stopped.", `It stopped twice in a minute (exit code ${code}). The logs say why.`);
 }
 
 /** An engine started in a terminal can stop at any time; show it instead of a page that no longer answers. */
@@ -153,7 +153,7 @@ function watch(e: Engine) {
   watching = setInterval(async () => {
     if ((await probe(port)).kind === "etude") return;
     stopEngine();
-    showError("The Notedrop engine stopped.", "This window was using the engine started in a terminal (etude serve), which stopped. Try again starts one here.");
+    showError("The Papertail engine stopped.", "This window was using the engine started in a terminal (etude serve), which stopped. Try again starts one here.");
   }, 5000);
 }
 
@@ -206,7 +206,7 @@ function createWindow() {
     height: state.height,
     minWidth: 360,
     minHeight: 480,
-    title: "Notedrop",
+    title: "Papertail",
     backgroundColor: bg,
     show: false,
     autoHideMenuBar: !isMac,
@@ -348,7 +348,7 @@ function menu(): Menu {
   const settings: MenuItemConstructorOptions = { label: isMac ? "Settings…" : "Settings", accelerator: "CmdOrCtrl+,", click: () => go("/settings") };
   const template: MenuItemConstructorOptions[] = [
     ...(isMac
-      ? [{ label: "Notedrop", submenu: [{ role: "about" }, { type: "separator" }, settings, { type: "separator" }, { role: "services" }, { type: "separator" }, { role: "hide" }, { role: "hideOthers" }, { role: "unhide" }, { type: "separator" }, { role: "quit" }] } as MenuItemConstructorOptions]
+      ? [{ label: "Papertail", submenu: [{ role: "about" }, { type: "separator" }, settings, { type: "separator" }, { role: "services" }, { type: "separator" }, { role: "hide" }, { role: "hideOthers" }, { role: "unhide" }, { type: "separator" }, { role: "quit" }] } as MenuItemConstructorOptions]
       : []),
     {
       label: "File",

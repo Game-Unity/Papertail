@@ -643,7 +643,7 @@ function PublishDialog({ repo, onClose }: { repo: string; onClose(): void }) {
           )}
           {gh && !gh.ok && (
             <p className="rounded-md border px-3 py-2 text-[13px] text-muted-foreground">
-              To open the pull request from here, Notedrop needs the GitHub CLI signed in on the machine running it ({gh.reason}). You can also save the file and add it on GitHub yourself.
+              To open the pull request from here, Papertail needs the GitHub CLI signed in on the machine running it ({gh.reason}). You can also save the file and add it on GitHub yourself.
             </p>
           )}
         </div>

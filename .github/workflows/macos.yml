@@ -33,7 +33,7 @@ jobs:
       - run: packaging/macos/build.sh x64
       - name: Smoke test (the bundled server starts and serves the app)
         run: |
-          APP=dist/macos/arm64/Notedrop.app/Contents/Resources
+          APP=dist/macos/arm64/Papertail.app/Contents/Resources
           export ETUDE_HOME="$RUNNER_TEMP/etude-home"
           "$APP/node/bin/node" "$APP/app/bin/etude.js" pack import "$APP/app/examples/showcase.pack.json" > /dev/null
           "$APP/node/bin/node" "$APP/app/bin/etude.js" serve --port 4699 &
@@ -44,4 +44,4 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ github.event.release.tag_name || inputs.tag }}
-        run: gh release upload "$TAG" dist/macos/Notedrop-mac-apple-silicon.dmg dist/macos/Notedrop-mac-intel.dmg --clobber
+        run: gh release upload "$TAG" dist/macos/Papertail-mac-apple-silicon.dmg dist/macos/Papertail-mac-intel.dmg --clobber

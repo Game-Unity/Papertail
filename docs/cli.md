@@ -1,15 +1,15 @@
-# The etude command line
+# The papertail command line
 
-Everything the web app can do is also a command. The CLI is built for scripts and agents first: every command prints JSON, takes its input from flags, files or stdin, and describes itself (`etude --help`, `etude <group> --help`, `etude <group> <verb> --help`, `etude commands`).
+Everything the web app can do is also a command. The CLI is built for scripts and agents first: every command prints JSON, takes its input from flags, files or stdin, and describes itself (`papertail --help`, `papertail <group> --help`, `papertail <group> <verb> --help`, `papertail commands`).
 
 ```sh
-etude <group> <verb> [args] [flags]
-etude deck list
-etude item add --deck Spanish --front "el perro" --back "the dog"
-etude study next --deck Spanish
+papertail <group> <verb> [args] [flags]
+papertail deck list
+papertail item add --deck Spanish --front "el perro" --back "the dog"
+papertail study next --deck Spanish
 ```
 
-Run it as `etude` (after `npm link` or through `bin/etude.js`) or straight from a checkout with `node src/cli/main.ts`. Node 26 runs the TypeScript directly; there is no build step for the CLI.
+Run it as `papertail` (after `npm link` or through `bin/etude.js`) or straight from a checkout with `node src/cli/main.ts`. Node 26 runs the TypeScript directly; there is no build step for the CLI.
 
 ## Conventions
 
@@ -31,8 +31,8 @@ Run it as `etude` (after `npm link` or through `bin/etude.js`) or straight from 
 - Text fields: `--front "..."`, `--front-file q.md`, or `--front -` to read stdin. This works for every field of every card type (`--prompt`, `--reference-file`, `--answer`, ...), because `item add` and `item edit` accept any field name as a flag.
 - Whole field objects: `--fields '{"prompt": "...", "answer": 4}'` or `--fields-file f.json` (or `-`).
 - `--set key=value` parses the value as JSON when it can (`--set answer=0.1`, `--set tags='["a","b"]'`, `--set shuffle=false`) and keeps it as text otherwise. `--unset key` removes a field.
-- Settings take `key=value` pairs the same way: `etude deck set "Networks" desiredRetention=0.92 learningSteps="1m 10m"`.
-- Bulk commands take ids as arguments, from `--query "<search>"`, or one per line on stdin with `-`: `etude card list "prop:lapses>=4" --ids | etude card suspend -`.
+- Settings take `key=value` pairs the same way: `papertail deck set "Networks" desiredRetention=0.92 learningSteps="1m 10m"`.
+- Bulk commands take ids as arguments, from `--query "<search>"`, or one per line on stdin with `-`: `papertail card list "prop:lapses>=4" --ids | papertail card suspend -`.
 - Only one input per command can read stdin.
 
 **Safe writes.**
@@ -40,7 +40,7 @@ Run it as `etude` (after `npm link` or through `bin/etude.js`) or straight from 
 - Commands that change something are marked *writes* in the reference. Most of them accept `--dry-run`, which runs the change inside a transaction, prints the result with `"dryRun": true`, and rolls it back.
 - `item add` with `--id` and `pack import` are upserts by id: running them again updates in place (`"result": "unchanged"` when nothing differs) and keeps review history.
 - Archiving is the normal way to remove things (`item archive`, `deck archive`). Real deletes (`item delete`, `deck delete`, `preset delete`, `type delete`, `type reset`, `db restore`) refuse to run without `--yes`.
-- `etude db backup` takes a consistent copy of the database. Do it before any bulk change.
+- `papertail db backup` takes a consistent copy of the database. Do it before any bulk change.
 
 **Ids.** Items have string ids you choose (`net.w1.dtrans-1`; lowercase, dots and dashes) or that are generated from the deck and content. Each item has one card per face, and cards have numeric ids (`cardId`). Commands that work on cards also accept an item id and expand it to that item's cards (`--face` picks one). Decks are named by their full path with `::` (`"Networks::Week 1"`); presets and card types by a lowercase slug.
 
@@ -61,7 +61,7 @@ Archived items only show up when the search mentions `is:archived`.
 
 ## Which database
 
-The CLI opens the SQLite database itself. It does not need the server, and it is safe to use while `etude serve` (or the systemd service) is running: the database is in WAL mode, so each write is atomic and the app sees it on its next request.
+The CLI opens the SQLite database itself. It does not need the server, and it is safe to use while `papertail serve` (or the systemd service) is running: the database is in WAL mode, so each write is atomic and the app sees it on its next request.
 
 The database is chosen in this order:
 
@@ -70,27 +70,27 @@ The database is chosen in this order:
 3. `$ETUDE_HOME/etude.db`
 4. `~/.etude/etude.db`
 
-Media files live in a `media/` folder next to the database. `$ETUDE_HOME/.env` is loaded if it exists, which is where AI provider keys go (settings only store the name of the environment variable, never the key). `etude db path` shows which database a command would use and why.
+Media files live in a `media/` folder next to the database. `$ETUDE_HOME/.env` is loaded if it exists, which is where AI provider keys go (settings only store the name of the environment variable, never the key). `papertail db path` shows which database a command would use and why.
 
 ## Error reports and usage counts
 
-The `etude` command and agents send nothing: no error reports, no usage counts, whatever Settings → Privacy says. Agents run headless, so this is off by default for them. Only the app sends (the desktop app's own engine, the web edition, the iPhone and Android apps): anonymous error reports unless **Send error reports** is turned off, and anonymous daily feature counts only when **Share usage stats** is turned on. Both go to Etude's server (sync.etude.study), never to your own Sync server, and never carry card or deck text, answers, emails, file names or the account.
+The `papertail` command and agents send nothing: no error reports, no usage counts, whatever Settings → Privacy says. Agents run headless, so this is off by default for them. Only the app sends (the desktop app's own engine, the web edition, the iPhone and Android apps): anonymous error reports unless **Send error reports** is turned off, and anonymous daily feature counts only when **Share usage stats** is turned on. Both go to Etude's server (sync.etude.study), never to your own Sync server, and never carry card or deck text, answers, emails, file names or the account.
 
-- A plain `etude serve` sends nothing either; `ETUDE_TELEMETRY=1 etude serve` makes it behave like the app's engine.
+- A plain `papertail serve` sends nothing either; `ETUDE_TELEMETRY=1 papertail serve` makes it behave like the app's engine.
 - `ETUDE_TELEMETRY=0` turns both off everywhere, the desktop app included.
-- `etude settings set privacy.errorReports=false` and `privacy.usageStats=true|false` change the same switches as Settings → Privacy.
+- `papertail settings set privacy.errorReports=false` and `privacy.usageStats=true|false` change the same switches as Settings → Privacy.
 
 ## Recipes
 
 ### Build a deck from notes
 
 ```sh
-etude db backup
-etude deck create "Biology::Cells" --description-file cells-overview.md
-etude item add --deck "Biology::Cells" --id bio.cells.mito --front "What does the mitochondrion do?" --back "Makes ATP by cellular respiration." -t bio::cells
-etude item add --deck "Biology::Cells" --type cloze --text "The {{nucleus}} holds the cell's DNA." -t bio::cells
-etude item add --deck "Biology::Cells" --type free --prompt "Explain osmosis." --reference-file osmosis.md
-etude item list deck:"Biology::Cells"
+papertail db backup
+papertail deck create "Biology::Cells" --description-file cells-overview.md
+papertail item add --deck "Biology::Cells" --id bio.cells.mito --front "What does the mitochondrion do?" --back "Makes ATP by cellular respiration." -t bio::cells
+papertail item add --deck "Biology::Cells" --type cloze --text "The {{nucleus}} holds the cell's DNA." -t bio::cells
+papertail item add --deck "Biology::Cells" --type free --prompt "Explain osmosis." --reference-file osmosis.md
+papertail item list deck:"Biology::Cells"
 ```
 
 For more than a handful of items, write a pack instead (next recipe) so the whole deck is one reviewable file.
@@ -98,11 +98,11 @@ For more than a handful of items, write a pack instead (next recipe) so the whol
 ### Write and import a pack
 
 ```sh
-etude pack new bio.pack.json --deck Biology --prefix bio   # one example item of every built-in type
+papertail pack new bio.pack.json --deck Biology --prefix bio   # one example item of every built-in type
 $EDITOR bio.pack.json
-etude pack check bio.pack.json                              # fields, ids, generators over many seeds
-etude pack import bio.pack.json --dry-run
-etude pack import bio.pack.json
+papertail pack check bio.pack.json                              # fields, ids, generators over many seeds
+papertail pack import bio.pack.json --dry-run
+papertail pack import bio.pack.json
 ```
 
 Importing again after editing updates items in place. See [packs.md](packs.md) for the format.
@@ -112,23 +112,23 @@ Importing again after editing updates items in place. See [packs.md](packs.md) f
 A `generator` field holds JavaScript that runs in a sandbox with a seeded `rng` and returns field values, so every review can show new numbers.
 
 ```sh
-etude item add --type numeric --deck "Networks::Delay" --id net.dtrans-gen --unit ms \
+papertail item add --type numeric --deck "Networks::Delay" --id net.dtrans-gen --unit ms \
   --prompt "A packet on a link. Transmission delay in ms?" --answer 1 \
   --generator 'const L = rng.pick([500,1000,1500]); const R = rng.pick([1,10,100]);
 const ms = Number((L*8/(R*1e6)*1e3).toPrecision(6));
 return { prompt: `A ${L}-byte packet on a ${R} Mbps link. Transmission delay in ms?`, answer: ms };'
-etude item variants net.dtrans-gen -n 10      # check the outputs and keys
+papertail item variants net.dtrans-gen -n 10      # check the outputs and keys
 ```
 
 ### Write a custom card type
 
 ```sh
-etude type new vocab -o my-types/vocab         # a working type: prompt, a private answer, a script grader
+papertail type new vocab -o my-types/vocab         # a working type: prompt, a private answer, a script grader
 $EDITOR my-types/vocab/type.json my-types/vocab/template.html my-types/vocab/grade.js
-etude type validate my-types/vocab
-etude type preview --from my-types/vocab --fields '{"prompt": "saudade", "answer": "longing"}'
-etude type test-grade --from my-types/vocab --fields '{"prompt": "saudade", "answer": "longing"}' --answer longing
-etude type import my-types/vocab
+papertail type validate my-types/vocab
+papertail type preview --from my-types/vocab --fields '{"prompt": "saudade", "answer": "longing"}'
+papertail type test-grade --from my-types/vocab --fields '{"prompt": "saudade", "answer": "longing"}' --answer longing
+papertail type import my-types/vocab
 ```
 
 [types.md](types.md) explains the type format: fields (private ones are hidden until the answer is submitted), the template, `prepare` and graders.
@@ -136,11 +136,11 @@ etude type import my-types/vocab
 ### Quiz someone in a chat
 
 ```sh
-etude study next --deck "Networks"         # card.view is what to show; card.answerFormat says how to answer
+papertail study next --deck "Networks"         # card.view is what to show; card.answerFormat says how to answer
 # ask the question from card.view, wait for the person's answer
-etude study submit 42 --seed 1234 --answer "their answer, verbatim"
+papertail study submit 42 --seed 1234 --answer "their answer, verbatim"
 # show grade, key and feedback; then record the review with the suggested rating, or the one they pick
-etude study rate 42 good --attempt 118
+papertail study rate 42 good --attempt 118
 ```
 
 `study answer` does submit and rate in one step (`--rate auto` uses the suggested rating). Use `--practice` to grade without moving the card's schedule.
@@ -148,10 +148,10 @@ etude study rate 42 good --attempt 118
 ### Set an exam deadline
 
 ```sh
-etude preset create exam --name "Exam cram" deadline=2026-10-23T16:30:00-07:00 desiredRetention=0.92 newPerDay=50
-etude deck preset "Networks" exam --reschedule
-etude deck show "Networks"                 # resolved settings, and where each one comes from
-etude stats forecast --deck "Networks"
+papertail preset create exam --name "Exam cram" deadline=2026-10-23T16:30:00-07:00 desiredRetention=0.92 newPerDay=50
+papertail deck preset "Networks" exam --reschedule
+papertail deck show "Networks"                 # resolved settings, and where each one comes from
+papertail stats forecast --deck "Networks"
 ```
 
 `deck set` overrides one deck only; `deck set ... --to-preset` writes into its preset instead; `deck unset` resets a value to inherited.
@@ -159,9 +159,9 @@ etude stats forecast --deck "Networks"
 ### Push some cards to tomorrow
 
 ```sh
-etude card due --query 'deck:"Networks" tag:http is:due' --in 1d --dry-run
-etude card due --query 'deck:"Networks" tag:http is:due' --in 1d
-etude card bury 42 43                      # or just hide them until the next study day
+papertail card due --query 'deck:"Networks" tag:http is:due' --in 1d --dry-run
+papertail card due --query 'deck:"Networks" tag:http is:due' --in 1d
+papertail card bury 42 43                      # or just hide them until the next study day
 ```
 
 `card due` moves the due date without faking a review. `--date 2026-10-22`, `--in 3d` and `--now` all work.
@@ -169,19 +169,19 @@ etude card bury 42 43                      # or just hide them until the next st
 ### Find weak cards and suspend leeches
 
 ```sh
-etude stats tags --deck "Networks"                        # recall per tag
-etude stats weak --deck "Networks" --lapses 3             # cards forgotten 3+ times
-etude card list 'deck:"Networks" prop:lapses>=4' --ids | etude card suspend -
-etude item tag --query 'deck:"Networks" prop:lapses>=4' -t leech
+papertail stats tags --deck "Networks"                        # recall per tag
+papertail stats weak --deck "Networks" --lapses 3             # cards forgotten 3+ times
+papertail card list 'deck:"Networks" prop:lapses>=4' --ids | papertail card suspend -
+papertail item tag --query 'deck:"Networks" prop:lapses>=4' -t leech
 ```
 
 ### Back up and export
 
 ```sh
-etude db backup                                  # ~/.etude/backups/etude-<time>.db
-etude db check
-etude pack export --deck "Networks" -o net.pack.json
-etude pack export -o everything.pack.json
+papertail db backup                                  # ~/.etude/backups/etude-<time>.db
+papertail db check
+papertail pack export --deck "Networks" -o net.pack.json
+papertail pack export -o everything.pack.json
 ```
 
 A pack carries content, decks, presets, tags and custom types; review history stays in the database. Use `db backup` to keep history too.
@@ -218,7 +218,7 @@ These work on every command, before or after the command words.
 
 ### Command tree
 
-- **deck**: Decks: the tree, settings inheritance, presets, description and grading instructions (`etude deck` alone runs `list`)
+- **deck**: Decks: the tree, settings inheritance, presets, description and grading instructions (`papertail deck` alone runs `list`)
   - [`deck list`](#deck-list) The deck tree with due counts.
   - [`deck faces`](#deck-faces) The faces of the cards in a deck and its subdecks, with the types that make each and how many are new: what `newPerFace` can limit.
   - [`deck show`](#deck-show) A deck with its effective settings and where each one comes from.
@@ -235,7 +235,7 @@ These work on every command, before or after the command words.
   - [`deck unset`](#deck-unset) Remove this deck's own overrides so the values are inherited again.
   - [`deck optimize`](#deck-optimize) Fit the FSRS weights this deck uses to the history of every deck sharing them (Anki's Optimize).
   - [`deck preset`](#deck-preset) Attach a preset to a deck, or detach it with `none`.
-- **preset**: Presets: named settings shared by several decks (`etude preset` alone runs `list`)
+- **preset**: Presets: named settings shared by several decks (`papertail preset` alone runs `list`)
   - [`preset list`](#preset-list) Every preset with the decks that use it.
   - [`preset show`](#preset-show) A preset: its own values, the full settings it produces on a top-level deck, and its decks.
   - [`preset create`](#preset-create) Create a preset from key=value pairs, or copy a deck's effective settings with --from-deck.
@@ -246,7 +246,7 @@ These work on every command, before or after the command words.
   - [`preset decks`](#preset-decks) Decks that use a preset.
   - [`preset optimize`](#preset-optimize) Fit the preset's FSRS weights to the review history of the decks using it (Anki's Optimize).
   - [`preset defaults`](#preset-defaults) The built-in default for every scheduling setting (what applies when no deck or preset sets it).
-- **item**: Items: the content (fields, tags, source) behind one or more cards (`etude item` alone runs `list`)
+- **item**: Items: the content (fields, tags, source) behind one or more cards (`papertail item` alone runs `list`)
   - [`item list`](#item-list) Items matching a search (one row per item, not per card).
   - [`item show`](#item-show) An item with its fields, cards, scheduling, reviews and attempts.
   - [`item ai-edit`](#item-ai-edit) Ask the configured language model to propose changes to a card's content. Nothing is saved.
@@ -275,14 +275,14 @@ These work on every command, before or after the command words.
   - [`card bury`](#card-bury) Hide cards until the next study day, or until a date. An answer given but not rated yet is discarded.
   - [`card due`](#card-due) Set when cards are next due, without recording a review.
   - [`card reschedule`](#card-reschedule) Rebuild cards' scheduling from their review history with the current settings (after changing retention, steps, weights or a deadline).
-- **tag**: Tags: hierarchical labels (a::b), with grading instructions and descriptions (`etude tag` alone runs `list`)
+- **tag**: Tags: hierarchical labels (a::b), with grading instructions and descriptions (`papertail tag` alone runs `list`)
   - [`tag list`](#tag-list) Tags in use, with item counts, instructions and descriptions.
   - [`tag show`](#tag-show) A tag's instructions, description, item count and subtags.
   - [`tag rename`](#tag-rename) Rename a tag on every item, with every tag below it (a::b → c::b).
   - [`tag instructions`](#tag-instructions) Get or set a tag's AI grading instructions (apply to every item with the tag or a tag below it).
   - [`tag description`](#tag-description) Get or set a tag's description.
   - [`tag items`](#tag-items) Items with a tag (or a tag below it).
-- **type**: Card types: fields, template (HTML/CSS/JS), prepare script and grader (`etude type` alone runs `list`)
+- **type**: Card types: fields, template (HTML/CSS/JS), prepare script and grader (`papertail type` alone runs `list`)
   - [`type list`](#type-list) Card types with their grader, item count and whether they are shipped, edited or custom.
   - [`type show`](#type-show) A type's full definition: fields (with kinds, private flags, defaults), template, prepare and grader code, plus its asset files (name, size, hash).
   - [`type export`](#type-export) Write a type as editable files (type.json, template.html, style.css, card.js, prepare.js, grade.js, assets/), or print it as JSON (assets as base64).
@@ -301,7 +301,7 @@ These work on every command, before or after the command words.
   - [`type copy`](#type-copy) Copy a type (built-in or custom) under a new id, as a starting point.
   - [`type new`](#type-new) Scaffold a minimal working type directory to edit and then `etude type import`.
   - [`type frame`](#type-frame) The HTML document a card of this type renders in (what the app loads into its sandboxed iframe).
-- **scheduler**: Schedulers: who decides when a card comes back (FSRS, a drill, Leitner boxes, or your own script) (`etude scheduler` alone runs `list`)
+- **scheduler**: Schedulers: who decides when a card comes back (FSRS, a drill, Leitner boxes, or your own script) (`papertail scheduler` alone runs `list`)
   - [`scheduler list`](#scheduler-list) Every scheduler: FSRS (built in) and the script ones, with whether they ask for ratings, their options and how many decks use them.
   - [`scheduler show`](#scheduler-show) A script scheduler's definition, including its schedule.js.
   - [`scheduler export`](#scheduler-export) Write a script scheduler as editable files (scheduler.json + schedule.js), or print it as JSON.
@@ -319,13 +319,13 @@ These work on every command, before or after the command words.
   - [`study answer`](#study-answer) Submit and rate in one step: grades the answer, then applies the suggested rating (or the one you give).
   - [`study undo`](#study-undo) Undo the most recent review (any card): the card returns exactly to its previous state, and the graded answer is discarded.
   - [`study watch`](#study-watch) Watch mode: the cards of a scope in order, one per item, each with an example answer and its grade. Records nothing.
-- **stats**: Statistics: overview, forecast, recall per tag, adaptive skills (`etude stats` alone runs `overview`)
+- **stats**: Statistics: overview, forecast, recall per tag, adaptive skills (`papertail stats` alone runs `overview`)
   - [`stats overview`](#stats-overview) Everything the Stats page shows for a scope: card states, retention, recall, daily activity, forecast, ratings, verdicts, streak, deadline.
   - [`stats forecast`](#stats-forecast) Cards due per day for the next 30 days (overdue counts on today).
   - [`stats skills`](#stats-skills) On an adaptive deck: estimated skills, levels, placement and today's adaptive pace.
   - [`stats tags`](#stats-tags) Predicted recall per tag (with parent tags), weakest first.
   - [`stats weak`](#stats-weak) Cards most likely forgotten or most often lapsed: candidates for rewording, splitting or suspending.
-- **settings**: App settings: AI providers and models, day start, learn-ahead, ChatGPT sign-in (`etude settings` alone runs `get`)
+- **settings**: App settings: AI providers and models, day start, learn-ahead, ChatGPT sign-in (`papertail settings` alone runs `get`)
   - [`settings get`](#settings-get) Current settings, or one dotted key. Key values are never printed: only whether each key's env var is set.
   - [`settings set`](#settings-set) Change settings with dotted key=value pairs (JSON values when they parse).
   - [`settings unset`](#settings-unset) Reset dotted keys to their defaults.
@@ -338,7 +338,7 @@ These work on every command, before or after the command words.
   - [`settings chatgpt logout`](#settings-chatgpt-logout) End the ChatGPT session and delete the saved tokens. The app registration is kept for a later sign-in.
   - [`settings chatgpt models`](#settings-chatgpt-models) The models the signed-in ChatGPT account offers for plan usage (slug and display name).
   - [`settings chatgpt import`](#settings-chatgpt-import) Adopt a chatgpt.json signed in on another machine (the self-hosted-VM path). This host gets its own host id.
-- **sync**: Encrypted offline collection sync over a folder or etude-cloud (`etude sync` alone runs `status`)
+- **sync**: Encrypted offline collection sync over a folder or etude-cloud (`papertail sync` alone runs `status`)
   - [`sync status`](#sync-status) Show connection, lock and pending change status.
   - [`sync setup`](#sync-setup) Connect this collection to a shared folder or Sync server.
   - [`sync signin`](#sync-signin) Email a one-time 6-digit sign-in code (valid 15 minutes).
@@ -346,7 +346,7 @@ These work on every command, before or after the command words.
   - [`sync unlock`](#sync-unlock) Unlock the vault, or create one and return its recovery key once.
   - [`sync now`](#sync-now) Push pending encrypted changes and merge remote changes.
   - [`sync off`](#sync-off) Sign out and remove this device's saved Sync key; keep local content.
-- **account**: Etude account: sign-in, devices, Sync subscription, purchased decks and selling on the paid Market (`etude account` alone runs `status`)
+- **account**: Etude account: sign-in, devices, Sync subscription, purchased decks and selling on the paid Market (`papertail account` alone runs `status`)
   - [`account status`](#account-status) Server, sign-in state, account, Sync plan and storage.
   - [`account server`](#account-server) Show or change the Etude server this install uses (default https://sync.etude.study, or $ETUDE_CLOUD_URL).
   - [`account signin`](#account-signin) Email a one-time 6-digit sign-in code (valid 15 minutes).
@@ -378,7 +378,7 @@ These work on every command, before or after the command words.
   - [`account review`](#account-review) Admins: listings waiting for review (new decks, versions and page changes). Review page changes on the server's /account/admin/review screen.
   - [`account approve`](#account-approve) Admins: approve a listing's pending versions; it goes live.
   - [`account reject`](#account-reject) Admins: turn down a listing's pending versions with a reason.
-- **theme**: Themes: pick the app's colors, or make your own with CSS variables and extra CSS (`etude theme` alone runs `list`)
+- **theme**: Themes: pick the app's colors, or make your own with CSS variables and extra CSS (`papertail theme` alone runs `list`)
   - [`theme list`](#theme-list) Every theme, built-in first, with which one is selected.
   - [`theme show`](#theme-show) A theme's variables and extra CSS. Without an id, the selected theme.
   - [`theme set`](#theme-set) Use a theme in the app (every device; open pages pick it up on their next load).
@@ -398,7 +398,7 @@ These work on every command, before or after the command words.
   - [`media path`](#media-path) Show the collection's media folder.
   - [`media prune`](#media-prune) Delete media files nothing in the collection names any more.
   - [`media add`](#media-add) Copy an image, audio or video file into the collection's media folder.
-- **market**: Market: browse, install and publish shared themes, decks and card types (`etude market` alone runs `list`)
+- **market**: Market: browse, install and publish shared themes, decks and card types (`papertail market` alone runs `list`)
   - [`market list`](#market-list) Entries in the market, newest first, with whether each is installed here.
   - [`market show`](#market-show) One entry: its details from the index and what it contains.
   - [`market install`](#market-install) Add an entry to your collection. Installing again updates it; decks keep your scheduling.
@@ -407,7 +407,7 @@ These work on every command, before or after the command words.
   - [`market publish`](#market-publish) Share a theme, deck or card type: opens a pull request on the market repository with your GitHub account.
   - [`market check`](#market-check) Validate market entry files without a database. Exits 4 on problems.
   - [`market index`](#market-index) For the market repository: check every file under entries/ (each deck and type is dry-run imported) and write index.json.
-- **agent**: The in-app assistant: ask it to change your collection, list and manage its conversations (`etude agent` alone runs `list`)
+- **agent**: The in-app assistant: ask it to change your collection, list and manage its conversations (`papertail agent` alone runs `list`)
   - [`agent ask`](#agent-ask) Send a message to the assistant and wait for its reply. It can run Etude commands on the collection.
   - [`agent list`](#agent-list) Conversations with the assistant, newest first.
   - [`agent show`](#agent-show) One conversation with all its messages, the commands run and their output.
@@ -432,7 +432,7 @@ These work on every command, before or after the command words.
 
 Decks: the tree, settings inheritance, presets, description and grading instructions.
 
-### etude deck list
+### papertail deck list
 
 <a id="deck-list"></a>
 
@@ -441,7 +441,7 @@ The deck tree with due counts.
 Each row has the deck's name, depth, card totals and today's queue (new, learning, review). Archived decks are hidden unless --archived.
 
 ```
-etude deck list [flags]
+papertail deck list [flags]
 ```
 
 *read-only*
@@ -453,18 +453,18 @@ etude deck list [flags]
 Output: array of decks: { name, depth, presetId, cards, unseen, new, learning, review, doneToday, nextDue, deadline, archived, archivedAt }
 
 ```sh
-etude deck list
-etude deck list --format table
+papertail deck list
+papertail deck list --format table
 ```
 
-### etude deck faces
+### papertail deck faces
 
 <a id="deck-faces"></a>
 
 The faces of the cards in a deck and its subdecks, with the types that make each and how many are new: what `newPerFace` can limit.
 
 ```
-etude deck faces <deck>
+papertail deck faces <deck>
 ```
 
 *read-only*
@@ -476,11 +476,11 @@ etude deck faces <deck>
 Output: array of { face, types: [{ id, name }], cards, new }
 
 ```sh
-etude deck faces "German"
-etude deck set "German" newPerFace.t1=5
+papertail deck faces "German"
+papertail deck set "German" newPerFace.t1=5
 ```
 
-### etude deck show
+### papertail deck show
 
 <a id="deck-show"></a>
 
@@ -489,7 +489,7 @@ A deck with its effective settings and where each one comes from.
 `resolved` is what applies to the deck's cards. `config` is the deck's own overrides, `inherited` what applies without them (parents and preset), `presetBase` what applies without the preset. `sources` names, per setting, the layer it comes from: default, parent-preset, parent, preset or deck. `typeSchedulers` lists the card types here that pick their own scheduler: their cards use it while `sources.scheduler` is default.
 
 ```
-etude deck show <deck>
+papertail deck show <deck>
 ```
 
 *read-only*
@@ -499,17 +499,17 @@ etude deck show <deck>
 | `deck` | Deck name; `::` separates levels. |
 
 ```sh
-etude deck show "Networks::Week 1"
+papertail deck show "Networks::Week 1"
 ```
 
-### etude deck create
+### papertail deck create
 
 <a id="deck-create"></a>
 
 Create a deck (and any missing parents).
 
 ```
-etude deck create <deck> [flags]
+papertail deck create <deck> [flags]
 ```
 
 *writes · `--dry-run`*
@@ -531,17 +531,17 @@ etude deck create <deck> [flags]
 Output: { created: bool, deck } with the deck as `deck show` returns it
 
 ```sh
-etude deck create "Physics::Waves" --preset exam --instructions "Units must be right."
+papertail deck create "Physics::Waves" --preset exam --instructions "Units must be right."
 ```
 
-### etude deck rename
+### papertail deck rename
 
 <a id="deck-rename"></a>
 
 Rename or move a deck, with its subdecks. Merges into an existing deck of the same name.
 
 ```
-etude deck rename <from> <to> [flags]
+papertail deck rename <from> <to> [flags]
 ```
 
 *writes · `--dry-run`*
@@ -558,11 +558,11 @@ etude deck rename <from> <to> [flags]
 Output: { from, to, decks: [{ from, to }] }
 
 ```sh
-etude deck rename "Physics::Waves" "Physics::Oscillations and waves"
-etude deck rename "Inbox::Networking" "Networks::Transport"
+papertail deck rename "Physics::Waves" "Physics::Oscillations and waves"
+papertail deck rename "Inbox::Networking" "Networks::Transport"
 ```
 
-### etude deck move
+### papertail deck move
 
 <a id="deck-move"></a>
 
@@ -571,7 +571,7 @@ Move a deck, with its subdecks, under another deck or out to the top level. Keep
 The deck keeps its own name and goes under `parent`, or becomes a deck of its own with `--top`. `--index` puts it at that place among its new siblings (0 is first); without it, it goes last. Refuses when the new parent already has a deck of that name. To move and rename at once, use `deck rename` with a full path.
 
 ```
-etude deck move <deck> [parent] [flags]
+papertail deck move <deck> [parent] [flags]
 ```
 
 *writes · `--dry-run`*
@@ -590,12 +590,12 @@ etude deck move <deck> [parent] [flags]
 Output: the moved deck, as `deck show` returns it (without counts)
 
 ```sh
-etude deck move "Inbox::Networking" "Networks"
-etude deck move "Networks::Week 1" --top
-etude deck move "Chess" "Games" --index 0
+papertail deck move "Inbox::Networking" "Networks"
+papertail deck move "Networks::Week 1" --top
+papertail deck move "Chess" "Games" --index 0
 ```
 
-### etude deck reorder
+### papertail deck reorder
 
 <a id="deck-reorder"></a>
 
@@ -604,7 +604,7 @@ Set the order of sibling decks in the deck list.
 Give two or more decks under the same parent (or all top level) in the order you want. Siblings you leave out keep their order after the listed ones. Subdecks move with their deck. Without an order, decks sort by name.
 
 ```
-etude deck reorder <decks...> [flags]
+papertail deck reorder <decks...> [flags]
 ```
 
 *writes · `--dry-run`*
@@ -620,18 +620,18 @@ etude deck reorder <decks...> [flags]
 Output: { parent, order: [full names of every sibling, in the new order] }
 
 ```sh
-etude deck reorder "Morse code" "Networks"
-etude deck reorder "Networks::Week 2" "Networks::Week 1"
+papertail deck reorder "Morse code" "Networks"
+papertail deck reorder "Networks::Week 2" "Networks::Week 1"
 ```
 
-### etude deck archive
+### papertail deck archive
 
 <a id="deck-archive"></a>
 
 Hide a deck from the deck list and study. Cards and history are kept.
 
 ```
-etude deck archive <deck> [flags]
+papertail deck archive <deck> [flags]
 ```
 
 *writes · `--dry-run`*
@@ -648,17 +648,17 @@ etude deck archive <deck> [flags]
 Output: { decks: [names changed], archived }
 
 ```sh
-etude deck archive "Old course" --subdecks
+papertail deck archive "Old course" --subdecks
 ```
 
-### etude deck unarchive
+### papertail deck unarchive
 
 <a id="deck-unarchive"></a>
 
 Bring an archived deck back.
 
 ```
-etude deck unarchive <deck> [flags]
+papertail deck unarchive <deck> [flags]
 ```
 
 *writes · `--dry-run`*
@@ -675,17 +675,17 @@ etude deck unarchive <deck> [flags]
 Output: { decks: [names changed], archived }
 
 ```sh
-etude deck unarchive "Old course" --subdecks
+papertail deck unarchive "Old course" --subdecks
 ```
 
-### etude deck delete
+### papertail deck delete
 
 <a id="deck-delete"></a>
 
 Delete a deck and its subdecks. Use --items to also delete their items, cards and review history.
 
 ```
-etude deck delete <deck> [flags]
+papertail deck delete <deck> [flags]
 ```
 
 *writes · `--dry-run` · needs `--yes`*
@@ -703,18 +703,18 @@ etude deck delete <deck> [flags]
 Output: { deleted: [names] }
 
 ```sh
-etude deck delete "Scratch" --yes
-etude deck delete "Old course" --items --yes
+papertail deck delete "Scratch" --yes
+papertail deck delete "Old course" --items --yes
 ```
 
-### etude deck description
+### papertail deck description
 
 <a id="deck-description"></a>
 
 Get or set a deck's markdown description.
 
 ```
-etude deck description <deck> [text] [flags]
+papertail deck description <deck> [text] [flags]
 ```
 
 *writes · `--dry-run`*
@@ -733,11 +733,11 @@ etude deck description <deck> [text] [flags]
 Output: { deck, description }
 
 ```sh
-etude deck description "Networks"
-etude deck description "Networks" --file notes.md
+papertail deck description "Networks"
+papertail deck description "Networks" --file notes.md
 ```
 
-### etude deck instructions
+### papertail deck instructions
 
 <a id="deck-instructions"></a>
 
@@ -746,7 +746,7 @@ Get or set a deck's AI grading instructions (they apply to its subdecks too).
 The AI grader reads instructions from most to least specific: the item's rubric, its tags (deepest first), the deck and each parent deck, then the card type.
 
 ```
-etude deck instructions <deck> [text] [flags]
+papertail deck instructions <deck> [text] [flags]
 ```
 
 *writes · `--dry-run`*
@@ -765,11 +765,11 @@ etude deck instructions <deck> [text] [flags]
 Output: { deck, instructions }
 
 ```sh
-etude deck instructions "Networks"
-etude deck instructions "Networks" --file notes.md
+papertail deck instructions "Networks"
+papertail deck instructions "Networks" --file notes.md
 ```
 
-### etude deck set
+### papertail deck set
 
 <a id="deck-set"></a>
 
@@ -778,7 +778,7 @@ Override settings on this deck (they win over its preset and parents).
 Values are JSON when they parse, text otherwise. Steps accept "1m 10m" or '["1m","10m"]'. Dates accept anything Date can read. Keys: desiredRetention, learningSteps, relearningSteps, maximumInterval, enableFuzz, enableShortTerm, newPerDay, newPerFace, reviewsPerDay, newOrder, reviewOrder, newMix, deadline, deadlineMargin, autoRate, autoApply, burySiblings, mode, scheduler, schedulerOptions, adaptiveChallenge, adaptivePace, targetSuccess, minutesPerDay, newPerDayMin, newPerDayMax, levels, levelAdvanceAt, levelMix, quickChecksPerDay, weights; also autoRate.good and autoRate.hard, and newPerFace.<face>=N for a face's own new-card limit (null drops an inherited one; see `etude deck faces`).
 
 ```
-etude deck set <deck> <pairs...> [flags]
+papertail deck set <deck> <pairs...> [flags]
 ```
 
 *writes · `--dry-run`*
@@ -797,21 +797,21 @@ etude deck set <deck> <pairs...> [flags]
 Output: { deck, config (own overrides), changed: { key: { from, to } } (effective values), rescheduled? }
 
 ```sh
-etude deck set "Networks" deadline=2026-10-23T16:30:00-07:00 desiredRetention=0.92 --reschedule
-etude deck set "Spanish" newPerDay=30 learningSteps="1m 10m 1h"
-etude deck set "Networks" newPerDay=40 --to-preset
-etude deck set "Typing" scheduler=drill schedulerOptions.perDay=3
-etude deck set "German" newPerFace.t1=5 newPerFace.t3=2
+papertail deck set "Networks" deadline=2026-10-23T16:30:00-07:00 desiredRetention=0.92 --reschedule
+papertail deck set "Spanish" newPerDay=30 learningSteps="1m 10m 1h"
+papertail deck set "Networks" newPerDay=40 --to-preset
+papertail deck set "Typing" scheduler=drill schedulerOptions.perDay=3
+papertail deck set "German" newPerFace.t1=5 newPerFace.t3=2
 ```
 
-### etude deck unset
+### papertail deck unset
 
 <a id="deck-unset"></a>
 
 Remove this deck's own overrides so the values are inherited again.
 
 ```
-etude deck unset <deck> [keys...] [flags]
+papertail deck unset <deck> [keys...] [flags]
 ```
 
 *writes · `--dry-run`*
@@ -830,11 +830,11 @@ etude deck unset <deck> [keys...] [flags]
 Output: { deck, removed, config, changed }
 
 ```sh
-etude deck unset "Networks" deadline
-etude deck unset "Networks" --all
+papertail deck unset "Networks" deadline
+papertail deck unset "Networks" --all
 ```
 
-### etude deck optimize
+### papertail deck optimize
 
 <a id="deck-optimize"></a>
 
@@ -843,7 +843,7 @@ Fit the FSRS weights this deck uses to the history of every deck sharing them (A
 The weights belong to the deck's preset, or to the deck itself when it overrides them, and --apply saves them there. Trains FSRS-6 on the review history (practice reviews don't count) of every deck that shares these weights, with fsrs-rs, the optimizer Anki uses, and compares how well the current and the new weights predict that history: log loss and RMSE, lower is better. Nothing changes without --apply, and --apply only saves weights that fit better (lower RMSE). Needs at least 400 reviews and the optional package @open-spaced-repetition/binding, which `npm install` adds on supported platforms.
 
 ```
-etude deck optimize <deck> [flags]
+papertail deck optimize <deck> [flags]
 ```
 
 *writes · `--dry-run`*
@@ -861,18 +861,18 @@ etude deck optimize <deck> [flags]
 Output: { source: { kind: preset|deck, id|name }, decks, cards, reviews, items, current, weights, before: { logLoss, rmse }, after: { logLoss, rmse }, better, applied, rescheduled? }
 
 ```sh
-etude deck optimize "Networks"
-etude deck optimize "Networks" --apply --reschedule
+papertail deck optimize "Networks"
+papertail deck optimize "Networks" --apply --reschedule
 ```
 
-### etude deck preset
+### papertail deck preset
 
 <a id="deck-preset"></a>
 
 Attach a preset to a deck, or detach it with `none`.
 
 ```
-etude deck preset <deck> <preset> [flags]
+papertail deck preset <deck> <preset> [flags]
 ```
 
 *writes · `--dry-run`*
@@ -891,36 +891,36 @@ etude deck preset <deck> <preset> [flags]
 Output: { deck, presetId, changed }
 
 ```sh
-etude deck preset "Networks" exam
-etude deck preset "Networks" none
+papertail deck preset "Networks" exam
+papertail deck preset "Networks" none
 ```
 
 ## preset
 
 Presets: named settings shared by several decks.
 
-### etude preset list
+### papertail preset list
 
 <a id="preset-list"></a>
 
 Every preset with the decks that use it.
 
 ```
-etude preset list
+papertail preset list
 ```
 
 *read-only*
 
 Output: array of { id, name, config, decks: [names] }
 
-### etude preset show
+### papertail preset show
 
 <a id="preset-show"></a>
 
 A preset: its own values, the full settings it produces on a top-level deck, and its decks.
 
 ```
-etude preset show <id>
+papertail preset show <id>
 ```
 
 *read-only*
@@ -931,7 +931,7 @@ etude preset show <id>
 
 Output: { id, name, config, resolved, decks: [{ deck, archived }] }
 
-### etude preset create
+### papertail preset create
 
 <a id="preset-create"></a>
 
@@ -940,7 +940,7 @@ Create a preset from key=value pairs, or copy a deck's effective settings with -
 With --from-deck the preset captures every setting the deck uses now (what the app's “New preset from these settings” does). Add --apply to attach it to that deck and move the deck's own overrides into it.
 
 ```
-etude preset create <id> [pairs...] [flags]
+papertail preset create <id> [pairs...] [flags]
 ```
 
 *writes · `--dry-run`*
@@ -960,11 +960,11 @@ etude preset create <id> [pairs...] [flags]
 Output: { preset, applied? }
 
 ```sh
-etude preset create exam --name "Exam cram" desiredRetention=0.92 deadline=2026-10-23T16:30-07:00 newPerDay=50
-etude preset create net --from-deck "Networks" --apply
+papertail preset create exam --name "Exam cram" desiredRetention=0.92 deadline=2026-10-23T16:30-07:00 newPerDay=50
+papertail preset create net --from-deck "Networks" --apply
 ```
 
-### etude preset set
+### papertail preset set
 
 <a id="preset-set"></a>
 
@@ -973,7 +973,7 @@ Change settings in a preset. Every deck using it is affected.
 Keys: desiredRetention, learningSteps, relearningSteps, maximumInterval, enableFuzz, enableShortTerm, newPerDay, newPerFace, reviewsPerDay, newOrder, reviewOrder, newMix, deadline, deadlineMargin, autoRate, autoApply, burySiblings, mode, scheduler, schedulerOptions, adaptiveChallenge, adaptivePace, targetSuccess, minutesPerDay, newPerDayMin, newPerDayMax, levels, levelAdvanceAt, levelMix, quickChecksPerDay, weights; also autoRate.good / autoRate.hard. Use `--name` to rename.
 
 ```
-etude preset set <id> [pairs...] [flags]
+papertail preset set <id> [pairs...] [flags]
 ```
 
 *writes · `--dry-run`*
@@ -992,18 +992,18 @@ etude preset set <id> [pairs...] [flags]
 Output: { preset, decks, rescheduled? }
 
 ```sh
-etude preset set exam desiredRetention=0.95
-etude preset set exam --name "Final exam"
+papertail preset set exam desiredRetention=0.95
+papertail preset set exam --name "Final exam"
 ```
 
-### etude preset unset
+### papertail preset unset
 
 <a id="preset-unset"></a>
 
 Remove keys from a preset so they fall back to the defaults (or the deck's parents).
 
 ```
-etude preset unset <id> <keys...> [flags]
+papertail preset unset <id> <keys...> [flags]
 ```
 
 *writes · `--dry-run`*
@@ -1020,17 +1020,17 @@ etude preset unset <id> <keys...> [flags]
 Output: { preset, removed }
 
 ```sh
-etude preset unset exam deadline
+papertail preset unset exam deadline
 ```
 
-### etude preset rename
+### papertail preset rename
 
 <a id="preset-rename"></a>
 
 Change a preset's display name (the id stays).
 
 ```
-etude preset rename <id> <name> [flags]
+papertail preset rename <id> <name> [flags]
 ```
 
 *writes · `--dry-run`*
@@ -1045,17 +1045,17 @@ etude preset rename <id> <name> [flags]
 | `--dry-run` | boolean | Show what would change without writing anything. |
 
 ```sh
-etude preset rename exam "Midterm cram"
+papertail preset rename exam "Midterm cram"
 ```
 
-### etude preset delete
+### papertail preset delete
 
 <a id="preset-delete"></a>
 
 Delete a preset no deck uses (archived decks count).
 
 ```
-etude preset delete <id> [flags]
+papertail preset delete <id> [flags]
 ```
 
 *writes · `--dry-run` · needs `--yes`*
@@ -1072,17 +1072,17 @@ etude preset delete <id> [flags]
 Output: { deleted: id }
 
 ```sh
-etude preset delete old-exam --yes
+papertail preset delete old-exam --yes
 ```
 
-### etude preset decks
+### papertail preset decks
 
 <a id="preset-decks"></a>
 
 Decks that use a preset.
 
 ```
-etude preset decks <id>
+papertail preset decks <id>
 ```
 
 *read-only*
@@ -1093,7 +1093,7 @@ etude preset decks <id>
 
 Output: array of { deck, archived }
 
-### etude preset optimize
+### papertail preset optimize
 
 <a id="preset-optimize"></a>
 
@@ -1102,7 +1102,7 @@ Fit the preset's FSRS weights to the review history of the decks using it (Anki'
 Trains FSRS-6 on the review history (practice reviews don't count) of every deck that shares these weights, with fsrs-rs, the optimizer Anki uses, and compares how well the current and the new weights predict that history: log loss and RMSE, lower is better. Nothing changes without --apply, and --apply only saves weights that fit better (lower RMSE). Needs at least 400 reviews and the optional package @open-spaced-repetition/binding, which `npm install` adds on supported platforms.
 
 ```
-etude preset optimize <id> [flags]
+papertail preset optimize <id> [flags]
 ```
 
 *writes · `--dry-run`*
@@ -1120,18 +1120,18 @@ etude preset optimize <id> [flags]
 Output: { source: { kind: preset|deck, id|name }, decks, cards, reviews, items, current, weights, before: { logLoss, rmse }, after: { logLoss, rmse }, better, applied, rescheduled? }
 
 ```sh
-etude preset optimize exam
-etude preset optimize exam --apply --reschedule
+papertail preset optimize exam
+papertail preset optimize exam --apply --reschedule
 ```
 
-### etude preset defaults
+### papertail preset defaults
 
 <a id="preset-defaults"></a>
 
 The built-in default for every scheduling setting (what applies when no deck or preset sets it).
 
 ```
-etude preset defaults
+papertail preset defaults
 ```
 
 *read-only · no database*
@@ -1142,14 +1142,14 @@ Output: the default settings object
 
 Items: the content (fields, tags, source) behind one or more cards.
 
-### etude item list
+### papertail item list
 
 <a id="item-list"></a>
 
 Items matching a search (one row per item, not per card).
 
 ```
-etude item list [query...] [flags]
+papertail item list [query...] [flags]
 ```
 
 *read-only*
@@ -1169,18 +1169,18 @@ etude item list [query...] [flags]
 Output: { total, rows: [{ id, type, deck, tags, title, source, cards, suspended, archived, generated, updated }] }
 
 ```sh
-etude item list deck:"Networks" tag:delay
-etude item list type:numeric --ids | etude item tag - -t numeric
+papertail item list deck:"Networks" tag:delay
+papertail item list type:numeric --ids | papertail item tag - -t numeric
 ```
 
-### etude item show
+### papertail item show
 
 <a id="item-show"></a>
 
 An item with its fields, cards, scheduling, reviews and attempts.
 
 ```
-etude item show <id>
+papertail item show <id>
 ```
 
 *read-only*
@@ -1191,7 +1191,7 @@ etude item show <id>
 
 Output: { id, type, deck, fields, tags, source, notes, archived, created, updated, cards: [...], reviews: [...], attempts: [...] }
 
-### etude item ai-edit
+### papertail item ai-edit
 
 <a id="item-ai-edit"></a>
 
@@ -1200,7 +1200,7 @@ Ask the configured language model to propose changes to a card's content. Nothin
 Uses the language model configured for feedback. Pass --fields or --fields-file to work from an unsaved draft. Review the returned fields, then use `item edit --replace-fields --fields` to save them.
 
 ```
-etude item ai-edit <id> [flags]
+papertail item ai-edit <id> [flags]
 ```
 
 *read-only*
@@ -1219,11 +1219,11 @@ etude item ai-edit <id> [flags]
 Output: { itemId, fields, changed: [fieldNames], model, ms, cost? }
 
 ```sh
-etude item ai-edit net.router --instruction "Make the answer shorter and add an example"
-etude item ai-edit sp.perro --instruction-file change.txt --fields-file draft.json
+papertail item ai-edit net.router --instruction "Make the answer shorter and add an example"
+papertail item ai-edit sp.perro --instruction-file change.txt --fields-file draft.json
 ```
 
-### etude item add
+### papertail item add
 
 <a id="item-add"></a>
 
@@ -1232,7 +1232,7 @@ Add an item. Re-running with the same --id and content is a no-op.
 Fields come from --fields JSON, --fields-file, --set field=value, --set-file field=path, or a flag per field (`--front "..."`, `--back-file a.md`, `--answer 0.1`). Values are parsed by the field's kind: number fields need numbers, list fields take JSON arrays (or one string), json fields take JSON. Without --id an id is made from the deck and the first text field. If --id already exists with different content the command fails unless --upsert.
 
 ```
-etude item add [flags]
+papertail item add [flags]
 ```
 
 *writes · `--dry-run`*
@@ -1253,18 +1253,18 @@ etude item add [flags]
 | `--upsert` | boolean | Update the item when the id exists with different content. |
 | `--dry-run` | boolean | Show what would change without writing anything. |
 
-Any other `--<field> VALUE` or `--<field>-file PATH` sets that field of the item (see `etude type show <type>` for field names).
+Any other `--<field> VALUE` or `--<field>-file PATH` sets that field of the item (see `papertail type show <type>` for field names).
 
 Output: { result: created|updated|unchanged, item: { id, type, deck, tags, title, cards: [{ cardId, face, state, due }] } }
 
 ```sh
-etude item add --deck "Spanish" --front "el perro" --back "the dog" -t vocab
-etude item add --type numeric --deck "Networks::Delay" --id net.dtrans-1 --prompt "1500 B on 10 Mbps: $d_{trans}$ in ms?" --answer 1.2 --unit ms
-etude item add --type mcq --deck Quiz --fields-file q.json
-cat prompt.md | etude item add --type free --deck Essays --prompt - --reference-file ref.md
+papertail item add --deck "Spanish" --front "el perro" --back "the dog" -t vocab
+papertail item add --type numeric --deck "Networks::Delay" --id net.dtrans-1 --prompt "1500 B on 10 Mbps: $d_{trans}$ in ms?" --answer 1.2 --unit ms
+papertail item add --type mcq --deck Quiz --fields-file q.json
+cat prompt.md | papertail item add --type free --deck Essays --prompt - --reference-file ref.md
 ```
 
-### etude item edit
+### papertail item edit
 
 <a id="item-edit"></a>
 
@@ -1273,7 +1273,7 @@ Change an item's fields, deck, tags, source, notes or type. Scheduling is kept.
 Field values merge into the existing ones; --unset removes a field; --replace-fields starts from an empty set. --tag replaces all tags; --add-tag / --remove-tag adjust them. A `--<field> VALUE` flag works like --set.
 
 ```
-etude item edit <id> [flags]
+papertail item edit <id> [flags]
 ```
 
 *writes · `--dry-run`*
@@ -1300,24 +1300,24 @@ etude item edit <id> [flags]
 | `--notes-file <PATH>` | string | Read notes from a file. |
 | `--dry-run` | boolean | Show what would change without writing anything. |
 
-Any other `--<field> VALUE` or `--<field>-file PATH` sets that field of the item (see `etude type show <type>` for field names).
+Any other `--<field> VALUE` or `--<field>-file PATH` sets that field of the item (see `papertail type show <type>` for field names).
 
 Output: { result, changed: [keys], item }
 
 ```sh
-etude item edit net.dtrans-1 --set answer=1.2 --set unit=ms
-etude item edit sp.perro --back-file back.md --add-tag review
-etude item edit q1 --set tags='["a","b"]' --unset extra
+papertail item edit net.dtrans-1 --set answer=1.2 --set unit=ms
+papertail item edit sp.perro --back-file back.md --add-tag review
+papertail item edit q1 --set tags='["a","b"]' --unset extra
 ```
 
-### etude item move
+### papertail item move
 
 <a id="item-move"></a>
 
 Move items to another deck.
 
 ```
-etude item move [ids...] [flags]
+papertail item move [ids...] [flags]
 ```
 
 *writes · `--dry-run`*
@@ -1336,18 +1336,18 @@ etude item move [ids...] [flags]
 Output: { count, ids, deck }
 
 ```sh
-etude item move q1 q2 --to "Networks::Review"
-etude item move --query "tag:hard" --to "Hard ones"
+papertail item move q1 q2 --to "Networks::Review"
+papertail item move --query "tag:hard" --to "Hard ones"
 ```
 
-### etude item tag
+### papertail item tag
 
 <a id="item-tag"></a>
 
 Add tags to items.
 
 ```
-etude item tag [ids...] [flags]
+papertail item tag [ids...] [flags]
 ```
 
 *writes · `--dry-run`*
@@ -1366,18 +1366,18 @@ etude item tag [ids...] [flags]
 Output: { count, ids, tags }
 
 ```sh
-etude item tag q1 q2 -t exam::core
-etude item tag --query "deck:Physics prop:lapses>=3" -t leech
+papertail item tag q1 q2 -t exam::core
+papertail item tag --query "deck:Physics prop:lapses>=3" -t leech
 ```
 
-### etude item untag
+### papertail item untag
 
 <a id="item-untag"></a>
 
 Remove tags from items.
 
 ```
-etude item untag [ids...] [flags]
+papertail item untag [ids...] [flags]
 ```
 
 *writes · `--dry-run`*
@@ -1396,18 +1396,18 @@ etude item untag [ids...] [flags]
 Output: { count, ids, tags }
 
 ```sh
-etude item untag q1 q2 -t exam::core
-etude item untag --query "deck:Physics prop:lapses>=3" -t leech
+papertail item untag q1 q2 -t exam::core
+papertail item untag --query "deck:Physics prop:lapses>=3" -t leech
 ```
 
-### etude item archive
+### papertail item archive
 
 <a id="item-archive"></a>
 
 Archive items: hidden from study and search, history kept. The safe way to remove content.
 
 ```
-etude item archive [ids...] [flags]
+papertail item archive [ids...] [flags]
 ```
 
 *writes · `--dry-run`*
@@ -1425,17 +1425,17 @@ etude item archive [ids...] [flags]
 Output: { count, ids }
 
 ```sh
-etude item archive --query "tag:outdated"
+papertail item archive --query "tag:outdated"
 ```
 
-### etude item unarchive
+### papertail item unarchive
 
 <a id="item-unarchive"></a>
 
 Restore archived items.
 
 ```
-etude item unarchive [ids...] [flags]
+papertail item unarchive [ids...] [flags]
 ```
 
 *writes · `--dry-run`*
@@ -1453,17 +1453,17 @@ etude item unarchive [ids...] [flags]
 Output: { count, ids }
 
 ```sh
-etude item unarchive q1
+papertail item unarchive q1
 ```
 
-### etude item delete
+### papertail item delete
 
 <a id="item-delete"></a>
 
 Permanently delete items with their cards and review history. Prefer `item archive`.
 
 ```
-etude item delete [ids...] [flags]
+papertail item delete [ids...] [flags]
 ```
 
 *writes · `--dry-run` · needs `--yes`*
@@ -1483,18 +1483,18 @@ etude item delete [ids...] [flags]
 Output: { count, ids }
 
 ```sh
-etude item delete scratch.1 --yes
-etude item delete --query "deck:Scratch" --archived --dry-run
+papertail item delete scratch.1 --yes
+papertail item delete --query "deck:Scratch" --archived --dry-run
 ```
 
-### etude item duplicate
+### papertail item duplicate
 
 <a id="item-duplicate"></a>
 
 Copy an item's content (not its scheduling) under a new id.
 
 ```
-etude item duplicate <id> [flags]
+papertail item duplicate <id> [flags]
 ```
 
 *writes · `--dry-run`*
@@ -1512,11 +1512,11 @@ etude item duplicate <id> [flags]
 Output: { id, from, item }
 
 ```sh
-etude item duplicate net.dtrans-1
-etude item duplicate q1 --id q1-reverse --to Other
+papertail item duplicate net.dtrans-1
+papertail item duplicate q1 --id q1-reverse --to Other
 ```
 
-### etude item preview
+### papertail item preview
 
 <a id="item-preview"></a>
 
@@ -1525,7 +1525,7 @@ What a card of this item shows (view), for a seed. The answer key only with --wi
 Doesn't record anything. For generated items each seed is a different variant; the same seed always gives the same one.
 
 ```
-etude item preview <id> [flags]
+papertail item preview <id> [flags]
 ```
 
 *read-only*
@@ -1543,18 +1543,18 @@ etude item preview <id> [flags]
 Output: { itemId, face, seed, view, key?, fields? }
 
 ```sh
-etude item preview net.dtrans-1 --seed 7
-etude item preview q1 --with-key
+papertail item preview net.dtrans-1 --seed 7
+papertail item preview q1 --with-key
 ```
 
-### etude item variants
+### papertail item variants
 
 <a id="item-variants"></a>
 
 Sample a generated item's outputs over several seeds (with keys), to check a generator.
 
 ```
-etude item variants <id> [flags]
+papertail item variants <id> [flags]
 ```
 
 *read-only*
@@ -1572,14 +1572,14 @@ etude item variants <id> [flags]
 Output: { itemId, generated, distinct, variants: [{ seed, view, key }] }
 
 ```sh
-etude item variants net.dtrans-1 -n 10
+papertail item variants net.dtrans-1 -n 10
 ```
 
 ## occlusion
 
 Image occlusion: cover parts of an image, one card per box or group.
 
-### etude occlusion add
+### papertail occlusion add
 
 <a id="occlusion-add"></a>
 
@@ -1588,7 +1588,7 @@ Make an image occlusion item from an image file and boxes.
 Copies the image into the collection's media (or reuses a `/media/...` URL) and creates an `occlusion` item. Each `--box` is `x,y,w,h=Label`: fractions of the image from 0 to 1, or pixels with --px. `x,y,w,h@group=Label` puts boxes in a group, asked together as one card; a label takes alternatives (`Aorta|aortic arch`); a box without a label is shown and self-graded. --boxes reads the same as JSON (`[{ x, y, w, h, label, group, id }]`). Without --id the id comes from the deck and the image's content, so running the same command twice is a no-op. To change an existing item later use `etude item edit <id> --set boxes='[...]'` or --upsert here.
 
 ```
-etude occlusion add <image> [flags]
+papertail occlusion add <image> [flags]
 ```
 
 *writes · `--dry-run`*
@@ -1615,23 +1615,23 @@ etude occlusion add <image> [flags]
 Output: { result: created|updated|unchanged, id, image, media: { file, bytes, created } | null, boxes: [...], cards: [{ face, label }], selfGraded: [faces], dryRun }
 
 ```sh
-etude occlusion add heart.png --deck Anatomy::Heart --box "0.12,0.30,0.10,0.05=Aorta|aortic arch" --box "0.55,0.28,0.12,0.06=Pulmonary trunk"
-etude occlusion add plate.jpg --deck Anatomy --px --box "120,340,90,40@atria=Right atrium" --box "410,330,90,40@atria=Left atrium"
-etude occlusion add slide.png --deck Bio --boxes boxes.json --mode hide-one --dry-run
+papertail occlusion add heart.png --deck Anatomy::Heart --box "0.12,0.30,0.10,0.05=Aorta|aortic arch" --box "0.55,0.28,0.12,0.06=Pulmonary trunk"
+papertail occlusion add plate.jpg --deck Anatomy --px --box "120,340,90,40@atria=Right atrium" --box "410,330,90,40@atria=Left atrium"
+papertail occlusion add slide.png --deck Bio --boxes boxes.json --mode hide-one --dry-run
 ```
 
 ## card
 
 Cards: per-card scheduling (suspend, bury, reset, due dates, intervals).
 
-### etude card show
+### papertail card show
 
 <a id="card-show"></a>
 
 A card's scheduling: state, due, stability, difficulty, recall probability now, and what each rating would do.
 
 ```
-etude card show <ref> [flags]
+papertail card show <ref> [flags]
 ```
 
 *read-only*
@@ -1647,18 +1647,18 @@ etude card show <ref> [flags]
 Output: { cardId, itemId, face, deck, state, stateName, due, stability, difficulty, reps, lapses, lastReview, suspended, buriedUntil, retrievability, intervals, deadline }
 
 ```sh
-etude card show 42
-etude card show net.dtrans-1
+papertail card show 42
+papertail card show net.dtrans-1
 ```
 
-### etude card list
+### papertail card list
 
 <a id="card-list"></a>
 
 Cards matching a search (one row per card), with scheduling.
 
 ```
-etude card list [query...] [flags]
+papertail card list [query...] [flags]
 ```
 
 *read-only*
@@ -1679,18 +1679,18 @@ etude card list [query...] [flags]
 Output: { total, rows: [{ cardId, itemId, face, type, deck, tags, title, state, stateName, due, reps, lapses, stability, difficulty, suspended, archived, generated, retrievability }], facets?: { tags: string[], types: [{ id, name }] } }
 
 ```sh
-etude card list is:due --order due
-etude card list "prop:lapses>=3" --ids | etude card suspend -
+papertail card list is:due --order due
+papertail card list "prop:lapses>=3" --ids | papertail card suspend -
 ```
 
-### etude card intervals
+### papertail card intervals
 
 <a id="card-intervals"></a>
 
 When the card would next be due for each rating (again, hard, good, easy), right now.
 
 ```
-etude card intervals <ref> [flags]
+papertail card intervals <ref> [flags]
 ```
 
 *read-only*
@@ -1706,17 +1706,17 @@ etude card intervals <ref> [flags]
 Output: { cardId, state, intervals: { again: { rating, due, in }, hard, good, easy } }
 
 ```sh
-etude card intervals 42
+papertail card intervals 42
 ```
 
-### etude card suspend
+### papertail card suspend
 
 <a id="card-suspend"></a>
 
 Suspend cards: they never come up until unsuspended.
 
 ```
-etude card suspend [refs...] [flags]
+papertail card suspend [refs...] [flags]
 ```
 
 *writes · `--dry-run`*
@@ -1736,19 +1736,19 @@ etude card suspend [refs...] [flags]
 Output: { count, cards: [{ cardId, itemId, face, state, due, suspended, buriedUntil }] }
 
 ```sh
-etude card suspend 42 43
-etude card suspend 42 --note
-etude card suspend --query "deck:Physics prop:lapses>=4"
+papertail card suspend 42 43
+papertail card suspend 42 --note
+papertail card suspend --query "deck:Physics prop:lapses>=4"
 ```
 
-### etude card unsuspend
+### papertail card unsuspend
 
 <a id="card-unsuspend"></a>
 
 Unsuspend cards.
 
 ```
-etude card unsuspend [refs...] [flags]
+papertail card unsuspend [refs...] [flags]
 ```
 
 *writes · `--dry-run`*
@@ -1768,19 +1768,19 @@ etude card unsuspend [refs...] [flags]
 Output: { count, cards: [{ cardId, itemId, face, state, due, suspended, buriedUntil }] }
 
 ```sh
-etude card unsuspend 42 43
-etude card unsuspend 42 --note
-etude card unsuspend --query "deck:Physics prop:lapses>=4"
+papertail card unsuspend 42 43
+papertail card unsuspend 42 --note
+papertail card unsuspend --query "deck:Physics prop:lapses>=4"
 ```
 
-### etude card unbury
+### papertail card unbury
 
 <a id="card-unbury"></a>
 
 Unbury cards so they can come up today.
 
 ```
-etude card unbury [refs...] [flags]
+papertail card unbury [refs...] [flags]
 ```
 
 *writes · `--dry-run`*
@@ -1799,18 +1799,18 @@ etude card unbury [refs...] [flags]
 Output: { count, cards: [{ cardId, itemId, face, state, due, suspended, buriedUntil }] }
 
 ```sh
-etude card unbury 42 43
-etude card unbury --query "deck:Physics prop:lapses>=4"
+papertail card unbury 42 43
+papertail card unbury --query "deck:Physics prop:lapses>=4"
 ```
 
-### etude card reset
+### papertail card reset
 
 <a id="card-reset"></a>
 
 Forget cards: back to new, as if never studied. Review history is kept (and `card reschedule` would rebuild from it).
 
 ```
-etude card reset [refs...] [flags]
+papertail card reset [refs...] [flags]
 ```
 
 *writes · `--dry-run`*
@@ -1829,11 +1829,11 @@ etude card reset [refs...] [flags]
 Output: { count, cards: [{ cardId, itemId, face, state, due, suspended, buriedUntil }] }
 
 ```sh
-etude card reset 42 43
-etude card reset --query "deck:Physics prop:lapses>=4"
+papertail card reset 42 43
+papertail card reset --query "deck:Physics prop:lapses>=4"
 ```
 
-### etude card prune
+### papertail card prune
 
 <a id="card-prune"></a>
 
@@ -1842,7 +1842,7 @@ Delete leftover cards: cards on faces their type no longer makes, after a face w
 Saving a type never deletes cards, so their history isn't lost by accident; this does, with their review history. An item keeps every card when its type's `facesWhen` fails for it or when it would be left without one; archived items are left alone. See the cards first with `etude card list is:leftover` (add type: and face: to narrow it), or preview with --dry-run.
 
 ```
-etude card prune [flags]
+papertail card prune [flags]
 ```
 
 *writes · `--dry-run` · needs `--yes`*
@@ -1857,19 +1857,19 @@ etude card prune [flags]
 Output: { cards, reviewed, reviews, faces: [{ type, typeName, face, cards, reviews }] }
 
 ```sh
-etude card list is:leftover type:de-vocab
-etude card prune --type de-vocab --face t2 --dry-run
-etude card prune --type de-vocab --yes
+papertail card list is:leftover type:de-vocab
+papertail card prune --type de-vocab --face t2 --dry-run
+papertail card prune --type de-vocab --yes
 ```
 
-### etude card bury
+### papertail card bury
 
 <a id="card-bury"></a>
 
 Hide cards until the next study day, or until a date. An answer given but not rated yet is discarded.
 
 ```
-etude card bury [refs...] [flags]
+papertail card bury [refs...] [flags]
 ```
 
 *writes · `--dry-run`*
@@ -1891,12 +1891,12 @@ etude card bury [refs...] [flags]
 Output: { count, until, cards }
 
 ```sh
-etude card bury 42
-etude card bury 42 --note
-etude card bury --query tag:hard --in 3d
+papertail card bury 42
+papertail card bury 42 --note
+papertail card bury --query tag:hard --in 3d
 ```
 
-### etude card due
+### papertail card due
 
 <a id="card-due"></a>
 
@@ -1905,7 +1905,7 @@ Set when cards are next due, without recording a review.
 Review and learning cards keep their stability and difficulty; only the date moves, so the next review is scored as if it happened at the new time. New cards stay new and won't be introduced before the date. `--now` makes cards due immediately. A deck deadline is not applied here: you set the date explicitly.
 
 ```
-etude card due [refs...] [flags]
+papertail card due [refs...] [flags]
 ```
 
 *writes · `--dry-run`*
@@ -1927,19 +1927,19 @@ etude card due [refs...] [flags]
 Output: { count, due, cards }
 
 ```sh
-etude card due 42 --date 2026-10-22
-etude card due --query "deck:\"Networks\" is:due" --in 1d
-etude card due 42 --now
+papertail card due 42 --date 2026-10-22
+papertail card due --query "deck:\"Networks\" is:due" --in 1d
+papertail card due 42 --now
 ```
 
-### etude card reschedule
+### papertail card reschedule
 
 <a id="card-reschedule"></a>
 
 Rebuild cards' scheduling from their review history with the current settings (after changing retention, steps, weights or a deadline).
 
 ```
-etude card reschedule [flags]
+papertail card reschedule [flags]
 ```
 
 *writes · `--dry-run`*
@@ -1953,21 +1953,21 @@ etude card reschedule [flags]
 Output: { rescheduled: number }
 
 ```sh
-etude card reschedule --deck "Networks"
+papertail card reschedule --deck "Networks"
 ```
 
 ## tag
 
 Tags: hierarchical labels (a::b), with grading instructions and descriptions.
 
-### etude tag list
+### papertail tag list
 
 <a id="tag-list"></a>
 
 Tags in use, with item counts, instructions and descriptions.
 
 ```
-etude tag list [flags]
+papertail tag list [flags]
 ```
 
 *read-only*
@@ -1978,14 +1978,14 @@ etude tag list [flags]
 
 Output: array of { tag, items, instructions, description }
 
-### etude tag show
+### papertail tag show
 
 <a id="tag-show"></a>
 
 A tag's instructions, description, item count and subtags.
 
 ```
-etude tag show <tag>
+papertail tag show <tag>
 ```
 
 *read-only*
@@ -1996,14 +1996,14 @@ etude tag show <tag>
 
 Output: { tag, items, instructions, description, subtags }
 
-### etude tag rename
+### papertail tag rename
 
 <a id="tag-rename"></a>
 
 Rename a tag on every item, with every tag below it (a::b → c::b).
 
 ```
-etude tag rename <from> <to> [flags]
+papertail tag rename <from> <to> [flags]
 ```
 
 *writes · `--dry-run`*
@@ -2020,17 +2020,17 @@ etude tag rename <from> <to> [flags]
 Output: { from, to, tags: [{ from, to }] }
 
 ```sh
-etude tag rename delay net::delay
+papertail tag rename delay net::delay
 ```
 
-### etude tag instructions
+### papertail tag instructions
 
 <a id="tag-instructions"></a>
 
 Get or set a tag's AI grading instructions (apply to every item with the tag or a tag below it).
 
 ```
-etude tag instructions <tag> [text] [flags]
+papertail tag instructions <tag> [text] [flags]
 ```
 
 *writes · `--dry-run`*
@@ -2049,17 +2049,17 @@ etude tag instructions <tag> [text] [flags]
 Output: { tag, instructions }
 
 ```sh
-etude tag instructions net::delay "Accept ms or s when the conversion is right."
+papertail tag instructions net::delay "Accept ms or s when the conversion is right."
 ```
 
-### etude tag description
+### papertail tag description
 
 <a id="tag-description"></a>
 
 Get or set a tag's description.
 
 ```
-etude tag description <tag> [text] [flags]
+papertail tag description <tag> [text] [flags]
 ```
 
 *writes · `--dry-run`*
@@ -2078,17 +2078,17 @@ etude tag description <tag> [text] [flags]
 Output: { tag, description }
 
 ```sh
-etude tag description net::delay
+papertail tag description net::delay
 ```
 
-### etude tag items
+### papertail tag items
 
 <a id="tag-items"></a>
 
 Items with a tag (or a tag below it).
 
 ```
-etude tag items <tag> [flags]
+papertail tag items <tag> [flags]
 ```
 
 *read-only*
@@ -2109,28 +2109,28 @@ Output: same as `item list`
 
 Card types: fields, template (HTML/CSS/JS), prepare script and grader.
 
-### etude type list
+### papertail type list
 
 <a id="type-list"></a>
 
 Card types with their grader, item count and whether they are shipped, edited or custom.
 
 ```
-etude type list
+papertail type list
 ```
 
 *read-only*
 
 Output: array of { id, name, description, builtin, shipped, edited, updated, items, archived, grader, folder }
 
-### etude type show
+### papertail type show
 
 <a id="type-show"></a>
 
 A type's full definition: fields (with kinds, private flags, defaults), template, prepare and grader code, plus its asset files (name, size, hash).
 
 ```
-etude type show <id> [flags]
+papertail type show <id> [flags]
 ```
 
 *read-only*
@@ -2146,17 +2146,17 @@ etude type show <id> [flags]
 Output: the definition plus assetFiles: [{ name, size, hash }] (never the bytes; `type export` writes those)
 
 ```sh
-etude type show numeric --fields-only
+papertail type show numeric --fields-only
 ```
 
-### etude type export
+### papertail type export
 
 <a id="type-export"></a>
 
 Write a type as editable files (type.json, template.html, style.css, card.js, prepare.js, grade.js, assets/), or print it as JSON (assets as base64).
 
 ```
-etude type export <id> [flags]
+papertail type export <id> [flags]
 ```
 
 *writes*
@@ -2173,11 +2173,11 @@ etude type export <id> [flags]
 Output: { written: dir, files } or the definition with --json
 
 ```sh
-etude type export numeric -o my-numeric
-etude type export numeric --json > numeric.json
+papertail type export numeric -o my-numeric
+papertail type export numeric --json > numeric.json
 ```
 
-### etude type import
+### papertail type import
 
 <a id="type-import"></a>
 
@@ -2186,7 +2186,7 @@ Create or update a type from a directory, a JSON file, or JSON on stdin (`-`). S
 The type is validated first (fields, grader, script syntax, assets). Items of the type get cards for any new faces. Unchanged definitions are a no-op. A directory's `assets/` folder (or a JSON `assets` object) replaces the type's asset files; a source without assets keeps the stored ones.
 
 ```
-etude type import <source> [flags]
+papertail type import <source> [flags]
 ```
 
 *writes · `--dry-run`*
@@ -2203,19 +2203,19 @@ etude type import <source> [flags]
 Output: { result: created|updated|unchanged, type: { id, name, fields, grader }, assets: { files, bytes, created, updated, unchanged, removed } | null, leftover: { cards, reviews } | null }
 
 ```sh
-etude type import ./vocab
-etude type import vocab.json --dry-run
-etude type export basic --json | jq '.id="basic2"' | etude type import -
+papertail type import ./vocab
+papertail type import vocab.json --dry-run
+papertail type export basic --json | jq '.id="basic2"' | papertail type import -
 ```
 
-### etude type validate
+### papertail type validate
 
 <a id="type-validate"></a>
 
 Check a type definition without saving it. Exits 4 when it has problems.
 
 ```
-etude type validate <source>
+papertail type validate <source>
 ```
 
 *read-only*
@@ -2226,7 +2226,7 @@ etude type validate <source>
 
 Output: { id, ok, errors }
 
-### etude type preview
+### papertail type preview
 
 <a id="type-preview"></a>
 
@@ -2235,7 +2235,7 @@ Run a type on sample fields and show what the card gets (view) and what grading 
 Works on stored types or, with --from, on an unsaved directory. Placeholder values fill fields you don't give. Nothing is stored.
 
 ```
-etude type preview [id] [flags]
+papertail type preview [id] [flags]
 ```
 
 *read-only*
@@ -2256,11 +2256,11 @@ etude type preview [id] [flags]
 Output: { errors, view, key, seed }
 
 ```sh
-etude type preview numeric --fields '{"prompt":"2+2?","answer":4}'
-etude type preview --from ./unit-circle --item showcase.unit-circle.mixed
+papertail type preview numeric --fields '{"prompt":"2+2?","answer":4}'
+papertail type preview --from ./unit-circle --item showcase.unit-circle.mixed
 ```
 
-### etude type test-grade
+### papertail type test-grade
 
 <a id="type-test-grade"></a>
 
@@ -2269,7 +2269,7 @@ Run a type's grader on an answer without saving anything.
 Script and hybrid graders run locally on sample fields (or --item's fields). Use --ai with --item to test a hybrid grader's AI fallback, including asking for another try. AI graders always need --item. Provider calls store no attempt and save no hint. Answers are JSON when they parse (`["1.2"]`, `{"l0":"r0"}`), text otherwise.
 
 ```
-etude type test-grade [id] [flags]
+papertail type test-grade [id] [flags]
 ```
 
 *read-only*
@@ -2293,18 +2293,18 @@ etude type test-grade [id] [flags]
 Output: { grade: { score, verdict, details, feedback }, key }
 
 ```sh
-etude type test-grade typed --fields '{"prompt":"Capital of France?","answers":["Paris"]}' --answer paris
-etude type test-grade --item showcase.math.factor --answer "(x-2)(x-3)"
+papertail type test-grade typed --fields '{"prompt":"Capital of France?","answers":["Paris"]}' --answer paris
+papertail type test-grade --item showcase.math.factor --answer "(x-2)(x-3)"
 ```
 
-### etude type reset
+### papertail type reset
 
 <a id="type-reset"></a>
 
 Restore an edited built-in type to the shipped version.
 
 ```
-etude type reset <id> [flags]
+papertail type reset <id> [flags]
 ```
 
 *writes · `--dry-run` · needs `--yes`*
@@ -2319,10 +2319,10 @@ etude type reset <id> [flags]
 | `-y, --yes` | boolean | Confirm a destructive operation. |
 
 ```sh
-etude type reset numeric --yes
+papertail type reset numeric --yes
 ```
 
-### etude type delete
+### papertail type delete
 
 <a id="type-delete"></a>
 
@@ -2331,7 +2331,7 @@ Delete a custom type. Items using it (archived ones count) stop it, unless --ite
 With --items, every item of the type goes with it, archived ones included, with their cards and review history. Preview with --dry-run.
 
 ```
-etude type delete <id> [flags]
+papertail type delete <id> [flags]
 ```
 
 *writes · `--dry-run` · needs `--yes`*
@@ -2349,11 +2349,11 @@ etude type delete <id> [flags]
 Output: { deleted, items, cards, reviews }
 
 ```sh
-etude type delete my-old-type --yes
-etude type delete anki-basic-2 --items --dry-run
+papertail type delete my-old-type --yes
+papertail type delete anki-basic-2 --items --dry-run
 ```
 
-### etude type prefs
+### papertail type prefs
 
 <a id="type-prefs"></a>
 
@@ -2362,7 +2362,7 @@ Show, set or reset what a type's cards saved for themselves (`etude.setPref`).
 Card preferences are a few small settings a card type keeps for all its cards, such as a game's chosen character or a sound switch. They live in the collection's settings and sync with it. A value is read as JSON when it parses (`sound=false`, `level=3`) and as text otherwise (`hero=elder`); `key=` with nothing after it removes the key.
 
 ```
-etude type prefs <id> [pairs...] [flags]
+papertail type prefs <id> [pairs...] [flags]
 ```
 
 *writes · `--dry-run`*
@@ -2380,12 +2380,12 @@ etude type prefs <id> [pairs...] [flags]
 Output: { type, prefs }
 
 ```sh
-etude type prefs hanzi-pixel
-etude type prefs hanzi-pixel hero=4-stern-elder sound=false
-etude type prefs hanzi-pixel --reset
+papertail type prefs hanzi-pixel
+papertail type prefs hanzi-pixel hero=4-stern-elder sound=false
+papertail type prefs hanzi-pixel --reset
 ```
 
-### etude type move
+### papertail type move
 
 <a id="type-move"></a>
 
@@ -2394,7 +2394,7 @@ Put a type in a folder of the Types page (created if needed); `--root` takes it 
 Folders only organize the Types page. Moving never changes the type's definition, so a built-in stays unedited.
 
 ```
-etude type move <id> [folder] [flags]
+papertail type move <id> [folder] [flags]
 ```
 
 *writes · `--dry-run`*
@@ -2412,18 +2412,18 @@ etude type move <id> [folder] [flags]
 Output: { id, folder }
 
 ```sh
-etude type move dns-trace Networks::DNS
-etude type move dns-trace --root
+papertail type move dns-trace Networks::DNS
+papertail type move dns-trace --root
 ```
 
-### etude type folder list
+### papertail type folder list
 
 <a id="type-folder-list"></a>
 
 Folders of the Types page with the types directly inside each one.
 
 ```
-etude type folder list [flags]
+papertail type folder list [flags]
 ```
 
 *read-only*
@@ -2434,14 +2434,14 @@ etude type folder list [flags]
 
 Output: array of { folder, depth, types: [ids] }
 
-### etude type folder create
+### papertail type folder create
 
 <a id="type-folder-create"></a>
 
 Create a folder (and its parents) in the Types page.
 
 ```
-etude type folder create <path> [flags]
+papertail type folder create <path> [flags]
 ```
 
 *writes · `--dry-run`*
@@ -2457,17 +2457,17 @@ etude type folder create <path> [flags]
 Output: { path }
 
 ```sh
-etude type folder create Networks::DNS
+papertail type folder create Networks::DNS
 ```
 
-### etude type folder rename
+### papertail type folder rename
 
 <a id="type-folder-rename"></a>
 
 Rename or move a folder with every folder and type inside it.
 
 ```
-etude type folder rename <from> <to> [flags]
+papertail type folder rename <from> <to> [flags]
 ```
 
 *writes · `--dry-run`*
@@ -2484,17 +2484,17 @@ etude type folder rename <from> <to> [flags]
 Output: { from, to, folders, types }
 
 ```sh
-etude type folder rename Networks Courses::Networks
+papertail type folder rename Networks Courses::Networks
 ```
 
-### etude type folder delete
+### papertail type folder delete
 
 <a id="type-folder-delete"></a>
 
 Delete a folder and the folders inside it. Types are kept and move up to the parent folder.
 
 ```
-etude type folder delete <path> [flags]
+papertail type folder delete <path> [flags]
 ```
 
 *writes · `--dry-run` · needs `--yes`*
@@ -2511,17 +2511,17 @@ etude type folder delete <path> [flags]
 Output: { deleted, folders, moved: [type ids] }
 
 ```sh
-etude type folder delete Networks::Old --yes
+papertail type folder delete Networks::Old --yes
 ```
 
-### etude type copy
+### papertail type copy
 
 <a id="type-copy"></a>
 
 Copy a type (built-in or custom) under a new id, as a starting point.
 
 ```
-etude type copy <id> <new-id> [flags]
+papertail type copy <id> <new-id> [flags]
 ```
 
 *writes · `--dry-run`*
@@ -2537,17 +2537,17 @@ etude type copy <id> <new-id> [flags]
 | `--dry-run` | boolean | Show what would change without writing anything. |
 
 ```sh
-etude type copy numeric numeric-units --name "Numeric with units"
+papertail type copy numeric numeric-units --name "Numeric with units"
 ```
 
-### etude type new
+### papertail type new
 
 <a id="type-new"></a>
 
 Scaffold a minimal working type directory to edit and then `etude type import`.
 
 ```
-etude type new <id> [flags]
+papertail type new <id> [flags]
 ```
 
 *writes · no database*
@@ -2566,10 +2566,10 @@ etude type new <id> [flags]
 Output: { written: dir, files, next }
 
 ```sh
-etude type new vocab -o types/vocab && $EDITOR types/vocab/template.html && etude type import types/vocab
+papertail type new vocab -o types/vocab && $EDITOR types/vocab/template.html && papertail type import types/vocab
 ```
 
-### etude type frame
+### papertail type frame
 
 <a id="type-frame"></a>
 
@@ -2578,7 +2578,7 @@ The HTML document a card of this type renders in (what the app loads into its sa
 Runtime and KaTeX assets load from --base, so open the file while `etude serve` runs. Useful to debug a template outside the app.
 
 ```
-etude type frame [id] [flags]
+papertail type frame [id] [flags]
 ```
 
 *read-only*
@@ -2596,35 +2596,35 @@ etude type frame [id] [flags]
 Output: the HTML, or { written } with --out
 
 ```sh
-etude type frame numeric -o numeric.html
+papertail type frame numeric -o numeric.html
 ```
 
 ## scheduler
 
 Schedulers: who decides when a card comes back (FSRS, a drill, Leitner boxes, or your own script).
 
-### etude scheduler list
+### papertail scheduler list
 
 <a id="scheduler-list"></a>
 
 Every scheduler: FSRS (built in) and the script ones, with whether they ask for ratings, their options and how many decks use them.
 
 ```
-etude scheduler list
+papertail scheduler list
 ```
 
 *read-only*
 
 Output: array of { id, name, description, ratings, options, builtin, shipped, edited, script, updated, decks }
 
-### etude scheduler show
+### papertail scheduler show
 
 <a id="scheduler-show"></a>
 
 A script scheduler's definition, including its schedule.js.
 
 ```
-etude scheduler show <id>
+papertail scheduler show <id>
 ```
 
 *read-only*
@@ -2634,17 +2634,17 @@ etude scheduler show <id>
 | `id` | Scheduler id. |
 
 ```sh
-etude scheduler show drill
+papertail scheduler show drill
 ```
 
-### etude scheduler export
+### papertail scheduler export
 
 <a id="scheduler-export"></a>
 
 Write a script scheduler as editable files (scheduler.json + schedule.js), or print it as JSON.
 
 ```
-etude scheduler export <id> [flags]
+papertail scheduler export <id> [flags]
 ```
 
 *writes*
@@ -2661,11 +2661,11 @@ etude scheduler export <id> [flags]
 Output: { written: dir, files } or the definition with --json
 
 ```sh
-etude scheduler export drill -o my-drill
-etude scheduler export leitner --json
+papertail scheduler export drill -o my-drill
+papertail scheduler export leitner --json
 ```
 
-### etude scheduler import
+### papertail scheduler import
 
 <a id="scheduler-import"></a>
 
@@ -2674,7 +2674,7 @@ Create or update a scheduler from a directory (scheduler.json + schedule.js), a 
 schedule.js is the body of `function (card, attempt, options, ctx)` and returns `{ due, state }`. `card.state` is what it returned last time; `attempt` has the rating (when the scheduler asks for ratings), the grader's score and its `details`; `ctx.day[n]` is the start of the study day n days from today. See docs/schedulers.md.
 
 ```
-etude scheduler import <source> [flags]
+papertail scheduler import <source> [flags]
 ```
 
 *writes · `--dry-run`*
@@ -2691,18 +2691,18 @@ etude scheduler import <source> [flags]
 Output: { result: created|updated|unchanged, scheduler: { id, name, ratings } }
 
 ```sh
-etude scheduler import ./every-monday
-etude scheduler export drill --json | jq '.id="drill2"' | etude scheduler import -
+papertail scheduler import ./every-monday
+papertail scheduler export drill --json | jq '.id="drill2"' | papertail scheduler import -
 ```
 
-### etude scheduler validate
+### papertail scheduler validate
 
 <a id="scheduler-validate"></a>
 
 Check a scheduler definition without saving it. Exits 4 when it has problems.
 
 ```
-etude scheduler validate <source>
+papertail scheduler validate <source>
 ```
 
 *read-only*
@@ -2713,14 +2713,14 @@ etude scheduler validate <source>
 
 Output: { id, ok, errors }
 
-### etude scheduler reset
+### papertail scheduler reset
 
 <a id="scheduler-reset"></a>
 
 Restore an edited built-in scheduler to the shipped version.
 
 ```
-etude scheduler reset <id> [flags]
+papertail scheduler reset <id> [flags]
 ```
 
 *writes · `--dry-run` · needs `--yes`*
@@ -2735,17 +2735,17 @@ etude scheduler reset <id> [flags]
 | `-y, --yes` | boolean | Confirm a destructive operation. |
 
 ```sh
-etude scheduler reset drill --yes
+papertail scheduler reset drill --yes
 ```
 
-### etude scheduler delete
+### papertail scheduler delete
 
 <a id="scheduler-delete"></a>
 
 Delete a custom scheduler no deck or preset uses.
 
 ```
-etude scheduler delete <id> [flags]
+papertail scheduler delete <id> [flags]
 ```
 
 *writes · `--dry-run` · needs `--yes`*
@@ -2760,21 +2760,21 @@ etude scheduler delete <id> [flags]
 | `-y, --yes` | boolean | Confirm a destructive operation. |
 
 ```sh
-etude scheduler delete every-monday --yes
+papertail scheduler delete every-monday --yes
 ```
 
 ## study
 
 Studying: the queue, presenting a card, submitting answers, ratings, undo.
 
-### etude study counts
+### papertail study counts
 
 <a id="study-counts"></a>
 
 Today's queue for a scope: new, learning, review, done today, next due.
 
 ```
-etude study counts [flags]
+papertail study counts [flags]
 ```
 
 *read-only*
@@ -2788,11 +2788,11 @@ etude study counts [flags]
 Output: { new, learning, learningSoon, review, doneToday, nextDue }
 
 ```sh
-etude study counts --deck "Networks"
-etude study counts --deck "Networks" --ahead
+papertail study counts --deck "Networks"
+papertail study counts --deck "Networks" --ahead
 ```
 
-### etude study next
+### papertail study next
 
 <a id="study-next"></a>
 
@@ -2801,7 +2801,7 @@ The next card to study in a scope, with its view and how to answer it. Private f
 Use `view` to present the card (render its markdown for the learner). Keep `cardId` and `seed`: submit with them so the answer is graded against exactly this variant. On adaptive decks also keep `asOf` and pass it as `--as-of`. Respects daily limits and the preset's ordering; `--exclude` skips the card just answered. With `--ahead`, nothing has to be due: every card in the scope comes up, soonest due first. With `--placement` (adaptive decks), only placement probes come up, and `card` is null once the level is found.
 
 ```
-etude study next [flags]
+papertail study next [flags]
 ```
 
 *read-only*
@@ -2817,20 +2817,20 @@ etude study next [flags]
 Output: { card: { cardId, itemId, face, seed, type, deck, tags, state, title, grader, view, answerFormat, intervals, asOf?, placement?: session, quickCheck? } | null, counts }
 
 ```sh
-etude study next --deck "Networks"
-etude study next --query "tag:delay is:due"
-etude study next --deck "Networks" --ahead
-etude study next --deck "Course" --placement 2026-10-27
+papertail study next --deck "Networks"
+papertail study next --query "tag:delay is:due"
+papertail study next --deck "Networks" --ahead
+papertail study next --deck "Course" --placement 2026-10-27
 ```
 
-### etude study card
+### papertail study card
 
 <a id="study-card"></a>
 
 Present a specific card (any time, due or not). A seed reproduces a variant; a new seed gives a new one.
 
 ```
-etude study card <ref> [flags]
+papertail study card <ref> [flags]
 ```
 
 *read-only*
@@ -2847,17 +2847,17 @@ etude study card <ref> [flags]
 Output: { cardId, itemId, face, seed, view, answerFormat, ... }
 
 ```sh
-etude study card 42 --seed 7
+papertail study card 42 --seed 7
 ```
 
-### etude study submit
+### papertail study submit
 
 <a id="study-submit"></a>
 
 Grade an answer and store the attempt, or return the hint when the grader asks for another try. Doesn't schedule: follow a grade with `study rate`.
 
 ```
-etude study submit <ref> [flags]
+papertail study submit <ref> [flags]
 ```
 
 *writes*
@@ -2881,18 +2881,18 @@ etude study submit <ref> [flags]
 Output: { attemptId: number | null, cardId, grade, suggested, key, wantsFeedback, retry: { hint, view } | null, feedback? }; retry means the grader asked for another try: nothing was stored and there is no key; show retry.hint and ask again with the same card and seed
 
 ```sh
-etude study submit 42 --seed 7 --answer '["1.2 ms"]'
-etude study submit 43 --seed 3 --answer-file answer.md
+papertail study submit 42 --seed 7 --answer '["1.2 ms"]'
+papertail study submit 43 --seed 3 --answer-file answer.md
 ```
 
-### etude study feedback
+### papertail study feedback
 
 <a id="study-feedback"></a>
 
 AI feedback for an attempt (written once, then cached).
 
 ```
-etude study feedback <attempt>
+papertail study feedback <attempt>
 ```
 
 *writes*
@@ -2903,14 +2903,14 @@ etude study feedback <attempt>
 
 Output: { feedback, model?, cached? }
 
-### etude study rate
+### papertail study rate
 
 <a id="study-rate"></a>
 
 Record a rating and reschedule the card. Pass --attempt to link the graded attempt.
 
 ```
-etude study rate <ref> <rating> [flags]
+papertail study rate <ref> <rating> [flags]
 ```
 
 *writes · `--dry-run`*
@@ -2931,11 +2931,11 @@ etude study rate <ref> <rating> [flags]
 Output: { reviewId, cardId, rating, due, in, state }
 
 ```sh
-etude study rate 42 good --attempt 118
-etude study rate 42 1
+papertail study rate 42 good --attempt 118
+papertail study rate 42 1
 ```
 
-### etude study answer
+### papertail study answer
 
 <a id="study-answer"></a>
 
@@ -2944,7 +2944,7 @@ Submit and rate in one step: grades the answer, then applies the suggested ratin
 `--rate auto` (default) uses the grader's suggestion. When there is none (self-graded cards or a grading error), ask the learner and run `study rate`; the attempt is still stored. When the grader asks for another try, nothing is stored or rated, even with an explicit --rate: show retry.hint and ask again with the same card and seed.
 
 ```
-etude study answer <ref> [flags]
+papertail study answer <ref> [flags]
 ```
 
 *writes*
@@ -2969,18 +2969,18 @@ etude study answer <ref> [flags]
 Output: { attemptId: number | null, grade, key, retry: { hint, view } | null, rated: { reviewId, rating, due, in } | null, needsRating? }
 
 ```sh
-etude study answer 42 --seed 7 --answer '["1.2"]'
-etude study answer 50 --seed 1 --answer "" --rate good
+papertail study answer 42 --seed 7 --answer '["1.2"]'
+papertail study answer 50 --seed 1 --answer "" --rate good
 ```
 
-### etude study undo
+### papertail study undo
 
 <a id="study-undo"></a>
 
 Undo the most recent review (any card): the card returns exactly to its previous state, and the graded answer is discarded.
 
 ```
-etude study undo [flags]
+papertail study undo [flags]
 ```
 
 *writes · `--dry-run`*
@@ -2991,7 +2991,7 @@ etude study undo [flags]
 
 Output: { undone: { cardId, itemId } | null }
 
-### etude study watch
+### papertail study watch
 
 <a id="study-watch"></a>
 
@@ -3000,7 +3000,7 @@ Watch mode: the cards of a scope in order, one per item, each with an example an
 What the app's Watch button shows, for decks in watch mode (a tour) or any scope. Each card carries `demo.answer` (the item's own `fields.demo`, or what its type's `demo.js` makes) and `demo.grade`: a recorded grade when the item ships one, otherwise the script grader's verdict on that answer. AI-graded cards without a recorded grade come back ungraded instead of calling a model.
 
 ```
-etude study watch [flags]
+papertail study watch [flags]
 ```
 
 *read-only*
@@ -3014,22 +3014,22 @@ etude study watch [flags]
 Output: { cards: [{ cardId, itemId, type, deck, title, seed, view, demo: { answer, grade } }] }
 
 ```sh
-etude study watch --deck "Etude Showcase"
-etude study watch --query "type:chess"
+papertail study watch --deck "Etude Showcase"
+papertail study watch --query "type:chess"
 ```
 
 ## stats
 
 Statistics: overview, forecast, recall per tag, adaptive skills.
 
-### etude stats overview
+### papertail stats overview
 
 <a id="stats-overview"></a>
 
 Everything the Stats page shows for a scope: card states, retention, recall, daily activity, forecast, ratings, verdicts, streak, deadline.
 
 ```
-etude stats overview [flags]
+papertail stats overview [flags]
 ```
 
 *read-only*
@@ -3043,18 +3043,18 @@ etude stats overview [flags]
 Output: the engine's stats object (cards, retention, trueRetention, recall, days, forecast, overdue, tags, tagTree, today, ratings, verdicts, streak, window, deadline, schedulers: one row per scheduler with cards, due, pass rate and state groups, practice)
 
 ```sh
-etude stats --deck "Networks"
-etude stats overview --days 90
+papertail stats --deck "Networks"
+papertail stats overview --days 90
 ```
 
-### etude stats forecast
+### papertail stats forecast
 
 <a id="stats-forecast"></a>
 
 Cards due per day for the next 30 days (overdue counts on today).
 
 ```
-etude stats forecast [flags]
+papertail stats forecast [flags]
 ```
 
 *read-only*
@@ -3066,7 +3066,7 @@ etude stats forecast [flags]
 
 Output: { overdue, forecast: [{ day, due }], deadline }
 
-### etude stats skills
+### papertail stats skills
 
 <a id="stats-skills"></a>
 
@@ -3075,7 +3075,7 @@ On an adaptive deck: estimated skills, levels, placement and today's adaptive pa
 Skills come from the card types' faces (and `skill::` tags), measured across the highest deck with an adaptive setting on. `typical` is the predicted chance of getting a middling card right. Everything is computed from the graded history, so nothing here is stored. A deck that isn't adaptive reports `adaptive: false`.
 
 ```
-etude stats skills <deck>
+papertail stats skills <deck>
 ```
 
 *read-only*
@@ -3087,17 +3087,17 @@ etude stats skills <deck>
 Output: { deck, adaptive, root?, settings?, skills?: [{ skill, answers, success, ability, typical, level: { index, tag, progress, checkPassed, done, nextOpen } | null, placement: { probes, done, frontier, revised, checks: { done, passed } } | null }], known?: { items, assumed }, pace?: { value, base, youngRetention, minutesPerDay, reason } | null }
 
 ```sh
-etude stats skills "Course"
+papertail stats skills "Course"
 ```
 
-### etude stats tags
+### papertail stats tags
 
 <a id="stats-tags"></a>
 
 Predicted recall per tag (with parent tags), weakest first.
 
 ```
-etude stats tags [flags]
+papertail stats tags [flags]
 ```
 
 *read-only*
@@ -3111,10 +3111,10 @@ etude stats tags [flags]
 Output: array of { tag, depth, cards, seen, recall }
 
 ```sh
-etude stats tags --deck "Networks"
+papertail stats tags --deck "Networks"
 ```
 
-### etude stats weak
+### papertail stats weak
 
 <a id="stats-weak"></a>
 
@@ -3123,7 +3123,7 @@ Cards most likely forgotten or most often lapsed: candidates for rewording, spli
 Sorted by lapses, then by recall probability now. Leeches are cards with at least --lapses lapses.
 
 ```
-etude stats weak [flags]
+papertail stats weak [flags]
 ```
 
 *read-only*
@@ -3138,21 +3138,21 @@ etude stats weak [flags]
 Output: { total, rows: [card rows as in `card list`] }
 
 ```sh
-etude stats weak --deck "Networks" --lapses 3
+papertail stats weak --deck "Networks" --lapses 3
 ```
 
 ## settings
 
 App settings: AI providers and models, day start, learn-ahead, ChatGPT sign-in.
 
-### etude settings get
+### papertail settings get
 
 <a id="settings-get"></a>
 
 Current settings, or one dotted key. Key values are never printed: only whether each key's env var is set.
 
 ```
-etude settings get [key] [flags]
+papertail settings get [key] [flags]
 ```
 
 *read-only*
@@ -3166,11 +3166,11 @@ etude settings get [key] [flags]
 | `--defaults` | boolean | Show the built-in defaults instead. |
 
 ```sh
-etude settings
-etude settings get ai.feedback.model
+papertail settings
+papertail settings get ai.feedback.model
 ```
 
-### etude settings set
+### papertail settings set
 
 <a id="settings-set"></a>
 
@@ -3179,7 +3179,7 @@ Change settings with dotted key=value pairs (JSON values when they parse).
 Examples of keys: dayStartHour, learnAheadMinutes, ai.autoFeedback (ai-graded|always|never), ai.language, ai.decision (null disables the decision model), ai.decision.model, ai.feedback.model, ai.feedback.url, ai.feedback.apiKeyEnv, ai.vision, onboarding.level (simple|standard|tinker), onboarding.done. API keys themselves live in the environment or $ETUDE_HOME/.env (see `etude settings key set`), never in settings.
 
 ```
-etude settings set <pairs...> [flags]
+papertail settings set <pairs...> [flags]
 ```
 
 *writes · `--dry-run`*
@@ -3195,19 +3195,19 @@ etude settings set <pairs...> [flags]
 Output: { changed: { key: { from, to } }, settings }
 
 ```sh
-etude settings set dayStartHour=4
-etude settings set ai.feedback.model=deepseek/deepseek-v4.1-flash-1017
-etude settings set ai.decision=null
+papertail settings set dayStartHour=4
+papertail settings set ai.feedback.model=deepseek/deepseek-v4.1-flash-1017
+papertail settings set ai.decision=null
 ```
 
-### etude settings unset
+### papertail settings unset
 
 <a id="settings-unset"></a>
 
 Reset dotted keys to their defaults.
 
 ```
-etude settings unset <keys...> [flags]
+papertail settings unset <keys...> [flags]
 ```
 
 *writes · `--dry-run`*
@@ -3221,24 +3221,24 @@ etude settings unset <keys...> [flags]
 | `--dry-run` | boolean | Show what would change without writing anything. |
 
 ```sh
-etude settings unset ai.feedback.model dayStartHour
+papertail settings unset ai.feedback.model dayStartHour
 ```
 
-### etude settings test-ai
+### papertail settings test-ai
 
 <a id="settings-test-ai"></a>
 
 Grade a fixed sample answer with the configured providers, to check keys and models. Costs a fraction of a cent.
 
 ```
-etude settings test-ai
+papertail settings test-ai
 ```
 
 *read-only*
 
 Output: { verdict?, verdictError?, feedback?, feedbackError? }
 
-### etude settings onboarding
+### papertail settings onboarding
 
 <a id="settings-onboarding"></a>
 
@@ -3247,7 +3247,7 @@ Whether first-run setup would show (not done and no decks yet), and the comfort 
 Setup shows only while onboarding.done is false and the collection has no decks; a collection with decks is marked done when this is read, so existing users never see it. Settings → About → Run setup again opens it on any collection. The level (simple|standard|tinker) only changes what setup offers.
 
 ```
-etude settings onboarding
+papertail settings onboarding
 ```
 
 *read-only*
@@ -3255,12 +3255,12 @@ etude settings onboarding
 Output: { done, level, show, decks }
 
 ```sh
-etude settings onboarding
-etude settings set onboarding.level=tinker
-etude settings set onboarding.done=false
+papertail settings onboarding
+papertail settings set onboarding.level=tinker
+papertail settings set onboarding.done=false
 ```
 
-### etude settings key set
+### papertail settings key set
 
 <a id="settings-key-set"></a>
 
@@ -3269,7 +3269,7 @@ Save one API key to $ETUDE_HOME/.env (owner-only), read from stdin so it never a
 The name is the environment variable the settings point at (ai.feedback.apiKeyEnv, ai.decision.apiKeyEnv), e.g. OPENROUTER_API_KEY or OPENAI_API_KEY. Other lines in the file are kept. A running server picks the key up when it is set through Settings; one started earlier needs a restart to see a key set here.
 
 ```
-etude settings key set <name>
+papertail settings key set <name>
 ```
 
 *writes · no database*
@@ -3281,18 +3281,18 @@ etude settings key set <name>
 Output: { name, set: true, path }
 
 ```sh
-printf %s "$KEY" | etude settings key set OPENROUTER_API_KEY
-etude settings key set OPENAI_API_KEY < key.txt
+printf %s "$KEY" | papertail settings key set OPENROUTER_API_KEY
+papertail settings key set OPENAI_API_KEY < key.txt
 ```
 
-### etude settings key unset
+### papertail settings key unset
 
 <a id="settings-key-unset"></a>
 
 Remove one API key from $ETUDE_HOME/.env.
 
 ```
-etude settings key unset <name>
+papertail settings key unset <name>
 ```
 
 *writes · no database*
@@ -3304,10 +3304,10 @@ etude settings key unset <name>
 Output: { name, set: false, path }
 
 ```sh
-etude settings key unset OPENAI_API_KEY
+papertail settings key unset OPENAI_API_KEY
 ```
 
-### etude settings chatgpt login
+### papertail settings chatgpt login
 
 <a id="settings-chatgpt-login"></a>
 
@@ -3316,7 +3316,7 @@ Sign in with ChatGPT, so grading uses the user's ChatGPT Plus or Pro plan instea
 Opens OpenAI's sign-in page in the system browser and waits for the loopback callback on 127.0.0.1. The browser must run on this machine: a 127.0.0.1 callback never reaches a server on another host. Tokens are saved to $ETUDE_HOME/chatgpt.json with owner-only permissions.
 
 ```
-etude settings chatgpt login [flags]
+papertail settings chatgpt login [flags]
 ```
 
 *writes · no database*
@@ -3329,18 +3329,18 @@ etude settings chatgpt login [flags]
 Output: { signedIn, email, plan, clientId, hostId, credentialsPath, opened }
 
 ```sh
-etude settings chatgpt login
-etude settings chatgpt login --no-open
+papertail settings chatgpt login
+papertail settings chatgpt login --no-open
 ```
 
-### etude settings chatgpt status
+### papertail settings chatgpt status
 
 <a id="settings-chatgpt-status"></a>
 
 Whether this install is signed in with ChatGPT, for which account, and whether plan usage is granted.
 
 ```
-etude settings chatgpt status
+papertail settings chatgpt status
 ```
 
 *read-only · no database*
@@ -3348,17 +3348,17 @@ etude settings chatgpt status
 Output: { signedIn, email, plan, planType, expiresAt, needsReauth, usageUrl, credentialsPath, hostId }
 
 ```sh
-etude settings chatgpt status
+papertail settings chatgpt status
 ```
 
-### etude settings chatgpt logout
+### papertail settings chatgpt logout
 
 <a id="settings-chatgpt-logout"></a>
 
 End the ChatGPT session and delete the saved tokens. The app registration is kept for a later sign-in.
 
 ```
-etude settings chatgpt logout
+papertail settings chatgpt logout
 ```
 
 *writes · no database*
@@ -3366,17 +3366,17 @@ etude settings chatgpt logout
 Output: { signedIn: false, revoked, warning?, email, clientId, hostId, credentialsPath }
 
 ```sh
-etude settings chatgpt logout
+papertail settings chatgpt logout
 ```
 
-### etude settings chatgpt models
+### papertail settings chatgpt models
 
 <a id="settings-chatgpt-models"></a>
 
 The models the signed-in ChatGPT account offers for plan usage (slug and display name).
 
 ```
-etude settings chatgpt models
+papertail settings chatgpt models
 ```
 
 *read-only · no database*
@@ -3384,17 +3384,17 @@ etude settings chatgpt models
 Output: { models: [{ slug, displayName }] }
 
 ```sh
-etude settings chatgpt models
+papertail settings chatgpt models
 ```
 
-### etude settings chatgpt import
+### papertail settings chatgpt import
 
 <a id="settings-chatgpt-import"></a>
 
 Adopt a chatgpt.json signed in on another machine (the self-hosted-VM path). This host gets its own host id.
 
 ```
-etude settings chatgpt import <file>
+papertail settings chatgpt import <file>
 ```
 
 *writes · no database*
@@ -3406,35 +3406,35 @@ etude settings chatgpt import <file>
 Output: { signedIn, email, hostId, credentialsPath, plan }
 
 ```sh
-scp laptop:~/.etude/chatgpt.json /tmp/ && etude settings chatgpt import /tmp/chatgpt.json
+scp laptop:~/.etude/chatgpt.json /tmp/ && papertail settings chatgpt import /tmp/chatgpt.json
 ```
 
 ## sync
 
 Encrypted offline collection sync over a folder or etude-cloud.
 
-### etude sync status
+### papertail sync status
 
 <a id="sync-status"></a>
 
 Show connection, lock and pending change status.
 
 ```
-etude sync status
+papertail sync status
 ```
 
 *read-only*
 
 Output: { configured, kind, signedIn, unlocked, hasKeys, lastSync, pending, busy, error, progress }
 
-### etude sync setup
+### papertail sync setup
 
 <a id="sync-setup"></a>
 
 Connect this collection to a shared folder or Sync server.
 
 ```
-etude sync setup [flags]
+papertail sync setup [flags]
 ```
 
 *writes*
@@ -3447,18 +3447,18 @@ etude sync setup [flags]
 Output: Sync status
 
 ```sh
-etude sync setup --folder ~/Sync/Etude
-etude sync setup --server https://sync.etude.study
+papertail sync setup --folder ~/Sync/Etude
+papertail sync setup --server https://sync.etude.study
 ```
 
-### etude sync signin
+### papertail sync signin
 
 <a id="sync-signin"></a>
 
 Email a one-time 6-digit sign-in code (valid 15 minutes).
 
 ```
-etude sync signin [flags]
+papertail sync signin [flags]
 ```
 
 *writes*
@@ -3469,7 +3469,7 @@ etude sync signin [flags]
 
 Output: Sync status
 
-### etude sync verify
+### papertail sync verify
 
 <a id="sync-verify"></a>
 
@@ -3478,7 +3478,7 @@ Redeem the 6-digit code from the sign-in email.
 The code goes with the address from `sync signin`. Spaces are fine (`482 913`); a long token from the email's link works too. It works once, for 15 minutes, and allows 5 wrong tries.
 
 ```
-etude sync verify <code>
+papertail sync verify <code>
 ```
 
 *writes*
@@ -3489,7 +3489,7 @@ etude sync verify <code>
 
 Output: Sync status
 
-### etude sync unlock
+### papertail sync unlock
 
 <a id="sync-unlock"></a>
 
@@ -3498,7 +3498,7 @@ Unlock the vault, or create one and return its recovery key once.
 Read the Sync password from stdin to keep it out of shell history. With --recovery, stdin carries the recovery key. The password is never saved.
 
 ```
-etude sync unlock [flags]
+papertail sync unlock [flags]
 ```
 
 *writes*
@@ -3510,11 +3510,11 @@ etude sync unlock [flags]
 Output: { status, recoveryKey? }
 
 ```sh
-etude sync unlock < password-file
-etude sync unlock --recovery < recovery-file
+papertail sync unlock < password-file
+papertail sync unlock --recovery < recovery-file
 ```
 
-### etude sync now
+### papertail sync now
 
 <a id="sync-now"></a>
 
@@ -3523,21 +3523,21 @@ Push pending encrypted changes and merge remote changes.
 On a Sync server, exits 7 (`sync_required`) when Sync isn't active on the account; nothing local changes.
 
 ```
-etude sync now
+papertail sync now
 ```
 
 *writes*
 
 Output: Sync status
 
-### etude sync off
+### papertail sync off
 
 <a id="sync-off"></a>
 
 Sign out and remove this device's saved Sync key; keep local content.
 
 ```
-etude sync off
+papertail sync off
 ```
 
 *writes*
@@ -3548,28 +3548,28 @@ Output: Sync status
 
 Etude account: sign-in, devices, Sync subscription, purchased decks and selling on the paid Market.
 
-### etude account status
+### papertail account status
 
 <a id="account-status"></a>
 
 Server, sign-in state, account, Sync plan and storage.
 
 ```
-etude account status
+papertail account status
 ```
 
 *read-only*
 
 Output: { server, offering, signedIn, email, me, billing, vault }
 
-### etude account server
+### papertail account server
 
 <a id="account-server"></a>
 
 Show or change the Etude server this install uses (default https://sync.etude.study, or $ETUDE_CLOUD_URL).
 
 ```
-etude account server [url]
+papertail account server [url]
 ```
 
 *writes*
@@ -3581,18 +3581,18 @@ etude account server [url]
 Output: { server }
 
 ```sh
-etude account server
-etude account server http://localhost:4870
+papertail account server
+papertail account server http://localhost:4870
 ```
 
-### etude account signin
+### papertail account signin
 
 <a id="account-signin"></a>
 
 Email a one-time 6-digit sign-in code (valid 15 minutes).
 
 ```
-etude account signin <email>
+papertail account signin <email>
 ```
 
 *writes*
@@ -3603,7 +3603,7 @@ etude account signin <email>
 
 Output: { ok, server, email }
 
-### etude account verify
+### papertail account verify
 
 <a id="account-verify"></a>
 
@@ -3612,7 +3612,7 @@ Redeem the 6-digit code from the sign-in email. When already signed in, it re-co
 The code goes with the address from the last `account signin` (or --email). Spaces are fine (`482 913`). A long token from the email's link works too. A code allows 5 wrong tries, then ask for a new one.
 
 ```
-etude account verify <code> [flags]
+papertail account verify <code> [flags]
 ```
 
 *writes*
@@ -3629,46 +3629,46 @@ etude account verify <code> [flags]
 Output: { reauth, email }
 
 ```sh
-etude account signin you@example.com
-etude account verify "482 913"
+papertail account signin you@example.com
+papertail account verify "482 913"
 ```
 
-### etude account signout
+### papertail account signout
 
 <a id="account-signout"></a>
 
 Sign this device out of the account. Local data stays.
 
 ```
-etude account signout
+papertail account signout
 ```
 
 *writes*
 
 Output: { signedIn }
 
-### etude account devices
+### papertail account devices
 
 <a id="account-devices"></a>
 
 Devices signed in to the account.
 
 ```
-etude account devices
+papertail account devices
 ```
 
 *read-only*
 
 Output: { devices: [{ id, name, via, created, lastSeen, current }] }
 
-### etude account revoke
+### papertail account revoke
 
 <a id="account-revoke"></a>
 
 Sign a device out. Another device needs a sign-in on this one within 10 minutes.
 
 ```
-etude account revoke <device>
+papertail account revoke <device>
 ```
 
 *writes*
@@ -3679,28 +3679,28 @@ etude account revoke <device>
 
 Output: { ok }
 
-### etude account passkeys
+### papertail account passkeys
 
 <a id="account-passkeys"></a>
 
 Passkeys on the account (add them in Settings → Account; the browser holds them).
 
 ```
-etude account passkeys
+papertail account passkeys
 ```
 
 *read-only*
 
 Output: { passkeys }
 
-### etude account email
+### papertail account email
 
 <a id="account-email"></a>
 
 Start an email change: a link goes to the new address. Needs a recent sign-in.
 
 ```
-etude account email <email>
+papertail account email <email>
 ```
 
 *writes*
@@ -3711,14 +3711,14 @@ etude account email <email>
 
 Output: { ok, expiresIn }
 
-### etude account email-confirm
+### papertail account email-confirm
 
 <a id="account-email-confirm"></a>
 
 Confirm an email change with the code from the link.
 
 ```
-etude account email-confirm <code>
+papertail account email-confirm <code>
 ```
 
 *writes*
@@ -3729,14 +3729,14 @@ etude account email-confirm <code>
 
 Output: { ok, email }
 
-### etude account export
+### papertail account export
 
 <a id="account-export"></a>
 
 Download everything the server holds about the account (JSON).
 
 ```
-etude account export [flags]
+papertail account export [flags]
 ```
 
 *read-only*
@@ -3747,7 +3747,7 @@ etude account export [flags]
 
 Output: the export, or { written }
 
-### etude account delete
+### papertail account delete
 
 <a id="account-delete"></a>
 
@@ -3756,7 +3756,7 @@ Delete the account on the server: devices, passkeys, the Sync vault, purchases. 
 Needs a sign-in on this device within the last 10 minutes (`account signin` + `account verify`), the account's email as --confirm, and --yes.
 
 ```
-etude account delete [flags]
+papertail account delete [flags]
 ```
 
 *writes · needs `--yes`*
@@ -3768,14 +3768,14 @@ etude account delete [flags]
 
 Output: { ok, deleted }
 
-### etude account subscribe
+### papertail account subscribe
 
 <a id="account-subscribe"></a>
 
 A checkout link for Etude Sync (US$5/month or US$40/year). Open it in a browser.
 
 ```
-etude account subscribe [flags]
+papertail account subscribe [flags]
 ```
 
 *writes*
@@ -3786,42 +3786,42 @@ etude account subscribe [flags]
 
 Output: { url, id, plan }
 
-### etude account billing
+### papertail account billing
 
 <a id="account-billing"></a>
 
 A link to manage the Sync subscription (cancel, card, invoices).
 
 ```
-etude account billing
+papertail account billing
 ```
 
 *read-only*
 
 Output: { url }
 
-### etude account market
+### papertail account market
 
 <a id="account-market"></a>
 
 Paid decks on the server's Market, with price and whether you own them.
 
 ```
-etude account market
+papertail account market
 ```
 
 *read-only*
 
 Output: { entries: [{ id, name, price, currency, listing, owned, installed }] }
 
-### etude account buy
+### papertail account buy
 
 <a id="account-buy"></a>
 
 A checkout link for a paid deck. Open it in a browser.
 
 ```
-etude account buy <listing>
+papertail account buy <listing>
 ```
 
 *writes*
@@ -3832,28 +3832,28 @@ etude account buy <listing>
 
 Output: { url, id, price, fee, currency }
 
-### etude account library
+### papertail account library
 
 <a id="account-library"></a>
 
 Decks you bought, with the latest approved version and whether it's installed here.
 
 ```
-etude account library
+papertail account library
 ```
 
 *read-only*
 
 Output: { library: [{ listing, slug, name, version, installed }] }
 
-### etude account install
+### papertail account install
 
 <a id="account-install"></a>
 
 Install or update a purchased deck in this collection.
 
 ```
-etude account install <listing> [flags]
+papertail account install <listing> [flags]
 ```
 
 *writes · `--dry-run`*
@@ -3868,28 +3868,28 @@ etude account install <listing> [flags]
 
 Output: { entry, result, ids, report }
 
-### etude account creator
+### papertail account creator
 
 <a id="account-creator"></a>
 
 Your seller profile on the paid Market, or null.
 
 ```
-etude account creator
+papertail account creator
 ```
 
 *read-only*
 
 Output: { country, displayName, stripeAccount, chargesEnabled, payoutsEnabled, detailsSubmitted, setupRequired } | null (setupRequired: set up again with `account sell`)
 
-### etude account sell
+### papertail account sell
 
 <a id="account-sell"></a>
 
 Start selling (or set up again): creates your own Stripe account, the one you sell through, and returns the Stripe onboarding link.
 
 ```
-etude account sell [flags]
+papertail account sell [flags]
 ```
 
 *writes*
@@ -3901,28 +3901,28 @@ etude account sell [flags]
 
 Output: { creator, url }
 
-### etude account listings
+### papertail account listings
 
 <a id="account-listings"></a>
 
 Your listings with status, versions and review notes.
 
 ```
-etude account listings
+papertail account listings
 ```
 
 *read-only*
 
 Output: { listings }
 
-### etude account list-deck
+### papertail account list-deck
 
 <a id="account-list-deck"></a>
 
 Put a deck from this collection up for sale: draft listing, cover, version 1.0.0. Submit it for review afterwards.
 
 ```
-etude account list-deck <deck> [flags]
+papertail account list-deck <deck> [flags]
 ```
 
 *writes*
@@ -3942,17 +3942,17 @@ etude account list-deck <deck> [flags]
 Output: the listing
 
 ```sh
-etude account list-deck "Pharmacology" --price 12 --cover cover.webp --description "…"
+papertail account list-deck "Pharmacology" --price 12 --cover cover.webp --description "…"
 ```
 
-### etude account update-listing
+### papertail account update-listing
 
 <a id="account-update-listing"></a>
 
 Upload the deck again as the next version. Buyers get it after review.
 
 ```
-etude account update-listing <listing> <deck> [flags]
+papertail account update-listing <listing> <deck> [flags]
 ```
 
 *writes*
@@ -3968,14 +3968,14 @@ etude account update-listing <listing> <deck> [flags]
 
 Output: the listing
 
-### etude account edit-listing
+### papertail account edit-listing
 
 <a id="account-edit-listing"></a>
 
 Change a listing's Market page: name, description, tags, price, cover. On a deck that has been on sale, the change waits for the Etude team's review and buyers keep the approved page.
 
 ```
-etude account edit-listing <listing> [flags]
+papertail account edit-listing <listing> [flags]
 ```
 
 *writes*
@@ -3995,17 +3995,17 @@ etude account edit-listing <listing> [flags]
 Output: the listing (top-level fields are the approved page; `revision` holds the change waiting for review)
 
 ```sh
-etude account edit-listing pharmacology-101 --price 15 --description "…"
+papertail account edit-listing pharmacology-101 --price 15 --description "…"
 ```
 
-### etude account withdraw-changes
+### papertail account withdraw-changes
 
 <a id="account-withdraw-changes"></a>
 
 Withdraw a listing's page change that is waiting for review.
 
 ```
-etude account withdraw-changes <listing>
+papertail account withdraw-changes <listing>
 ```
 
 *writes*
@@ -4016,14 +4016,14 @@ etude account withdraw-changes <listing>
 
 Output: the listing
 
-### etude account submit
+### papertail account submit
 
 <a id="account-submit"></a>
 
 Send a listing for review.
 
 ```
-etude account submit <listing>
+papertail account submit <listing>
 ```
 
 *writes*
@@ -4034,14 +4034,14 @@ etude account submit <listing>
 
 Output: the listing
 
-### etude account hide
+### papertail account hide
 
 <a id="account-hide"></a>
 
 Take a listing off sale. Buyers keep it.
 
 ```
-etude account hide <listing>
+papertail account hide <listing>
 ```
 
 *writes*
@@ -4052,42 +4052,42 @@ etude account hide <listing>
 
 Output: the listing
 
-### etude account sales
+### papertail account sales
 
 <a id="account-sales"></a>
 
 Your sales and earnings (after Etude's 20% fee).
 
 ```
-etude account sales
+papertail account sales
 ```
 
 *read-only*
 
 Output: { sales, totals: { count, gross, earnings } }
 
-### etude account review
+### papertail account review
 
 <a id="account-review"></a>
 
 Admins: listings waiting for review (new decks, versions and page changes). Review page changes on the server's /account/admin/review screen.
 
 ```
-etude account review
+papertail account review
 ```
 
 *read-only*
 
 Output: { queue }
 
-### etude account approve
+### papertail account approve
 
 <a id="account-approve"></a>
 
 Admins: approve a listing's pending versions; it goes live.
 
 ```
-etude account approve <listing> [flags]
+papertail account approve <listing> [flags]
 ```
 
 *writes*
@@ -4102,14 +4102,14 @@ etude account approve <listing> [flags]
 
 Output: the listing
 
-### etude account reject
+### papertail account reject
 
 <a id="account-reject"></a>
 
 Admins: turn down a listing's pending versions with a reason.
 
 ```
-etude account reject <listing> [flags]
+papertail account reject <listing> [flags]
 ```
 
 *writes*
@@ -4128,28 +4128,28 @@ Output: the listing
 
 Themes: pick the app's colors, or make your own with CSS variables and extra CSS.
 
-### etude theme list
+### papertail theme list
 
 <a id="theme-list"></a>
 
 Every theme, built-in first, with which one is selected.
 
 ```
-etude theme list
+papertail theme list
 ```
 
 *read-only*
 
 Output: array of { id, name, scheme, builtin, selected, accent, background, css (length of extra CSS) }
 
-### etude theme show
+### papertail theme show
 
 <a id="theme-show"></a>
 
 A theme's variables and extra CSS. Without an id, the selected theme.
 
 ```
-etude theme show [id] [flags]
+papertail theme show [id] [flags]
 ```
 
 *read-only*
@@ -4165,19 +4165,19 @@ etude theme show [id] [flags]
 Output: { id, name, scheme, vars, css?, base?, builtin, selected }, or CSS text with --css
 
 ```sh
-etude theme show
-etude theme show paper
-etude theme show my-theme --css
+papertail theme show
+papertail theme show paper
+papertail theme show my-theme --css
 ```
 
-### etude theme set
+### papertail theme set
 
 <a id="theme-set"></a>
 
 Use a theme in the app (every device; open pages pick it up on their next load).
 
 ```
-etude theme set <id> [flags]
+papertail theme set <id> [flags]
 ```
 
 *writes · `--dry-run`*
@@ -4193,11 +4193,11 @@ etude theme set <id> [flags]
 Output: { selected, theme: { id, name, scheme } }
 
 ```sh
-etude theme set paper
-etude theme set midnight
+papertail theme set paper
+papertail theme set midnight
 ```
 
-### etude theme create
+### papertail theme create
 
 <a id="theme-create"></a>
 
@@ -4206,7 +4206,7 @@ Make a custom theme from an existing one, changing variables and adding CSS.
 Starts from --from (default: the selected theme) and applies --var pairs and --css on top. Variables: --background, --card, --popover, --muted, --secondary, --accent, --foreground, --card-foreground, --popover-foreground, --muted-foreground, --secondary-foreground, --accent-foreground, --primary, --primary-foreground, --border, --input, --ring, --destructive, --highlight, --success, --warning, --danger, --again, --hard, --good, --easy, --new, --learn, --review, --chart-1, --chart-2, --chart-3, --chart-4, --chart-5, --sidebar, --sidebar-foreground, --sidebar-accent, --sidebar-accent-foreground, --sidebar-border, --sidebar-primary, --sidebar-primary-foreground, --sidebar-ring, --radius, --font-sans, --font-mono. Any other --name is accepted too and can be used from the extra CSS.
 
 ```
-etude theme create [id] [flags]
+papertail theme create [id] [flags]
 ```
 
 *writes · `--dry-run`*
@@ -4229,18 +4229,18 @@ etude theme create [id] [flags]
 Output: { theme, removed (CSS that was stripped), selected }
 
 ```sh
-etude theme create ocean --name "Ocean" --from midnight --var highlight="oklch(0.75 0.12 210)" --use
-etude theme create big-cards --css-file big.css
+papertail theme create ocean --name "Ocean" --from midnight --var highlight="oklch(0.75 0.12 210)" --use
+papertail theme create big-cards --css-file big.css
 ```
 
-### etude theme edit
+### papertail theme edit
 
 <a id="theme-edit"></a>
 
 Change a custom theme: name, scheme, variables or extra CSS.
 
 ```
-etude theme edit <id> [flags]
+papertail theme edit <id> [flags]
 ```
 
 *writes · `--dry-run`*
@@ -4263,19 +4263,19 @@ etude theme edit <id> [flags]
 Output: { theme, removed, changed: [variable names and fields] }
 
 ```sh
-etude theme edit ocean --var radius=0.5rem --var "--good=oklch(0.8 0.15 160)"
-etude theme edit ocean --css-file ocean.css
-etude theme edit ocean --rename deep-ocean
+papertail theme edit ocean --var radius=0.5rem --var "--good=oklch(0.8 0.15 160)"
+papertail theme edit ocean --css-file ocean.css
+papertail theme edit ocean --rename deep-ocean
 ```
 
-### etude theme delete
+### papertail theme delete
 
 <a id="theme-delete"></a>
 
 Delete a custom theme. If it was selected, the app goes back to Midnight.
 
 ```
-etude theme delete <id> [flags]
+papertail theme delete <id> [flags]
 ```
 
 *writes · `--dry-run` · needs `--yes`*
@@ -4292,17 +4292,17 @@ etude theme delete <id> [flags]
 Output: { deleted, selected }
 
 ```sh
-etude theme delete ocean --yes
+papertail theme delete ocean --yes
 ```
 
-### etude theme export
+### papertail theme export
 
 <a id="theme-export"></a>
 
 Write a theme as JSON to share or back up.
 
 ```
-etude theme export [id] [flags]
+papertail theme export [id] [flags]
 ```
 
 *writes*
@@ -4319,11 +4319,11 @@ etude theme export [id] [flags]
 Output: { etudeTheme: 1, id, name, scheme, vars, css? }, or { written, id } with --out
 
 ```sh
-etude theme export ocean -o ocean.theme.json
-etude theme export > current.theme.json
+papertail theme export ocean -o ocean.theme.json
+papertail theme export > current.theme.json
 ```
 
-### etude theme import
+### papertail theme import
 
 <a id="theme-import"></a>
 
@@ -4332,7 +4332,7 @@ Add a theme from a JSON file made by `theme export` (or the app's Export).
 A theme whose id is taken gets a new id unless --replace is given. Missing variables are filled from Midnight or Daylight, matching the scheme. Remote @import and url() in its CSS are removed.
 
 ```
-etude theme import <file> [flags]
+papertail theme import <file> [flags]
 ```
 
 *writes · `--dry-run`*
@@ -4351,15 +4351,15 @@ etude theme import <file> [flags]
 Output: { theme, removed, created, selected }
 
 ```sh
-etude theme import ocean.theme.json --use
-cat t.json | etude theme import -
+papertail theme import ocean.theme.json --use
+cat t.json | papertail theme import -
 ```
 
 ## pack
 
 Packs: JSON files with decks, presets, tags, types and items (import, export, check, scaffold).
 
-### etude pack import
+### papertail pack import
 
 <a id="pack-import"></a>
 
@@ -4368,7 +4368,7 @@ Add or update everything in one or more packs. Idempotent: items match by id and
 Each pack runs in one transaction: if any item fails, nothing from that pack is written. With --dry-run the import runs and is rolled back, so the report shows exactly what would be created, updated or left unchanged. Run `etude pack check` first for generator and field checks across many seeds.
 
 ```
-etude pack import <files...> [flags]
+papertail pack import <files...> [flags]
 ```
 
 *writes · `--dry-run`*
@@ -4384,18 +4384,18 @@ etude pack import <files...> [flags]
 Output: array of { file, presets, decks, types: { created, updated, unchanged }, items: { created, updated, unchanged }, tags, errors }; with --dry-run, { dryRun: true, reports: [that array] }
 
 ```sh
-etude pack import course.pack.json --dry-run
-etude pack import course.pack.json
+papertail pack import course.pack.json --dry-run
+papertail pack import course.pack.json
 ```
 
-### etude pack export
+### papertail pack export
 
 <a id="pack-export"></a>
 
 Write a pack of the items in a scope, with their decks, presets, tag instructions and custom types. Scheduling is not included.
 
 ```
-etude pack export [flags]
+papertail pack export [flags]
 ```
 
 *writes*
@@ -4411,11 +4411,11 @@ etude pack export [flags]
 Output: the pack, or { written, items, decks, types } with --out
 
 ```sh
-etude pack export --deck "Networks" -o net.pack.json
-etude pack export > everything.pack.json
+papertail pack export --deck "Networks" -o net.pack.json
+papertail pack export > everything.pack.json
 ```
 
-### etude pack check
+### papertail pack check
 
 <a id="pack-check"></a>
 
@@ -4424,7 +4424,7 @@ Validate pack files without a database: structure per type, ids, and every gener
 Custom types defined in the pack are validated too. Items of types that exist only in your collection are accepted with --known-types (or --with-db).
 
 ```
-etude pack check <files...> [flags]
+papertail pack check <files...> [flags]
 ```
 
 *read-only · no database*
@@ -4442,18 +4442,18 @@ etude pack check <files...> [flags]
 Output: { ok, files: [{ file, ok, items, generated, types, errors, warnings }] }
 
 ```sh
-etude pack check course.pack.json
-etude pack check *.pack.json --seeds 1000
+papertail pack check course.pack.json
+papertail pack check *.pack.json --seeds 1000
 ```
 
-### etude pack new
+### papertail pack new
 
 <a id="pack-new"></a>
 
 Write a starter pack with one valid item of each built-in type, to edit.
 
 ```
-etude pack new [file] [flags]
+papertail pack new [file] [flags]
 ```
 
 *writes · no database*
@@ -4470,14 +4470,14 @@ etude pack new [file] [flags]
 | `--force` | boolean | Overwrite the file. |
 
 ```sh
-etude pack new physics.pack.json --deck "Physics" --prefix phys
+papertail pack new physics.pack.json --deck "Physics" --prefix phys
 ```
 
 ## anki
 
 Anki: bring an .apkg or .colpkg collection in (types, decks, items, cards, media, history).
 
-### etude anki import
+### papertail anki import
 
 <a id="anki-import"></a>
 
@@ -4486,7 +4486,7 @@ Import an Anki package: card types, presets, decks, items, cards, media and revi
 Item ids come from the note guid, so importing the same package again updates its items instead of duplicating them: progress made in Etude is kept and reviews aren't imported twice. Each notetype becomes a card type (`anki-<name>`), each deck config a preset, and `::` in deck and tag names keeps its hierarchy. Imported cards keep Anki's due dates and FSRS memory state. With --dry-run the report says what would change and nothing is written. Filtered decks are skipped and their cards land in their home deck.
 
 ```
-etude anki import <file> [flags]
+papertail anki import <file> [flags]
 ```
 
 *writes · `--dry-run`*
@@ -4504,23 +4504,23 @@ etude anki import <file> [flags]
 Output: { format, dryRun, scheduling, types: { created, updated, unchanged }, presets: { created, updated, unchanged }, decks, items: { created, updated, unchanged }, cards, reviews, read: { notes, cards, reviews }, media: { files, bytes }, skipped: [{ what, name, reason }] }
 
 ```sh
-etude anki import spanish.apkg --dry-run
-etude anki import spanish.apkg
-etude anki import backlog.colpkg --deck-prefix "Anki"
+papertail anki import spanish.apkg --dry-run
+papertail anki import spanish.apkg
+papertail anki import backlog.colpkg --deck-prefix "Anki"
 ```
 
 ## media
 
 Media copied into the collection's own folder.
 
-### etude media path
+### papertail media path
 
 <a id="media-path"></a>
 
 Show the collection's media folder.
 
 ```
-etude media path
+papertail media path
 ```
 
 *read-only*
@@ -4528,10 +4528,10 @@ etude media path
 Output: { path }
 
 ```sh
-etude media path
+papertail media path
 ```
 
-### etude media prune
+### papertail media prune
 
 <a id="media-prune"></a>
 
@@ -4540,7 +4540,7 @@ Delete media files nothing in the collection names any more.
 A file counts as used when any field, template, deck or tag text, setting, past attempt or conversation mentions its name. Hidden files, files without an extension, names starting with `_` (Anki's mark for files a template loads itself) and files changed in the last hour are kept. Deleted files can't be restored from database backups; preview with --dry-run.
 
 ```
-etude media prune [flags]
+papertail media prune [flags]
 ```
 
 *writes · `--dry-run` · needs `--yes`*
@@ -4553,11 +4553,11 @@ etude media prune [flags]
 Output: { count, bytes, files: [{ path, bytes }], dryRun }
 
 ```sh
-etude media prune --dry-run
-etude media prune --yes
+papertail media prune --dry-run
+papertail media prune --yes
 ```
 
-### etude media add
+### papertail media add
 
 <a id="media-add"></a>
 
@@ -4566,7 +4566,7 @@ Copy an image, audio or video file into the collection's media folder.
 The original stays intact. Identical files share a copy. Files may be up to 100 MiB. Insert the returned URL into a card field; the card then works even if the original is moved or deleted.
 
 ```
-etude media add <file> [flags]
+papertail media add <file> [flags]
 ```
 
 *writes · `--dry-run`*
@@ -4582,22 +4582,22 @@ etude media add <file> [flags]
 Output: { name, file, path, url, mime, kind, bytes, created, dryRun }
 
 ```sh
-etude media add ~/Pictures/diagram.png
-etude media add ./pronunciation.mp3 --dry-run
+papertail media add ~/Pictures/diagram.png
+papertail media add ./pronunciation.mp3 --dry-run
 ```
 
 ## market
 
 Market: browse, install and publish shared themes, decks and card types.
 
-### etude market list
+### papertail market list
 
 <a id="market-list"></a>
 
 Entries in the market, newest first, with whether each is installed here.
 
 ```
-etude market list [flags]
+papertail market list [flags]
 ```
 
 *read-only*
@@ -4612,19 +4612,19 @@ etude market list [flags]
 Output: array of { id, kind, name, description, author, tags, version, updated, bytes, installed: installed|update|null }
 
 ```sh
-etude market list
-etude market list --kind theme
-etude market list -q "japanese"
+papertail market list
+papertail market list --kind theme
+papertail market list -q "japanese"
 ```
 
-### etude market show
+### papertail market show
 
 <a id="market-show"></a>
 
 One entry: its details from the index and what it contains.
 
 ```
-etude market show <id> [flags]
+papertail market show <id> [flags]
 ```
 
 *read-only*
@@ -4642,11 +4642,11 @@ etude market show <id> [flags]
 Output: { id, kind, name, …, summary, installed } or the entry file with --content
 
 ```sh
-etude market show dusk-rose
-etude market show morse-code --content
+papertail market show dusk-rose
+papertail market show morse-code --content
 ```
 
-### etude market install
+### papertail market install
 
 <a id="market-install"></a>
 
@@ -4655,7 +4655,7 @@ Add an entry to your collection. Installing again updates it; decks keep your sc
 A theme becomes a custom theme (it gets a new id if yours already uses the published one). A deck or card type is imported as a pack: items match by id, so reinstalling updates content and keeps review history. With --file, installs a local entry file instead of one from the market.
 
 ```
-etude market install [id] [flags]
+papertail market install [id] [flags]
 ```
 
 *writes · `--dry-run`*
@@ -4675,33 +4675,33 @@ etude market install [id] [flags]
 Output: { entry, result: created|updated|unchanged, ids, dryRun, report }
 
 ```sh
-etude market install dusk-rose --use
-etude market install morse-code --dry-run
-etude market install --file my-deck.json
+papertail market install dusk-rose --use
+papertail market install morse-code --dry-run
+papertail market install --file my-deck.json
 ```
 
-### etude market installed
+### papertail market installed
 
 <a id="market-installed"></a>
 
 What you installed from the market, with what each put in your collection.
 
 ```
-etude market installed
+papertail market installed
 ```
 
 *read-only*
 
 Output: array of { id, kind, name, version, updated, at, ids }
 
-### etude market forget
+### papertail market forget
 
 <a id="market-forget"></a>
 
 Stop tracking an installed entry. What it added stays in your collection; delete that with `theme delete`, `deck delete` or `type delete`.
 
 ```
-etude market forget <id>
+papertail market forget <id>
 ```
 
 *writes*
@@ -4712,7 +4712,7 @@ etude market forget <id>
 
 Output: { forgot: id }
 
-### etude market publish
+### papertail market publish
 
 <a id="market-publish"></a>
 
@@ -4721,7 +4721,7 @@ Share a theme, deck or card type: opens a pull request on the market repository 
 Needs the GitHub CLI signed in (`gh auth login`). Etude forks the market repository if you can't push to it, adds the entry file on a new branch and opens a pull request; it shows up for everyone once it's merged. Decks are shared without your review history. With -o the entry file is written and nothing is sent. --dry-run builds and checks the file and prints where it would go.
 
 ```
-etude market publish <ref> [flags]
+papertail market publish <ref> [flags]
 ```
 
 *writes · `--dry-run`*
@@ -4747,19 +4747,19 @@ etude market publish <ref> [flags]
 Output: { url, number, branch, repo, fork, path, updated } or { written } with --out, or { dryRun, path, bytes, entry, manualUrl }
 
 ```sh
-etude market publish my-theme --kind theme --tag dark
-etude market publish "Japanese::Kana" --kind deck --description "All 92 kana, both ways"
-etude market publish morse --kind type -o morse.json
+papertail market publish my-theme --kind theme --tag dark
+papertail market publish "Japanese::Kana" --kind deck --description "All 92 kana, both ways"
+papertail market publish morse --kind type -o morse.json
 ```
 
-### etude market check
+### papertail market check
 
 <a id="market-check"></a>
 
 Validate market entry files without a database. Exits 4 on problems.
 
 ```
-etude market check <files...>
+papertail market check <files...>
 ```
 
 *read-only · no database*
@@ -4771,17 +4771,17 @@ etude market check <files...>
 Output: { ok, files: [{ file, ok, errors }] }
 
 ```sh
-etude market check entries/themes/*.json
+papertail market check entries/themes/*.json
 ```
 
-### etude market index
+### papertail market index
 
 <a id="market-index"></a>
 
 For the market repository: check every file under entries/ (each deck and type is dry-run imported) and write index.json.
 
 ```
-etude market index <dir> [flags]
+papertail market index <dir> [flags]
 ```
 
 *writes · no database*
@@ -4798,15 +4798,15 @@ etude market index <dir> [flags]
 Output: { ok, entries, problems: [{ path, errors }], written? }
 
 ```sh
-etude market index .
-etude market index . --check
+papertail market index .
+papertail market index . --check
 ```
 
 ## agent
 
 The in-app assistant: ask it to change your collection, list and manage its conversations.
 
-### etude agent ask
+### papertail agent ask
 
 <a id="agent-ask"></a>
 
@@ -4815,7 +4815,7 @@ Send a message to the assistant and wait for its reply. It can run Etude command
 Starts a new conversation unless --conversation is given. Destructive commands the assistant wants to run are denied unless --yes is given. The collection is snapshotted before the reply's first write, so `etude agent undo` can put it back. Progress (each command it runs) goes to stderr.
 
 ```
-etude agent ask <message...> [flags]
+papertail agent ask <message...> [flags]
 ```
 
 *writes*
@@ -4834,33 +4834,33 @@ etude agent ask <message...> [flags]
 Output: { conversation, reply, commands: [{ command, status, exit }], changed, canUndo, model, ms, error? }
 
 ```sh
-etude agent ask "make a deck from these notes" --attach notes.md
-etude agent ask -c 1a2b3c4d "now move it under Languages"
-etude agent ask --model openrouter:deepseek/deepseek-v4.1-flash-1017 "switch to the Nord theme"
+papertail agent ask "make a deck from these notes" --attach notes.md
+papertail agent ask -c 1a2b3c4d "now move it under Languages"
+papertail agent ask --model openrouter:deepseek/deepseek-v4.1-flash-1017 "switch to the Nord theme"
 ```
 
-### etude agent list
+### papertail agent list
 
 <a id="agent-list"></a>
 
 Conversations with the assistant, newest first.
 
 ```
-etude agent list
+papertail agent list
 ```
 
 *read-only*
 
 Output: array of { id, title, model, created, updated }
 
-### etude agent show
+### papertail agent show
 
 <a id="agent-show"></a>
 
 One conversation with all its messages, the commands run and their output.
 
 ```
-etude agent show <id>
+papertail agent show <id>
 ```
 
 *read-only*
@@ -4871,14 +4871,14 @@ etude agent show <id>
 
 Output: { id, title, model, created, updated, messages: [{ id, role, content, created, snapshot, undone, canUndo }] }
 
-### etude agent rename
+### papertail agent rename
 
 <a id="agent-rename"></a>
 
 Give a conversation your own title. Automatic titles stop for it.
 
 ```
-etude agent rename <id> <title>
+papertail agent rename <id> <title>
 ```
 
 *writes*
@@ -4890,14 +4890,14 @@ etude agent rename <id> <title>
 
 Output: { id, title, autoTitle, model, created, updated }
 
-### etude agent delete
+### papertail agent delete
 
 <a id="agent-delete"></a>
 
 Delete a conversation and its attachments. Changes it made to the collection stay.
 
 ```
-etude agent delete <id> [flags]
+papertail agent delete <id> [flags]
 ```
 
 *writes · needs `--yes`*
@@ -4912,14 +4912,14 @@ etude agent delete <id> [flags]
 
 Output: { deleted }
 
-### etude agent undo
+### papertail agent undo
 
 <a id="agent-undo"></a>
 
 Put the collection back as it was before one of the assistant's replies (default: its latest reply that changed something). Changes made after it are undone too.
 
 ```
-etude agent undo <id> [flags]
+papertail agent undo <id> [flags]
 ```
 
 *writes · needs `--yes`*
@@ -4935,14 +4935,14 @@ etude agent undo <id> [flags]
 
 Output: { restored, undone: [message ids] }
 
-### etude agent models
+### papertail agent models
 
 <a id="agent-models"></a>
 
 Models the assistant can use, from every configured provider (ChatGPT plan, OpenRouter tool-capable models, a custom endpoint).
 
 ```
-etude agent models [flags]
+papertail agent models [flags]
 ```
 
 *read-only*
@@ -4957,21 +4957,21 @@ Output: { configured, default, groups: [{ provider, label, models: [{ ref, name,
 
 The database file: path, backups, integrity, schema version.
 
-### etude db path
+### papertail db path
 
 <a id="db-path"></a>
 
 Which database and media directory the CLI uses, and how it was chosen.
 
 ```
-etude db path
+papertail db path
 ```
 
 *read-only · no database*
 
 Output: { db, exists, bytes, mediaDir, source: flag|ETUDE_DB|ETUDE_HOME|default, home }
 
-### etude db backup
+### papertail db backup
 
 <a id="db-backup"></a>
 
@@ -4980,7 +4980,7 @@ Copy the database consistently (SQLite online backup; safe while the server runs
 Default destination: <db dir>/backups/etude-<timestamp>.db. Files under media/ are not copied; back up the media folder too to keep pasted media, imports and drawings.
 
 ```
-etude db backup [dest] [flags]
+papertail db backup [dest] [flags]
 ```
 
 *writes*
@@ -4996,46 +4996,46 @@ etude db backup [dest] [flags]
 Output: { backup, bytes, pages }
 
 ```sh
-etude db backup
-etude db backup ~/backups/etude-before-cleanup.db
+papertail db backup
+papertail db backup ~/backups/etude-before-cleanup.db
 ```
 
-### etude db check
+### papertail db check
 
 <a id="db-check"></a>
 
 Run SQLite's integrity and foreign-key checks. Exits 4 when something is wrong.
 
 ```
-etude db check
+papertail db check
 ```
 
 *read-only*
 
 Output: { ok, integrity: [...], foreignKeys: [...], counts }
 
-### etude db info
+### papertail db info
 
 <a id="db-info"></a>
 
 Schema version, SQLite version, journal mode, sizes and row counts.
 
 ```
-etude db info
+papertail db info
 ```
 
 *read-only*
 
 Output: { path, schemaVersion, sqlite, journalMode, bytes, counts }
 
-### etude db restore
+### papertail db restore
 
 <a id="db-restore"></a>
 
 Restore a database or Notedrop update backup. The current data is backed up first; stop the server before restoring.
 
 ```
-etude db restore <backup> [flags]
+papertail db restore <backup> [flags]
 ```
 
 *writes · needs `--yes` · no database*
@@ -5051,13 +5051,13 @@ etude db restore <backup> [flags]
 Output: { restored, previous, from? }
 
 ```sh
-notedrop db restore ~/.notedrop/backups/etude-20261020-190000.db --yes
-notedrop db restore ~/.notedrop/update-backups/update-1.0.0-20261020-190000 --yes
+papertail db restore ~/.notedrop/backups/etude-20261020-190000.db --yes
+papertail db restore ~/.notedrop/update-backups/update-1.0.0-20261020-190000 --yes
 ```
 
 ## Top-level commands
 
-### etude serve
+### papertail serve
 
 <a id="serve"></a>
 
@@ -5066,7 +5066,7 @@ Run the web app and HTTP API.
 The CLI doesn't need the server: every command opens the database directly, and SQLite's WAL mode lets both run at once.
 
 ```
-etude serve [flags]
+papertail serve [flags]
 ```
 
 *read-only*
@@ -5081,11 +5081,11 @@ etude serve [flags]
 | `--dev` | boolean | API only (Vite serves the web app). |
 
 ```sh
-etude serve
-etude serve --host 0.0.0.0 --token $(openssl rand -hex 16)
+papertail serve
+papertail serve --host 0.0.0.0 --token $(openssl rand -hex 16)
 ```
 
-### etude update
+### papertail update
 
 <a id="update"></a>
 
@@ -5094,7 +5094,7 @@ Update this copy of Notedrop from its GitHub repo: fetch, fast-forward, install 
 Only works in a git checkout with no local changes. A running server keeps the old code until it restarts; the Update button in the app restarts it for you. Package installs get the latest release's version and a link instead. Microsoft Store installations are updated only by the Store.
 
 ```
-etude update [flags]
+papertail update [flags]
 ```
 
 *writes · no database*
@@ -5106,18 +5106,18 @@ etude update [flags]
 Output: --check: { kind: git|package, version, commit, behind, incoming: [{ sha, date, subject }], blocked? } · otherwise { result: updated|current, from, to, commits, steps }
 
 ```sh
-notedrop update --check
-notedrop update
+papertail update --check
+papertail update
 ```
 
-### etude search
+### papertail search
 
 <a id="search"></a>
 
 Find cards with the search language (one row per card). Same as `etude card list`.
 
 ```
-etude search [query...] [flags]
+papertail search [query...] [flags]
 ```
 
 *read-only*
@@ -5135,19 +5135,19 @@ etude search [query...] [flags]
 Output: { total, rows: [...] }
 
 ```sh
-etude search deck:"Networks" is:due
-etude search "tag:delay prop:lapses>=2" --order lapses
-etude search front:router
+papertail search deck:"Networks" is:due
+papertail search "tag:delay prop:lapses>=2" --order lapses
+papertail search front:router
 ```
 
-### etude commands
+### papertail commands
 
 <a id="commands"></a>
 
 The catalog of every command: args, flags with types and defaults, examples, whether it writes. JSON for agents.
 
 ```
-etude commands [filter] [flags]
+papertail commands [filter] [flags]
 ```
 
 *read-only · no database*
@@ -5163,19 +5163,19 @@ etude commands [filter] [flags]
 Output: { etude: "cli/1", version, usage, globalFlags, exitCodes, groups, commands: [{ name, summary, args, flags, examples, writes, dryRun, confirm }] }
 
 ```sh
-etude commands
-etude commands study
-etude commands --names
+papertail commands
+papertail commands study
+papertail commands --names
 ```
 
-### etude version
+### papertail version
 
 <a id="version"></a>
 
 Print the Etude version.
 
 ```
-etude version
+papertail version
 ```
 
 *read-only · no database*
@@ -5186,16 +5186,16 @@ Kept so older scripts keep working. Each takes the same arguments and flags as i
 
 | Command | Same as |
 | --- | --- |
-| `etude item search` | [`etude item list`](#item-list) |
-| `etude show` | [`etude item show`](#item-show) |
-| `etude reschedule` | [`etude card reschedule`](#card-reschedule) |
-| `etude type create` | [`etude type import`](#type-import) |
-| `etude type update` | [`etude type import`](#type-import) |
-| `etude types` | [`etude type list`](#type-list) |
-| `etude type-export` | [`etude type export`](#type-export) |
-| `etude type-import` | [`etude type import`](#type-import) |
-| `etude next` | [`etude study next`](#study-next) |
-| `etude stats show` | [`etude stats overview`](#stats-overview) |
-| `etude import` | [`etude pack import`](#pack-import) |
-| `etude export` | [`etude pack export`](#pack-export) |
-| `etude decks` | [`etude deck list`](#deck-list) |
+| `papertail item search` | [`papertail item list`](#item-list) |
+| `papertail show` | [`papertail item show`](#item-show) |
+| `papertail reschedule` | [`papertail card reschedule`](#card-reschedule) |
+| `papertail type create` | [`papertail type import`](#type-import) |
+| `papertail type update` | [`papertail type import`](#type-import) |
+| `papertail types` | [`papertail type list`](#type-list) |
+| `papertail type-export` | [`papertail type export`](#type-export) |
+| `papertail type-import` | [`papertail type import`](#type-import) |
+| `papertail next` | [`papertail study next`](#study-next) |
+| `papertail stats show` | [`papertail stats overview`](#stats-overview) |
+| `papertail import` | [`papertail pack import`](#pack-import) |
+| `papertail export` | [`papertail pack export`](#pack-export) |
+| `papertail decks` | [`papertail deck list`](#deck-list) |

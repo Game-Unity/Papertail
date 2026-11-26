@@ -38,7 +38,7 @@
   "type": "module",
   "bin": {
     "etude": "./bin/etude.js",
-    "notedrop": "./bin/notedrop.js"
+    "papertail": "./bin/papertail.js"
   },
   "engines": {
     "node": ">=24"

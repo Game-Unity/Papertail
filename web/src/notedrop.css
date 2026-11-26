@@ -1,10 +1,8 @@
 @import "../../runtime/prose.css";
 
 .nd-logo-tile {
-  width: 60px;
-  height: 60px;
-  padding: 7px;
-  background: var(--background-app) !important;
+  width: 70px;
+  height: 70px;
 }
 
 html:root {
@@ -137,7 +135,7 @@ aside.bg-sidebar button.text-foreground, aside.bg-sidebar button.text-foreground
 }
 
 
-/* NoteDrop Sidebar Dock */
+/* Papertail Sidebar Dock */
 aside.bg-sidebar {
   background: var(--background-app) !important;
   border-radius: 16px !important;
@@ -221,13 +219,13 @@ div[class~="bg-card/40"]:has(.prose-etude), div[class~="bg-card/40"]:has(.field-
 
 
 /* ====================================
-   NoteDrop TreeView
+   Papertail TreeView
    ==================================== */
 
 /* Tree */
 
 /* ==========================================
-   NoteDrop TreeView – Numbers & Connections
+   Papertail TreeView – Numbers & Connections
    ========================================== */
 
 /* Nummern-Badges */
@@ -421,7 +419,7 @@ div[class~="bg-card/40"]:has(.prose-etude), div[class~="bg-card/40"]:has(.field-
 
 
 /* ============================================
-   NoteDrop - Mastery Footer
+   Papertail - Mastery Footer
    ============================================ */
 
 .nd-deck-actions {
@@ -676,16 +674,16 @@ div[class~="bg-card/40"]:has(.prose-etude), div[class~="bg-card/40"]:has(.field-
 
 
 /* ==========================================
-   NoteDrop - Native AppShell columns
+   Papertail - Native AppShell columns
    ========================================== */
 
 /* ============================================
-   NoteDrop - Progress Metrics
+   Papertail - Progress Metrics
    ============================================ */
 
 
 /* ============================================
-   NoteDrop - Root Header
+   Papertail - Root Header
    ============================================ */
 
 /* Same appearance as chapter rows */
