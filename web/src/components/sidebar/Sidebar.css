@@ -1,6 +1,6 @@
 /* Shared sidebar layout and panel styles. */
 
-#notedrop-tree {
+#deck-tree {
     position: relative;
     background: #e9edff;
     background: 
@@ -17,7 +17,7 @@ color-mix(in oklab, var(--highlight) 25%, transparent);
     scrollbar-color: 
 color-mix(in oklab, var(--highlight) 50%, transparent) transparent;
 }
-#notedrop-tree[hidden] {
+#deck-tree[hidden] {
   display: none !important;
 }
 .nd-tree-caption {
@@ -56,12 +56,12 @@ color-mix(in oklab, var(--highlight) 50%, transparent) transparent;
   text-align: left;
   cursor: pointer;
 }
-.nd-side-panel :is(#notedrop-tree, .nd-types-sidebar) .nd-tree-row-link {
+.nd-side-panel :is(#deck-tree, .nd-types-sidebar) .nd-tree-row-link {
   min-height: 38px;
   align-self: stretch;
   padding-inline: 10px;
 }
-#notedrop-tree .nd-tree-row-link {
+#deck-tree .nd-tree-row-link {
   touch-action: none;
   user-select: none;
 }
@@ -186,7 +186,7 @@ color-mix(in oklab, var(--highlight) 50%, transparent) transparent;
   border-color: rgb(239 68 68 / 50%);
   color: #f87171;
 }
-#notedrop-tree .nd-tree-badge,
+#deck-tree .nd-tree-badge,
 .nd-types-sidebar .nd-tree-badge {
     display: inline-flex;
     align-items: center;
@@ -203,25 +203,25 @@ color-mix(in oklab, var(--highlight) 12%, transparent);
     font-weight: 900;
     line-height: 1;
 }
-#notedrop-tree .nd-tree-row:hover .nd-tree-badge,
+#deck-tree .nd-tree-row:hover .nd-tree-badge,
 .nd-types-sidebar .nd-tree-row:hover .nd-tree-badge {
   background: rgb(0 0 0 / 8%);
   color: inherit;
 }
-#notedrop-tree .nd-tree-row:hover .nd-tree-label {
+#deck-tree .nd-tree-row:hover .nd-tree-label {
     font-weight: 700;
 }
-#notedrop-tree .nd-tree-row:hover span.nd-tree-badge {
+#deck-tree .nd-tree-row:hover span.nd-tree-badge {
     -webkit-text-stroke: 0.18px currentColor;
 }
-#notedrop-tree .nd-tree-children,
+#deck-tree .nd-tree-children,
 .nd-types-sidebar .nd-tree-children {
   position: relative;
   margin-left: 22.5px;
   padding-left: 8px;
   border-left: none;
 }
-#notedrop-tree .nd-tree-children::before,
+#deck-tree .nd-tree-children::before,
 .nd-types-sidebar .nd-tree-children::before {
   content: "";
   position: absolute;
@@ -232,21 +232,21 @@ color-mix(in oklab, var(--highlight) 12%, transparent);
   border-radius: 999px;
   background: #c2c9ff;
 }
-#notedrop-tree .nd-tree-children:has(> .nd-tree-group:only-child)::before,
+#deck-tree .nd-tree-children:has(> .nd-tree-group:only-child)::before,
 .nd-types-sidebar .nd-tree-children:has(> .nd-tree-group:only-child)::before {
   bottom: auto;
   height: 25px;
 }
-#notedrop-tree .nd-tree-children:has(> .nd-tree-group:last-child > .nd-tree-children)::before,
+#deck-tree .nd-tree-children:has(> .nd-tree-group:last-child > .nd-tree-children)::before,
 .nd-types-sidebar .nd-tree-children:has(> .nd-tree-group:last-child > .nd-tree-children)::before {
   bottom: auto;
   height: calc(100% - 47px - 13px);
 }
-#notedrop-tree .nd-tree-children > .nd-tree-group > .nd-tree-row,
+#deck-tree .nd-tree-children > .nd-tree-group > .nd-tree-row,
 .nd-types-sidebar .nd-tree-children > .nd-tree-group > .nd-tree-row {
   position: relative;
 }
-#notedrop-tree .nd-tree-children > .nd-tree-group > .nd-tree-row::before,
+#deck-tree .nd-tree-children > .nd-tree-group > .nd-tree-row::before,
 .nd-types-sidebar .nd-tree-children > .nd-tree-group > .nd-tree-row::before {
   content: "";
   position: absolute;
@@ -262,16 +262,16 @@ color-mix(in oklab, var(--highlight) 12%, transparent);
   border-bottom-left-radius: 10px;
   pointer-events: none;
 }
-#notedrop-tree .nd-tree-children > .nd-tree-group > .nd-tree-row.is-active::before,
+#deck-tree .nd-tree-children > .nd-tree-group > .nd-tree-row.is-active::before,
 .nd-types-sidebar .nd-tree-children > .nd-tree-group > .nd-tree-row.is-active::before {
     width: 8px;
 }
-#notedrop-tree .nd-tree-row.is-active {
+#deck-tree .nd-tree-row.is-active {
   background: var(--primary);
   color: white;
   z-index: 1;
 }
-#notedrop-tree .nd-tree-label {
+#deck-tree .nd-tree-label {
     font-size: 14px;
     font-weight: 400;
     text-overflow: ellipsis;
@@ -299,7 +299,7 @@ color-mix(in oklab, var(--highlight) 12%, transparent);
     -webkit-text-stroke: var(--nd-prose-stroke);
     color: var(--foreground);
 }
-#notedrop-tree .nd-progress {
+#deck-tree .nd-progress {
     display: flex;
     flex-direction: column;
     gap: 16px;
@@ -307,13 +307,13 @@ color-mix(in oklab, var(--highlight) 12%, transparent);
     padding-top: 22px;
     border-top: 1px solid var(--border);
 }
-#notedrop-tree .nd-progress-heading {
+#deck-tree .nd-progress-heading {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 8px;
 }
-#notedrop-tree .nd-progress-bar {
+#deck-tree .nd-progress-bar {
     display: block;
     width: 100%;
     height: 5px;
@@ -325,28 +325,28 @@ color-mix(in oklab, var(--highlight) 12%, transparent);
     color: #fff;
     scrollbar-gutter: auto !important;
 }
-#notedrop-tree .nd-progress-bar::-webkit-progress-bar {
+#deck-tree .nd-progress-bar::-webkit-progress-bar {
     background: var(--input);
     border-radius: 999px;
 }
-#notedrop-tree .nd-progress-bar::-webkit-progress-value {
+#deck-tree .nd-progress-bar::-webkit-progress-value {
     background: #fff;
     border-radius: 999px;
 }
-#notedrop-tree .nd-progress-bar::-moz-progress-bar {
+#deck-tree .nd-progress-bar::-moz-progress-bar {
     background: #fff;
     border-radius: 999px;
 }
-#notedrop-tree .nd-progress-bar:indeterminate {
+#deck-tree .nd-progress-bar:indeterminate {
     opacity: 0.5;
 }
-#notedrop-tree .nd-progress-value {
+#deck-tree .nd-progress-value {
     font-size: 14px;
     font-weight: 400;
     font-variant-numeric: tabular-nums;
     color: var(--foreground);
 }
-#notedrop-tree .nd-progress-label {
+#deck-tree .nd-progress-label {
     font-size: 13px;
     font-weight: 400;
     color: var(--muted-foreground);
@@ -509,7 +509,7 @@ color-mix(in oklab, var(--highlight) 12%, transparent);
     }
 
 }
-#notedrop-tree .nd-tree-row {
+#deck-tree .nd-tree-row {
     width: 100%;
     padding: 0;
     border: 0;
@@ -518,43 +518,43 @@ color-mix(in oklab, var(--highlight) 12%, transparent);
     font: inherit;
     text-align: left;
 }
-#notedrop-tree .nd-tree-row:focus-visible {
+#deck-tree .nd-tree-row:focus-visible {
     outline: 2px solid #5264e9;
     outline-offset: 1px;
 }
-#notedrop-tree .nd-tree-error,
-#notedrop-tree .nd-progress-error {
+#deck-tree .nd-tree-error,
+#deck-tree .nd-progress-error {
     color: #ffb4ab;
     font-size: 11px;
     line-height: 1.4;
 }
-#notedrop-tree .nd-tree-loading {
+#deck-tree .nd-tree-loading {
     height: 190px;
     border-radius: 6px;
     background: rgb(52 52 52 / 45%);
 }
-.nd-side-panel #notedrop-tree .nd-tree-row {
+.nd-side-panel #deck-tree .nd-tree-row {
     color: white;
 }
-.nd-side-panel #notedrop-tree .nd-tree-row,
+.nd-side-panel #deck-tree .nd-tree-row,
 .nd-side-panel .nd-types-sidebar-item,
 .nd-side-panel .nd-types-sidebar-folder,
-.nd-side-panel #notedrop-tree .nd-tree-badge,
+.nd-side-panel #deck-tree .nd-tree-badge,
 .nd-side-panel .nd-types-sidebar .nd-tree-badge,
-.nd-side-panel #notedrop-tree .nd-tree-grip {
+.nd-side-panel #deck-tree .nd-tree-grip {
     transition: background-color 200ms ease, color 200ms ease;
 }
-.nd-side-panel #notedrop-tree .nd-tree-row.is-active {
+.nd-side-panel #deck-tree .nd-tree-row.is-active {
     background: #343434 !important;
     color: #fff !important;
     -webkit-text-stroke: 0.1px currentColor;
 }
-.nd-side-panel #notedrop-tree .nd-tree-badge,
+.nd-side-panel #deck-tree .nd-tree-badge,
 .nd-side-panel .nd-types-sidebar .nd-tree-badge {
     background: #36363d;
     color: #e6e6eb;
 }
-.nd-side-panel #notedrop-tree .nd-tree-row:hover,
+.nd-side-panel #deck-tree .nd-tree-row:hover,
 .nd-side-panel .nd-types-sidebar-item:hover,
 .nd-side-panel .nd-types-sidebar-folder:hover {
     background: #fff !important;
@@ -562,23 +562,23 @@ color-mix(in oklab, var(--highlight) 12%, transparent);
     font-weight: 700;
     z-index: 1;
 }
-.nd-side-panel #notedrop-tree .nd-tree-row:hover .nd-tree-badge,
+.nd-side-panel #deck-tree .nd-tree-row:hover .nd-tree-badge,
 .nd-side-panel .nd-types-sidebar .nd-tree-row:hover .nd-tree-badge {
     background: #fff;
     color: var(--primary);
 }
-.nd-side-panel #notedrop-tree .nd-tree-row:hover .nd-tree-grip {
+.nd-side-panel #deck-tree .nd-tree-row:hover .nd-tree-grip {
     color: var(--primary);
 }
-.nd-side-panel #notedrop-tree .nd-tree-children::before,
+.nd-side-panel #deck-tree .nd-tree-children::before,
 .nd-side-panel .nd-types-sidebar .nd-tree-children::before {
     background: #484850 !important;
 }
-.nd-side-panel #notedrop-tree .nd-tree-children > .nd-tree-group > .nd-tree-row::before,
+.nd-side-panel #deck-tree .nd-tree-children > .nd-tree-group > .nd-tree-row::before,
 .nd-side-panel .nd-types-sidebar .nd-tree-children > .nd-tree-group > .nd-tree-row::before {
     border-color: #484850 !important;
 }
-#notedrop-tree .nd-progress-metrics {
+#deck-tree .nd-progress-metrics {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
 
@@ -586,7 +586,7 @@ color-mix(in oklab, var(--highlight) 12%, transparent);
     gap: 4px;
 
 }
-#notedrop-tree .nd-metric {
+#deck-tree .nd-metric {
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -595,7 +595,7 @@ color-mix(in oklab, var(--highlight) 12%, transparent);
     gap: 6px;
     min-width: 0;
 }
-#notedrop-tree .nd-metric-value {
+#deck-tree .nd-metric-value {
     color: var(--foreground);
 
     font-size: 14px;
@@ -604,13 +604,13 @@ color-mix(in oklab, var(--highlight) 12%, transparent);
 
     font-variant-numeric: tabular-nums;
 }
-#notedrop-tree .nd-metric-label {
+#deck-tree .nd-metric-label {
     color: var(--muted-foreground);
     font-size: 12px;
     font-weight: 400;
     line-height: 1.2;
 }
-#notedrop-tree .nd-tree-root {
+#deck-tree .nd-tree-root {
     display: flex;
     align-items: center;
     width: 100%;
@@ -626,21 +626,21 @@ color-mix(in oklab, var(--highlight) 12%, transparent);
     font-family: inherit;
     transition: background-color 200ms ease, color 200ms ease;
 }
-#notedrop-tree .nd-tree-root:hover, 
-#notedrop-tree .nd-tree-row:hover{
+#deck-tree .nd-tree-root:hover,
+#deck-tree .nd-tree-row:hover{
     background: rgba(52, 52, 52, 0.63);
     color: #ffffff;
 }
-#notedrop-tree .nd-tree-root.is-active {
+#deck-tree .nd-tree-root.is-active {
     background: #343434 !important;
     color: #fff !important;
 }
-.nd-side-panel :is(#notedrop-tree, .nd-types-sidebar) .nd-tree-row {
+.nd-side-panel :is(#deck-tree, .nd-types-sidebar) .nd-tree-row {
     position: relative;
     isolation: isolate;
     background: transparent !important;
 }
-.nd-side-panel :is(#notedrop-tree, .nd-types-sidebar) .nd-tree-row::after {
+.nd-side-panel :is(#deck-tree, .nd-types-sidebar) .nd-tree-row::after {
     content: "";
     position: absolute;
     inset: 0;
@@ -650,21 +650,21 @@ color-mix(in oklab, var(--highlight) 12%, transparent);
     pointer-events: none;
     transition: background-color 200ms ease;
 }
-.nd-side-panel :is(#notedrop-tree, .nd-types-sidebar) .nd-tree-row > * {
+.nd-side-panel :is(#deck-tree, .nd-types-sidebar) .nd-tree-row > * {
     position: relative;
     z-index: 2;
 }
-.nd-side-panel :is(#notedrop-tree, .nd-types-sidebar) .nd-tree-children > .nd-tree-group > .nd-tree-row::before {
+.nd-side-panel :is(#deck-tree, .nd-types-sidebar) .nd-tree-children > .nd-tree-group > .nd-tree-row::before {
     z-index: 0;
     width: 18px;
 }
-.nd-side-panel #notedrop-tree .nd-tree-row.is-drop-target {
+.nd-side-panel #deck-tree .nd-tree-row.is-drop-target {
     --nd-tree-row-surface: rgb(255 255 255 / 12%);
 }
-.nd-side-panel #notedrop-tree .nd-tree-row.is-drop-blocked {
+.nd-side-panel #deck-tree .nd-tree-row.is-drop-blocked {
     --nd-tree-row-surface: rgb(239 68 68 / 14%);
 }
-.nd-side-panel #notedrop-tree .nd-tree-row.is-active,
+.nd-side-panel #deck-tree .nd-tree-row.is-active,
 .nd-side-panel .nd-types-sidebar .nd-tree-row.is-active {
     --nd-tree-row-surface: #343434;
     z-index: 1;
@@ -672,11 +672,11 @@ color-mix(in oklab, var(--highlight) 12%, transparent);
 .nd-side-panel .nd-types-sidebar .nd-tree-row.is-drop-target {
     --nd-tree-row-surface: color-mix(in oklab, var(--highlight) 12%, transparent);
 }
-.nd-side-panel #notedrop-tree .nd-tree-row:hover,
+.nd-side-panel #deck-tree .nd-tree-row:hover,
 .nd-side-panel .nd-types-sidebar .nd-tree-row:hover {
     --nd-tree-row-surface: #fff;
 }
-#notedrop-tree .nd-tree-root-icon {
+#deck-tree .nd-tree-root-icon {
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -687,15 +687,15 @@ color-mix(in oklab, var(--highlight) 12%, transparent);
     color: #e6e6eb;
     border-radius: 7px;
 }
-#notedrop-tree .nd-tree-root-icon svg {
+#deck-tree .nd-tree-root-icon svg {
     display: block;
     width: 16px;
     height: 16px;
 }
-#notedrop-tree .nd-tree-root .nd-tree-label {
+#deck-tree .nd-tree-root .nd-tree-label {
     color: inherit;
 }
-#notedrop-tree .nd-tree-root::before {
+#deck-tree .nd-tree-root::before {
     display: none !important;
 }
 .nd-side-panel .nd-tree-content,
@@ -734,7 +734,7 @@ color-mix(in oklab, var(--highlight) 12%, transparent);
 .nd-side-panel .nd-card-create-panel,
 .nd-side-panel .nd-item-editor-panel,
 .nd-side-panel .nd-agent-embedded,
-.nd-side-panel #notedrop-tree,
+.nd-side-panel #deck-tree,
 .nd-side-panel .nd-types-sidebar,
 .nd-side-panel .nd-card-preview-sidebar,
 .nd-side-panel .nd-market-sidebar {
@@ -1457,7 +1457,7 @@ color-mix(in oklab, var(--highlight) 12%, transparent);
   --nd-panel-width: 270px;
 }
 
-.nd-side-panel:not([hidden]) #notedrop-tree {
+.nd-side-panel:not([hidden]) #deck-tree {
   display: flex;
   height: calc(100dvh - 42px);
   max-height: calc(100dvh - 42px);
@@ -1472,7 +1472,7 @@ color-mix(in oklab, var(--highlight) 12%, transparent);
   box-shadow: none;
 }
 
-.nd-side-panel:not([hidden]) #notedrop-tree > .nd-tree-content {
+.nd-side-panel:not([hidden]) #deck-tree > .nd-tree-content {
   position: relative;
   min-height: 0;
   flex: 1 1 auto;
@@ -1486,7 +1486,7 @@ color-mix(in oklab, var(--highlight) 12%, transparent);
     display: none;
   }
 
-  .nd-side-panel:not([hidden]) #notedrop-tree {
+  .nd-side-panel:not([hidden]) #deck-tree {
     height: calc(100dvh - 16px);
     max-height: calc(100dvh - 16px);
   }

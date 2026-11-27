@@ -236,7 +236,7 @@ export function useItemsDeckDrag(checked: Set<string>, onDrop: (deck: string, id
     row.classList.add("select-none");
 
     const update = (x: number, y: number) => {
-      const target = document.elementFromPoint(x, y)?.closest<HTMLElement>("#notedrop-tree [data-card-drop-target]") ?? null;
+      const target = document.elementFromPoint(x, y)?.closest<HTMLElement>("#deck-tree [data-card-drop-target]") ?? null;
       targetName = target?.dataset.cardDropTarget ?? null;
       setDeckDropTarget(target);
     };
