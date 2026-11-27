@@ -8,6 +8,7 @@ import { PhoneTitle } from "@/components/phone-shell";
 import { Logo, Wordmark } from "@/components/logo";
 import { useUpdater } from "@/components/update-bar";
 import { ImportButton } from "@/pages/decks";
+import { upstreamServices } from "@/lib/feature-flags";
 
 export function MorePage() {
   const phone = usePhone();
@@ -18,7 +19,7 @@ export function MorePage() {
   const { st, behind } = useUpdater();
   const rows = [
     { icon: Blocks, label: "Card types", sub: "The kinds of cards, and their code", to: "/types" },
-    { icon: Store, label: "Market", sub: "Shared decks, themes and types", to: "/market" },
+    ...(upstreamServices.market ? [{ icon: Store, label: "Market", sub: "Shared decks, themes and types", to: "/market" }] : []),
     { icon: Settings, label: "Settings", sub: behind ? "An update is ready" : "AI grading, appearance, data", to: "/settings", dot: behind > 0 },
   ];
   return (

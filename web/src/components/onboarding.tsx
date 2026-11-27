@@ -47,6 +47,7 @@ import { navigate } from "@/lib/router";
 import { cn } from "@/lib/utils";
 import { NATIVE_COPY } from "@/lib/native-copy";
 import { track } from "@/lib/telemetry";
+import { upstreamServices } from "@/lib/feature-flags";
 
 /** Settings → About → Run setup again. */
 export const ONBOARDING_EVENT = "etude:onboarding";
@@ -113,7 +114,11 @@ export function Onboarding({ onFinish }: { onFinish(): void }) {
   }, [step]);
 
   // The steps this run goes through, for the progress dots.
-  const steps: Step[] = syncOnly ? ["sync"] : wantsAi === false ? ["level", "ai", "sync"] : ["level", "ai", "accounts", "setup", "sync"];
+  const steps: Step[] = syncOnly && upstreamServices.sync
+    ? ["sync"]
+    : wantsAi === false
+      ? ["level", "ai", ...(upstreamServices.sync ? ["sync" as const] : [])]
+      : ["level", "ai", "accounts", "setup", ...(upstreamServices.sync ? ["sync" as const] : [])];
   const at = steps.indexOf(step);
 
   const go = (s: Step) => setHistory((h) => [...h, s]);
@@ -129,7 +134,7 @@ export function Onboarding({ onFinish }: { onFinish(): void }) {
   const finish = async (then?: () => void) => {
     try {
       const done = history[history.length - 1] === "done";
-      await api.saveSettings({ onboarding: { done: true, level }, ...(done ? { privacy: { usageStats: shareUsage } } : {}) });
+      await api.saveSettings({ onboarding: { done: true, level }, ...(done && upstreamServices.privacy ? { privacy: { usageStats: shareUsage } } : {}) });
       track(done ? "onboarding.finish" : "onboarding.skip");
     } catch (e) {
       toast.error("Couldn't save setup", { description: (e as Error).message });
@@ -140,7 +145,7 @@ export function Onboarding({ onFinish }: { onFinish(): void }) {
 
   const afterAi = (outcome: AiOutcome) => {
     setAi(outcome);
-    go("sync");
+    go(upstreamServices.sync ? "sync" : "done");
   };
 
   const afterSync = (outcome: SyncOutcome) => {
@@ -155,16 +160,16 @@ export function Onboarding({ onFinish }: { onFinish(): void }) {
       <div
         className={cn(
           "mx-auto flex min-h-full w-full max-w-[420px] flex-col px-5 pt-[calc(env(safe-area-inset-top)+1rem)] pb-[calc(env(safe-area-inset-bottom)+1.25rem)]",
-          "md:min-h-0 md:px-0 md:pt-[72px] md:pb-14",
+          "md:justify-center md:px-0 md:py-14",
         )}
       >
         {step === "welcome" ? (
           <Welcome
             onStart={() => go("level")}
-            onSignIn={() => {
+            onSignIn={upstreamServices.sync ? () => {
               setSyncOnly(true);
               go("sync");
-            }}
+            } : undefined}
             onSkip={() => finish()}
           />
         ) : (
@@ -347,7 +352,7 @@ const Loading = () => (
 
 // ------------------------------------------------------------------ steps
 
-function Welcome({ onStart, onSignIn, onSkip }: { onStart(): void; onSignIn(): void; onSkip(): void }) {
+function Welcome({ onStart, onSignIn, onSkip }: { onStart(): void; onSignIn?: () => void; onSkip(): void }) {
   return (
     <>
       <div className="flex h-9 justify-end">
@@ -364,7 +369,7 @@ function Welcome({ onStart, onSignIn, onSkip }: { onStart(): void; onSignIn(): v
       </div>
       <Spacer />
       <Primary onClick={onStart}>Get started</Primary>
-      <Ghost onClick={onSignIn}>I already use Papertail · Sign in to Sync</Ghost>
+      {onSignIn && <Ghost onClick={onSignIn}>I already use Papertail · Sign in to Sync</Ghost>}
     </>
   );
 }
@@ -393,7 +398,9 @@ function AiStep({ value, onChange, onNext }: { value: boolean | null; onChange(v
         <Option kind="radio" icon={NotebookText} title="No AI" hint="Classic flashcards: you flip and rate yourself. Nothing leaves your device." selected={value === false} onClick={() => onChange(false)} />
       </Options>
       <Note>
-        <b>Either way</b> you get spaced repetition, the Market, Anki import and Sync. AI can be turned on later in Settings.
+        <b>Either way</b> you get spaced repetition and Anki import
+        {upstreamServices.market && ", plus the Market"}
+        {upstreamServices.sync && ", and Sync"}. AI can be turned on later in Settings.
       </Note>
       <Spacer />
       <Primary onClick={onNext} disabled={value === null}>Continue</Primary>
@@ -1003,12 +1010,12 @@ function DoneStep({ level, ai, sync, onFinish, shareUsage, onShareUsage }: { lev
       <div className="mt-5 divide-y rounded-[14px] border bg-card text-[13.5px]">
         <Row label="Setup level" value={levelTitle(level)} />
         <Row label="AI grading" value={aiRow.value} pill={aiRow.pill} onClick={ai && ai !== "off" && !(typeof ai === "object" && ai.tested) ? () => void onFinish(() => navigate("/settings#ai")) : undefined} />
-        <Row label="Sync" value={syncRow.value} pill={syncRow.pill} onClick={syncRow.pill ? () => void onFinish(() => navigate("/settings#sync")) : undefined} />
+        {upstreamServices.sync && <Row label="Sync" value={syncRow.value} pill={syncRow.pill} onClick={syncRow.pill ? () => void onFinish(() => navigate("/settings#sync")) : undefined} />}
       </div>
       <p className="mt-6 text-[14.5px] font-medium">Start with something</p>
       <Options className="mt-2.5">
         <Option icon={importing ? Spinner : Star} title="Try the Showcase deck" hint="Every card type in 5 minutes." onClick={importing ? undefined : showcase} />
-        <Option icon={Download} title="Browse the Market" hint="Countries, periodic table, Morse…" onClick={() => void onFinish(() => navigate("/market"))} />
+        {upstreamServices.market && <Option icon={Download} title="Browse the Market" hint="Countries, periodic table, Morse…" onClick={() => void onFinish(() => navigate("/market"))} />}
         <Option
           icon={FileInput}
           title="Import from Anki"
@@ -1020,13 +1027,15 @@ function DoneStep({ level, ai, sync, onFinish, shareUsage, onShareUsage }: { lev
           }}
         />
       </Options>
-      <label className="mt-6 flex cursor-pointer items-start gap-3 rounded-[14px] border bg-card px-3.5 py-3 text-[13.5px]">
-        <input type="checkbox" className="mt-0.5 size-4 shrink-0 accent-highlight" checked={shareUsage} onChange={(e) => onShareUsage(e.target.checked)} data-testid="share-usage" />
-        <span>
-          <span className="block font-medium">{NATIVE_COPY.privacyOnboarding}</span>
-          <span className="mt-0.5 block text-[12.5px] leading-relaxed text-muted-foreground">{NATIVE_COPY.privacyOnboardingHint}</span>
-        </span>
-      </label>
+      {upstreamServices.privacy && (
+        <label className="mt-6 flex cursor-pointer items-start gap-3 rounded-[14px] border bg-card px-3.5 py-3 text-[13.5px]">
+          <input type="checkbox" className="mt-0.5 size-4 shrink-0 accent-highlight" checked={shareUsage} onChange={(e) => onShareUsage(e.target.checked)} data-testid="share-usage" />
+          <span>
+            <span className="block font-medium">{NATIVE_COPY.privacyOnboarding}</span>
+            <span className="mt-0.5 block text-[12.5px] leading-relaxed text-muted-foreground">{NATIVE_COPY.privacyOnboardingHint}</span>
+          </span>
+        </label>
+      )}
       <Spacer />
       <Primary onClick={() => void onFinish(() => navigate("/"))}>Go to my decks</Primary>
     </>

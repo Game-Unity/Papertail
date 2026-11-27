@@ -19,9 +19,10 @@ import { SyncSection } from "@/components/settings-sync";
 import { AccountSection } from "@/components/settings-account";
 import { DesktopSection } from "@/components/settings-desktop";
 import { PrivacySection } from "@/components/settings-privacy";
-import { canShowPurchases, internalUpdatesAvailable } from "@/lib/platform";
+import { internalUpdatesAvailable } from "@/lib/platform";
 import { Block, NumberField, Section } from "@/components/settings-ui";
 import { draftOf, normalize, validate, type SettingsDraft, type SettingsResponse } from "@/components/settings-model";
+import { upstreamServices } from "@/lib/feature-flags";
 
 function GithubMark({ className }: { className?: string }) {
   return (
@@ -33,7 +34,7 @@ function GithubMark({ className }: { className?: string }) {
 
 const ABOUT_LINKS = [
   { label: "GitHub", href: "https://github.com/Game-Unity/Notedrop", icon: GithubMark },
-  { label: "Etude website", href: "https://etude.study/", icon: Globe },
+  { label: "Website · Coming soon", href: null, icon: Globe },
   { label: "Docs", href: "https://github.com/Game-Unity/Notedrop/tree/main/docs", icon: BookOpen },
 ];
 
@@ -146,9 +147,9 @@ export function SettingsPage() {
       {saved && draft && (
         <>
           <div className="flex flex-col gap-12">
-            <AccountSection />
+            {upstreamServices.account && <AccountSection />}
 
-            <SyncSection />
+            {upstreamServices.sync && <SyncSection />}
 
             <AiSection ai={draft.ai} saved={saved} errors={shown} onChange={(ai) => setDraft({ ...draft, ai })} />
 
@@ -177,7 +178,7 @@ export function SettingsPage() {
 
             <DataSection dbPath={saved.dbPath} mediaDir={saved.mediaDir} />
 
-            <PrivacySection />
+            {upstreamServices.privacy && <PrivacySection />}
             <DesktopSection />
 
             <ShortcutsSection />
@@ -190,23 +191,26 @@ export function SettingsPage() {
                   <Logo tile className="shrink-0 rounded-[10px]" />
                   <div className="min-w-0 flex-1">
                     <Wordmark className="text-[1.35rem] leading-none" />
-                    <div className="mt-0.5 text-xs text-muted-foreground">Based on Etude</div>
                     <p className="mt-1 text-xs text-muted-foreground">
-                      Papertail is an open-source fork of Etude focused on improving the interface and workflows. It builds on Etude’s platform, including its accounts, Sync, and Market.
+                      Papertail is a local-first flashcard app with programmable cards, spaced repetition, and optional AI grading. No account, no subscription: the core app is always free. AI grading uses the AI access you already have, with no separate Papertail AI plan.
                     </p>
                     <div className="mt-1 text-xs text-muted-foreground">
-                      Version <span className="font-mono text-[12px] text-foreground/90">{saved.version ?? "unknown"}</span> · FSRS-6 · AGPL-3.0
+                      Version <span className="font-mono text-[12px] text-foreground/90">{saved.version ?? "unknown"}</span> · Based on Etude · FSRS-6 · AGPL-3.0
                     </div>
                   </div>
                 </div>
                 <UpdateSettingsRow />
                 <div className="flex flex-wrap gap-x-5 gap-y-2 text-sm" data-about-links>
-                  {/* The website sells Sync and paid decks, so the store apps don't link to it. */}
-                  {ABOUT_LINKS.filter((l) => canShowPurchases() || l.label !== "Etude website").map((l) => (
-                    <a key={l.href} href={l.href} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 text-muted-foreground transition-colors hover:text-foreground">
+                  {ABOUT_LINKS.map((l) => l.href ? (
+                    <a key={l.label} href={l.href} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 text-muted-foreground transition-colors hover:text-foreground">
                       <l.icon className="size-3.5" />
                       {l.label}
                     </a>
+                  ) : (
+                    <span key={l.label} className="inline-flex items-center gap-1.5 text-muted-foreground">
+                      <l.icon className="size-3.5" />
+                      {l.label}
+                    </span>
                   ))}
                 </div>
                 {!serverless() && internalUpdatesAvailable() && <p className="text-xs text-muted-foreground">
@@ -215,7 +219,7 @@ export function SettingsPage() {
               </Block>
               <Block
                 title="First-run setup"
-                description="The questions Papertail asks on a new install: AI grading, Sync, and something to start with. Your decks stay as they are."
+                description={`The questions Papertail asks on a new install: AI grading${upstreamServices.sync ? ", Sync" : ""}, and something to start with. Your decks stay as they are.`}
                 stackAside
                 aside={
                   <Button variant="outline" size="sm" className="h-10 gap-1.5 md:h-8" onClick={() => window.dispatchEvent(new Event(ONBOARDING_EVENT))}>

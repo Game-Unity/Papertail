@@ -5,6 +5,7 @@ import { DeckTree } from "./panels/DeckTree";
 import { MarketContent } from "./panels/MarketContent";
 import { SettingsNavigation } from "./panels/SettingsNavigation";
 import type { SidebarContext, SidebarPanelMode, SidebarRegistration } from "./SidebarTypes";
+import { upstreamServices } from "@/lib/feature-flags";
 
 const sidebars: SidebarRegistration[] = [
   {
@@ -26,7 +27,7 @@ const sidebars: SidebarRegistration[] = [
   },
   {
     id: "market-content",
-    matches: ({ path, chatOpen }) => !chatOpen && path === "/market",
+    matches: ({ path, chatOpen }) => upstreamServices.market && !chatOpen && path === "/market",
     render: ({ onMarketSidebarHost }) => <MarketContent onHost={onMarketSidebarHost} />,
   },
   {

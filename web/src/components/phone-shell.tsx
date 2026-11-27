@@ -6,11 +6,12 @@ import { BarChart3, Layers, MoreHorizontal } from "lucide-react";
 import { Logo } from "@/components/logo";
 import { navigate } from "@/lib/router";
 import { cn } from "@/lib/utils";
+import { upstreamServices } from "@/lib/feature-flags";
 
 const TABS = [
   { to: "/", label: "Decks", icon: Layers, match: (p: string) => p === "/" || p === "/deck" || p === "/archive" },
   { to: "/stats", label: "Stats", icon: BarChart3, match: (p: string) => p === "/stats" },
-  { to: "/more", label: "More", icon: MoreHorizontal, match: (p: string) => p === "/more" || p.startsWith("/types") || p === "/market" || p === "/settings" },
+  { to: "/more", label: "More", icon: MoreHorizontal, match: (p: string) => p === "/more" || p.startsWith("/types") || (upstreamServices.market && p === "/market") || p === "/settings" },
 ];
 
 /**

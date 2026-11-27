@@ -29,6 +29,7 @@ import { api } from "@/lib/api";
 import { invalidateProgress } from "@/lib/notedrop-progress";
 import { SidebarManager } from "@/components/sidebar/SidebarManager";
 import type { SidebarContext } from "@/components/sidebar/SidebarTypes";
+import { upstreamServices } from "@/lib/feature-flags";
 
 /** First-run setup: shown when the collection has no decks and setup wasn't finished or skipped, or on request. */
 function useOnboarding(skip: boolean) {
@@ -55,7 +56,7 @@ const NAV = [
   { to: "/types", label: "Card types", icon: Blocks, match: (p: string) => p.startsWith("/types") },
   { to: "/market", label: "Market", icon: Store, match: (p: string) => p === "/market" },
   { to: "/stats", label: "Stats", icon: BarChart3, match: (p: string) => p === "/stats" },
-];
+].filter((item) => item.to !== "/market" || upstreamServices.market);
 
 const SETTINGS_NAV = { to: "/settings", label: "Settings", icon: Settings, match: (p: string) => p === "/settings" };
 
@@ -85,6 +86,9 @@ function useSidebarCollapsed() {
 
 export function App() {
   const { path, params } = useLocation();
+  useEffect(() => {
+    if (path === "/market" && !upstreamServices.market) navigate("/", { replace: true });
+  }, [path]);
   const [collapsed, setCollapsed] = useSidebarCollapsed();
   const studying = path === "/study" || path === "/watch";
   // Sync on its own, so every device shows the same collection without anyone pressing Sync:
@@ -149,7 +153,7 @@ export function App() {
   const panelSaveRef = useRef<(() => Promise<boolean>) | null>(null);
   const panelRoute = path === "/deck" ? `${path}:${deckName}` : path;
   const studyEditorOpen = path === "/study" && panel.mode === "edit" && Boolean(panel.itemId);
-  const marketPanelVisible = path === "/market" && marketSidebarOpen;
+  const marketPanelVisible = upstreamServices.market && path === "/market" && marketSidebarOpen;
   const previousPanelRoute = useRef(panelRoute);
   useEffect(() => {
     if (path !== "/market") setMarketSidebarOpen(false);
@@ -317,7 +321,7 @@ export function App() {
   else if (path.startsWith("/types")) page = <TypesPage id={path.split("/")[2] ? decodeURIComponent(path.split("/")[2]) : null} panelHost={typeSidebarHost} previewHost={typePreviewHost} previewFooterHost={typePreviewFooterHost} sampleHost={typePreviewEditorHost} />;
   else if (path === "/stats") page = <StatsPage deck={params.get("deck") ?? undefined} />;
   else if (path === "/settings") page = <SettingsPage />;
-  else if (path === "/market") page = <MarketPage sidebarHost={marketSidebarHost} onSidebarOpenChange={setMarketSidebarOpen} />;
+  else if (path === "/market" && upstreamServices.market) page = <MarketPage sidebarHost={marketSidebarHost} onSidebarOpenChange={setMarketSidebarOpen} />;
   else if (path === "/more") page = <MorePage />;
   else page = <DecksPage key={path} archived={path === "/archive"} />;
 
@@ -383,7 +387,7 @@ export function App() {
         ) : page
       ) : (
         <div
-          className={cn("nd-app-shell flex min-h-dvh", path === "/deck" && "nd-app-shell--deck", path.startsWith("/types") && "nd-app-shell--types", path === "/market" && "nd-app-shell--market", path === "/settings" && "nd-app-shell--settings")}
+          className={cn("nd-app-shell flex min-h-dvh", path === "/deck" && "nd-app-shell--deck", path.startsWith("/types") && "nd-app-shell--types", upstreamServices.market && path === "/market" && "nd-app-shell--market", path === "/settings" && "nd-app-shell--settings")}
           data-panel-mode={chatVisible ? "chat" : marketPanelVisible ? "market" : path === "/types" ? "types" : typePreviewVisible ? "type-preview" : path === "/settings" ? "settings" : panel.mode === "overview" ? "overview" : "editor"}
           data-sidebar-collapsed={collapsed}
         >

@@ -1,5 +1,6 @@
 import { BookOpen, Database, Info, Keyboard, Monitor, RefreshCw, ShieldCheck, Sparkles, Trash2, UserRound } from "lucide-react";
 import { desktopApp } from "@/lib/platform";
+import { isSettingsSectionVisible } from "@/lib/feature-flags";
 
 export const SETTINGS_SECTIONS = [
   { id: "account", label: "Account", icon: UserRound },
@@ -12,4 +13,4 @@ export const SETTINGS_SECTIONS = [
   { id: "keys", label: "Keyboard", icon: Keyboard },
   { id: "cleanup", label: "Clean up", icon: Trash2 },
   { id: "about", label: "About", icon: Info },
-];
+].filter((section) => isSettingsSectionVisible(section.id));
