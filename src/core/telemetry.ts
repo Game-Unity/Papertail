@@ -5,15 +5,15 @@
 // No account, device or install id; no card, deck, answer or collection text; no emails or file names.
 // Settings → Privacy: "Send error reports" (on unless turned off), "Share usage stats" (off unless turned on).
 //
-// Only the app sends: `etude serve` started by the desktop app (ETUDE_APP=desktop) and the core in the browser and
-// phone apps call startTelemetry(). The `etude` command, agents and tests never do, and ETUDE_TELEMETRY=0 turns it
-// off everywhere. The queue lives in $ETUDE_HOME/telemetry-queue.json; anything older than 7 days is dropped.
+// Only the app sends: `etude serve` started by the desktop app (PAPERTAIL_APP=desktop) and the core in the browser and
+// phone apps call startTelemetry(). The `etude` command, agents and tests never do, and PAPERTAIL_TELEMETRY=0 turns it
+// off everywhere. The queue lives in $PAPERTAIL_HOME/telemetry-queue.json; anything older than 7 days is dropped.
 // etude-cloud has the same EVENT_NAMES and scrub() (src/lib/telemetry.ts) and scrubs again.
 import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import os from "node:os";
 import type { Etude } from "./engine.ts";
-import { ETUDE_ROOT } from "./update.ts";
+import { PAPERTAIL_ROOT } from "./update.ts";
 
 export const TELEMETRY_SERVER = "https://sync.etude.study";
 
@@ -156,9 +156,9 @@ export interface TelemetryHost {
   /** Overrides for tests. */
   fetch?: FetchLike;
   now?: () => number;
-  /** Where to send; ETUDE_TELEMETRY_URL, else sync.etude.study. Never the person's own Sync server. */
+  /** Where to send; PAPERTAIL_TELEMETRY_URL, else sync.etude.study. Never the person's own Sync server. */
   server?: string;
-  /** An automated browser (navigator.webdriver): nothing is sent unless ETUDE_TELEMETRY=1. */
+  /** An automated browser (navigator.webdriver): nothing is sent unless PAPERTAIL_TELEMETRY=1. */
   automated?: boolean;
 }
 
@@ -168,9 +168,9 @@ const nodeOs = (): string => {
   return process.platform === "darwin" ? `Darwin ${r}` : process.platform === "win32" ? `Windows ${r}` : `Linux ${r}`;
 };
 
-/** Off when ETUDE_TELEMETRY is 0/off/false/no, under `node --test`, or (unless ETUDE_TELEMETRY=1) in an automated browser. */
+/** Off when PAPERTAIL_TELEMETRY is 0/off/false/no, under `node --test`, or (unless PAPERTAIL_TELEMETRY=1) in an automated browser. */
 export function telemetryAllowed(env: Record<string, string | undefined> = process.env, automated = false): boolean {
-  const v = (env.ETUDE_TELEMETRY ?? "").trim().toLowerCase();
+  const v = (env.PAPERTAIL_TELEMETRY ?? "").trim().toLowerCase();
   if (/^(0|off|false|no)$/.test(v)) return false;
   if (/^(1|on|true|yes)$/.test(v)) return true;
   if (env.NODE_TEST_CONTEXT) return false;
@@ -181,7 +181,7 @@ let appVersion: string | null = null;
 function version(): string {
   if (appVersion) return appVersion;
   try {
-    appVersion = String(JSON.parse(String(readFileSync(join(ETUDE_ROOT, "package.json"), "utf8"))).version);
+    appVersion = String(JSON.parse(String(readFileSync(join(PAPERTAIL_ROOT, "package.json"), "utf8"))).version);
   } catch {
     appVersion = "0.0.0";
   }
@@ -332,7 +332,7 @@ export class Telemetry {
     if (!this.active) return out;
     const p = this.prefs();
     const fetchImpl: FetchLike = this.host!.fetch ?? ((url, init) => fetch(url, init));
-    const base = (this.host!.server ?? process.env.ETUDE_TELEMETRY_URL ?? TELEMETRY_SERVER).replace(/\/+$/, "");
+    const base = (this.host!.server ?? process.env.PAPERTAIL_TELEMETRY_URL ?? TELEMETRY_SERVER).replace(/\/+$/, "");
     const post = async (path: string, body: unknown): Promise<"done" | "retry"> => {
       try {
         const r = await fetchImpl(base + path, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body), signal: AbortSignal.timeout(15_000) });

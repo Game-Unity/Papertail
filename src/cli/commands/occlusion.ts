@@ -8,7 +8,7 @@ command({
   name: "occlusion add",
   summary: "Make an image occlusion item from an image file and boxes.",
   description:
-    "Copies the image into the collection's media (or reuses a `/media/...` URL) and creates an `occlusion` item. Each `--box` is `x,y,w,h=Label`: fractions of the image from 0 to 1, or pixels with --px. `x,y,w,h@group=Label` puts boxes in a group, asked together as one card; a label takes alternatives (`Aorta|aortic arch`); a box without a label is shown and self-graded. --boxes reads the same as JSON (`[{ x, y, w, h, label, group, id }]`). Without --id the id comes from the deck and the image's content, so running the same command twice is a no-op. To change an existing item later use `etude item edit <id> --set boxes='[...]'` or --upsert here.",
+    "Copies the image into the collection's media (or reuses a `/media/...` URL) and creates an `occlusion` item. Each `--box` is `x,y,w,h=Label`: fractions of the image from 0 to 1, or pixels with --px. `x,y,w,h@group=Label` puts boxes in a group, asked together as one card; a label takes alternatives (`Aorta|aortic arch`); a box without a label is shown and self-graded. --boxes reads the same as JSON (`[{ x, y, w, h, label, group, id }]`). Without --id the id comes from the deck and the image's content, so running the same command twice is a no-op. To change an existing item later use `papertail item edit <id> --set boxes='[...]'` or --upsert here.",
   args: [{ name: "image", description: "Image file (path or file:// URL), or a /media/... URL already in the collection.", required: true }],
   flags: [
     { name: "deck", type: "string", description: "Deck path (created if missing).", placeholder: "NAME" },
@@ -26,9 +26,9 @@ command({
   writes: true,
   dryRun: "self",
   examples: [
-    'etude occlusion add heart.png --deck Anatomy::Heart --box "0.12,0.30,0.10,0.05=Aorta|aortic arch" --box "0.55,0.28,0.12,0.06=Pulmonary trunk"',
-    'etude occlusion add plate.jpg --deck Anatomy --px --box "120,340,90,40@atria=Right atrium" --box "410,330,90,40@atria=Left atrium"',
-    "etude occlusion add slide.png --deck Bio --boxes boxes.json --mode hide-one --dry-run",
+    'papertail occlusion add heart.png --deck Anatomy::Heart --box "0.12,0.30,0.10,0.05=Aorta|aortic arch" --box "0.55,0.28,0.12,0.06=Pulmonary trunk"',
+    'papertail occlusion add plate.jpg --deck Anatomy --px --box "120,340,90,40@atria=Right atrium" --box "410,330,90,40@atria=Left atrium"',
+    "papertail occlusion add slide.png --deck Bio --boxes boxes.json --mode hide-one --dry-run",
   ],
   output: "{ result: created|updated|unchanged, id, image, media: { file, bytes, created } | null, boxes: [...], cards: [{ face, label }], selfGraded: [faces], dryRun }",
   run(ctx) {

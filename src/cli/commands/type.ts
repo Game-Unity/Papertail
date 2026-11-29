@@ -17,7 +17,7 @@ export function loadTypeSource(ctx: Ctx, src: string): CardTypeDef {
   const obj = parseJson(readSource(ctx, src), src === "-" ? "stdin" : src);
   // A pack with exactly one type is accepted too.
   if (obj?.etude === "pack/1") {
-    if (obj.types?.length !== 1) throw new CliError("that pack has no single type to import; use `etude pack import`", "validation");
+    if (obj.types?.length !== 1) throw new CliError("that pack has no single type to import; use `papertail pack import`", "validation");
     return obj.types[0];
   }
   return obj;
@@ -92,7 +92,7 @@ command({
   summary: "A type's full definition: fields (with kinds, private flags, defaults), template, prepare and grader code, plus its asset files (name, size, hash).",
   args: [{ name: "id", description: "Type id.", required: true }],
   flags: [{ name: "fields-only", type: "boolean", description: "Only the field list (what an item of this type takes)." }],
-  examples: ["etude type show numeric --fields-only"],
+  examples: ["papertail type show numeric --fields-only"],
   output: "the definition plus assetFiles: [{ name, size, hash }] (never the bytes; `type export` writes those)",
   run(ctx) {
     const def = ctx.e.type(ctx.args.id);
@@ -109,7 +109,7 @@ command({
     { name: "json", type: "boolean", description: "Print the definition as one JSON object instead of writing files." },
   ],
   writes: true,
-  examples: ["etude type export numeric -o my-numeric", "etude type export numeric --json > numeric.json"],
+  examples: ["papertail type export numeric -o my-numeric", "papertail type export numeric --json > numeric.json"],
   output: "{ written: dir, files } or the definition with --json",
   run(ctx) {
     const def = ctx.e.typeWithAssets(ctx.args.id);
@@ -128,7 +128,7 @@ command({
   flags: [{ name: "id", type: "string", description: "Save under this id instead of the one in the source." }],
   writes: true,
   dryRun: true,
-  examples: ["etude type import ./vocab", "etude type import vocab.json --dry-run", "etude type export basic --json | jq '.id=\"basic2\"' | etude type import -"],
+  examples: ["papertail type import ./vocab", "papertail type import vocab.json --dry-run", "papertail type export basic --json | jq '.id=\"basic2\"' | papertail type import -"],
   output: "{ result: created|updated|unchanged, type: { id, name, fields, grader }, assets: { files, bytes, created, updated, unchanged, removed } | null, leftover: { cards, reviews } | null }",
   run(ctx) {
     const def = loadTypeSource(ctx, ctx.args.source);
@@ -141,8 +141,8 @@ command({
   },
 });
 
-alias("type create", "type import", { summary: "Same as `etude type import` (creates when the id is new)." });
-alias("type update", "type import", { summary: "Same as `etude type import` (updates when the id exists)." });
+alias("type create", "type import", { summary: "Same as `papertail type import` (creates when the id is new)." });
+alias("type update", "type import", { summary: "Same as `papertail type import` (updates when the id exists)." });
 
 command({
   name: "type validate",
@@ -164,7 +164,7 @@ command({
   description: "Works on stored types or, with --from, on an unsaved directory. Placeholder values fill fields you don't give. Nothing is stored.",
   args: [{ name: "id", description: "Type id (ignored with --from).", required: false }],
   flags: PREVIEW_FLAGS,
-  examples: ['etude type preview numeric --fields \'{"prompt":"2+2?","answer":4}\'', "etude type preview --from ./unit-circle --item showcase.unit-circle.mixed"],
+  examples: ['papertail type preview numeric --fields \'{"prompt":"2+2?","answer":4}\'', "papertail type preview --from ./unit-circle --item showcase.unit-circle.mixed"],
   output: "{ errors, view, key, seed }",
   async run(ctx) {
     if (!ctx.flags.from && !ctx.args.id) throw new CliError("give a type id or --from <dir>");
@@ -186,7 +186,7 @@ command({
     { name: "answer", type: "string", description: "The answer (`-` reads stdin).", placeholder: "VALUE" },
     { name: "answer-file", type: "string", description: "Read the answer from a file.", placeholder: "PATH" },
   ],
-  examples: ['etude type test-grade typed --fields \'{"prompt":"Capital of France?","answers":["Paris"]}\' --answer paris', "etude type test-grade --item showcase.math.factor --answer \"(x-2)(x-3)\""],
+  examples: ['papertail type test-grade typed --fields \'{"prompt":"Capital of France?","answers":["Paris"]}\' --answer paris', "papertail type test-grade --item showcase.math.factor --answer \"(x-2)(x-3)\""],
   output: "{ grade: { score, verdict, details, feedback }, key }",
   async run(ctx) {
     const raw = textInput(ctx, ctx.flags.answer, ctx.flags["answer-file"]);
@@ -221,7 +221,7 @@ command({
   writes: true,
   dryRun: true,
   confirm: true,
-  examples: ["etude type reset numeric --yes"],
+  examples: ["papertail type reset numeric --yes"],
   run(ctx) {
     ctx.e.resetType(ctx.args.id);
     return { reset: ctx.args.id };
@@ -237,7 +237,7 @@ command({
   writes: true,
   dryRun: true,
   confirm: true,
-  examples: ["etude type delete my-old-type --yes", "etude type delete anki-basic-2 --items --dry-run"],
+  examples: ["papertail type delete my-old-type --yes", "papertail type delete anki-basic-2 --items --dry-run"],
   output: "{ deleted, items, cards, reviews }",
   run(ctx) {
     ctx.e.type(ctx.args.id);
@@ -257,7 +257,7 @@ command({
   flags: [{ name: "reset", type: "boolean", description: "Forget every preference of the type." }],
   writes: true,
   dryRun: true,
-  examples: ["etude type prefs hanzi-pixel", "etude type prefs hanzi-pixel hero=4-stern-elder sound=false", "etude type prefs hanzi-pixel --reset"],
+  examples: ["papertail type prefs hanzi-pixel", "papertail type prefs hanzi-pixel hero=4-stern-elder sound=false", "papertail type prefs hanzi-pixel --reset"],
   output: "{ type, prefs }",
   run(ctx) {
     const id = ctx.args.id;
@@ -286,7 +286,7 @@ command({
   flags: [{ name: "root", type: "boolean", description: "Take the type out of every folder." }],
   writes: true,
   dryRun: true,
-  examples: ["etude type move dns-trace Networks::DNS", "etude type move dns-trace --root"],
+  examples: ["papertail type move dns-trace Networks::DNS", "papertail type move dns-trace --root"],
   output: "{ id, folder }",
   run(ctx) {
     if (!ctx.flags.root && !ctx.args.folder) throw new CliError("give a folder, or --root to take the type out of its folder");
@@ -313,7 +313,7 @@ command({
   args: [{ name: "path", description: "Folder path, `::` between levels.", required: true }],
   writes: true,
   dryRun: true,
-  examples: ["etude type folder create Networks::DNS"],
+  examples: ["papertail type folder create Networks::DNS"],
   output: "{ path }",
   run: (ctx) => ({ path: ctx.e.createTypeFolder(ctx.args.path) }),
 });
@@ -327,7 +327,7 @@ command({
   ],
   writes: true,
   dryRun: true,
-  examples: ["etude type folder rename Networks Courses::Networks"],
+  examples: ["papertail type folder rename Networks Courses::Networks"],
   output: "{ from, to, folders, types }",
   run: (ctx) => ctx.e.renameTypeFolder(ctx.args.from, ctx.args.to),
 });
@@ -339,7 +339,7 @@ command({
   writes: true,
   dryRun: true,
   confirm: true,
-  examples: ["etude type folder delete Networks::Old --yes"],
+  examples: ["papertail type folder delete Networks::Old --yes"],
   output: "{ deleted, folders, moved: [type ids] }",
   run: (ctx) => ctx.e.deleteTypeFolder(ctx.args.path),
 });
@@ -354,7 +354,7 @@ command({
   flags: [{ name: "name", type: "string", description: "Display name for the copy." }],
   writes: true,
   dryRun: true,
-  examples: ['etude type copy numeric numeric-units --name "Numeric with units"'],
+  examples: ['papertail type copy numeric numeric-units --name "Numeric with units"'],
   run(ctx) {
     if (ctx.e.db.get("SELECT 1 FROM types WHERE id = ?", ctx.args["new-id"])) throw new CliError(`type "${ctx.args["new-id"]}" already exists`, "conflict");
     const def = ctx.e.typeWithAssets(ctx.args.id);
@@ -444,7 +444,7 @@ return { score: std.looseEqual(answer, key.answer) ? 1 : 0 };
 
 command({
   name: "type new",
-  summary: "Scaffold a minimal working type directory to edit and then `etude type import`.",
+  summary: "Scaffold a minimal working type directory to edit and then `papertail type import`.",
   args: [{ name: "id", description: "New type id (lowercase slug).", required: true }],
   flags: [
     { name: "out", type: "string", short: "o", description: "Directory to create. Default: ./<id>.", placeholder: "DIR" },
@@ -454,7 +454,7 @@ command({
   ],
   writes: true,
   noDb: true,
-  examples: ["etude type new vocab -o types/vocab && $EDITOR types/vocab/template.html && etude type import types/vocab"],
+  examples: ["papertail type new vocab -o types/vocab && $EDITOR types/vocab/template.html && papertail type import types/vocab"],
   output: "{ written: dir, files, next }",
   run(ctx) {
     const id = ctx.args.id;
@@ -464,14 +464,14 @@ command({
     mkdirSync(dir, { recursive: true });
     const files = SCAFFOLD[ctx.flags.grader](id, ctx.flags.name ?? id.replace(/-/g, " ").replace(/^./, (c: string) => c.toUpperCase()));
     for (const [f, text] of Object.entries(files)) writeFileSync(join(dir, f), text);
-    return { written: dir, files: Object.keys(files), next: [`etude type validate ${dir}`, `etude type preview --from ${dir}`, `etude type import ${dir}`] };
+    return { written: dir, files: Object.keys(files), next: [`papertail type validate ${dir}`, `papertail type preview --from ${dir}`, `papertail type import ${dir}`] };
   },
 });
 
-alias("types", "type list", { summary: "Old spelling of `etude type list`." });
+alias("types", "type list", { summary: "Old spelling of `papertail type list`." });
 command({
   name: "type-export",
-  summary: "Old spelling of `etude type export`.",
+  summary: "Old spelling of `papertail type export`.",
   args: [{ name: "id", description: "Type id.", required: true }],
   flags: [{ name: "out", type: "string", short: "o", description: "Directory.", placeholder: "DIR" }],
   writes: true,
@@ -486,7 +486,7 @@ command({
 });
 command({
   name: "type-import",
-  summary: "Old spelling of `etude type import`.",
+  summary: "Old spelling of `papertail type import`.",
   args: [{ name: "source", description: "Type directory or JSON file.", required: true }],
   writes: true,
   legacy: true,
@@ -497,14 +497,14 @@ command({
 command({
   name: "type frame",
   summary: "The HTML document a card of this type renders in (what the app loads into its sandboxed iframe).",
-  description: "Runtime and KaTeX assets load from --base, so open the file while `etude serve` runs. Useful to debug a template outside the app.",
+  description: "Runtime and KaTeX assets load from --base, so open the file while `papertail serve` runs. Useful to debug a template outside the app.",
   args: [{ name: "id", description: "Type id (ignored with --from).", required: false }],
   flags: [
     { name: "from", type: "string", description: "Use an unsaved type from a directory or JSON file.", placeholder: "DIR|FILE" },
     { name: "base", type: "string", description: "Server URL the frame loads its runtime from.", default: "http://127.0.0.1:4613/" },
     { name: "out", type: "string", short: "o", description: "Write the HTML to a file instead of stdout.", placeholder: "FILE" },
   ],
-  examples: ["etude type frame numeric -o numeric.html"],
+  examples: ["papertail type frame numeric -o numeric.html"],
   output: "the HTML, or { written } with --out",
   async run(ctx) {
     if (!ctx.flags.from && !ctx.args.id) throw new CliError("give a type id or --from <dir>");

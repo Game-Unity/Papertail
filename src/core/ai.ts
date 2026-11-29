@@ -254,7 +254,7 @@ For "feedback": ${FEEDBACK_STYLE(lang)}${retry}`;
 
 export interface AiRunOptions {
   vision?: boolean;
-  /** Where the ChatGPT-plan credentials live (an engine passes its ETUDE_HOME). */
+  /** Where the ChatGPT-plan credentials live (an engine passes its PAPERTAIL_HOME). */
   home?: string;
 }
 

@@ -1,8 +1,8 @@
 // The app window's side of the anonymous error reports and usage counts (src/core/telemetry.ts has the rules and
 // the queue). Uncaught errors, rejected promises and React render errors go to the core as reports; `track()` adds
 // to a usage counter. The core drops them unless the Privacy toggles allow, scrubs them and sends them in batches.
-// Nothing here runs in a dev build, in an automated browser (unless ETUDE_TELEMETRY=1) or when the core says this app
-// doesn't send (the `etude serve` an agent started, ETUDE_TELEMETRY=0).
+// Nothing here runs in a dev build, in an automated browser (unless PAPERTAIL_TELEMETRY=1) or when the core says this app
+// doesn't send (the `etude serve` an agent started, PAPERTAIL_TELEMETRY=0).
 import { api } from "@/lib/api";
 
 let state: "unknown" | "on" | "off" = "unknown";
@@ -22,7 +22,7 @@ function check(): Promise<void> {
   if (!ready)
     ready = api.telemetry().then(
       (t) => {
-        // Automated browsers (tests, scripts) send nothing unless ETUDE_TELEMETRY=1 says so.
+        // Automated browsers (tests, scripts) send nothing unless PAPERTAIL_TELEMETRY=1 says so.
         const automated = !!(navigator as { webdriver?: boolean }).webdriver || /HeadlessChrome/.test(navigator.userAgent);
         state = t.active && (!automated || t.forced) ? "on" : "off";
       },
@@ -65,7 +65,7 @@ export function startTelemetry() {
   window.addEventListener("error", (ev) => reportError("window.error", ev.error ?? ev.message));
   window.addEventListener("unhandledrejection", (ev) => reportError("window.rejection", ev.reason));
   track("app.open");
-  const desk = (globalThis as { etudeDesktop?: { telemetry?: DesktopTelemetry } }).etudeDesktop?.telemetry;
+  const desk = (globalThis as { papertailDesktop?: { telemetry?: DesktopTelemetry } }).papertailDesktop?.telemetry;
   void desk?.pending?.()
     .then((list) => {
       for (const r of list ?? [])

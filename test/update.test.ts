@@ -20,7 +20,7 @@ function fixture() {
   const origin = join(dir, "origin.git"), app = join(dir, "app"), dev = join(dir, "dev");
   sh(dir, "init", "--quiet", "--bare", "-b", "main", origin);
   sh(dir, "clone", "--quiet", "-c", "core.autocrlf=false", origin, dev);
-  const official = "https://github.com/Game-Unity/Notedrop.git";
+  const official = "https://github.com/Game-Unity/Papertail.git";
   sh(dev, "config", `url.${origin}.insteadOf`, official);
   sh(dev, "remote", "set-url", "origin", official);
   writeFileSync(join(dev, "package.json"), JSON.stringify({ name: "etude-fixture", version: "2.0.0" }));
@@ -87,13 +87,13 @@ test("update: refuses to touch local changes or a diverged branch", async () => 
   }
 });
 
-test("update: a folder that isn't a git checkout reports the fixed Notedrop release page", async () => {
+test("update: a folder that isn't a git checkout reports the fixed Papertail release page", async () => {
   const dir = mkdtempSync(join(tmpdir(), "etude-pkg-"));
   try {
     writeFileSync(join(dir, "package.json"), JSON.stringify({ version: "2.0.0", repository: { url: "git+https://github.com/Zibhelina/etude.git" } }));
     const st = await updateStatus({ root: dir });
     assert.equal(st.kind, "package");
-    assert.equal(st.kind === "package" && st.url, "https://github.com/Game-Unity/Notedrop/releases/latest");
+    assert.equal(st.kind === "package" && st.url, "https://github.com/Game-Unity/Papertail/releases/latest");
     await assert.rejects(applyUpdate({ root: dir }), /can't update itself/);
   } finally {
     rmSync(dir, { recursive: true, force: true });
@@ -112,12 +112,12 @@ test("update: Microsoft Store builds reject checks and updates before touching g
 });
 
 test("distribution: packaged marker is immutable but development builds allow an environment override", () => {
-  const root = mkdtempSync(join(tmpdir(), "notedrop-distribution-"));
+  const root = mkdtempSync(join(tmpdir(), "papertail-distribution-"));
   try {
-    writeFileSync(join(root, "package.json"), JSON.stringify({ notedrop: { distribution: "microsoft-store" } }));
+    writeFileSync(join(root, "package.json"), JSON.stringify({ papertail: { distribution: "microsoft-store" } }));
     assert.equal(updateDistribution(root, {}), "microsoft-store");
-    assert.equal(updateDistribution(root, { NOTEDROP_DISTRIBUTION: "github" }), "github");
-    assert.equal(updateDistribution(root, { NOTEDROP_DISTRIBUTION: "github" }, true), "microsoft-store");
+    assert.equal(updateDistribution(root, { PAPERTAIL_DISTRIBUTION: "github" }), "github");
+    assert.equal(updateDistribution(root, { PAPERTAIL_DISTRIBUTION: "github" }, true), "microsoft-store");
     assert.equal(parseUpdateDistribution(undefined), "development");
     assert.throws(() => parseUpdateDistribution("guess"), /must be/);
   } finally {
@@ -126,8 +126,8 @@ test("distribution: packaged marker is immutable but development builds allow an
 });
 
 test("update API: Store packages keep version settings but refuse internal update endpoints", async () => {
-  const home = mkdtempSync(join(tmpdir(), "notedrop-store-api-"));
-  const e = await Etude.open(join(home, "etude.db"), { home });
+  const home = mkdtempSync(join(tmpdir(), "papertail-store-api-"));
+  const e = await Etude.open(join(home, "papertail.db"), { home });
   try {
     const app = createApp(e, { webDist: null, updateDistribution: "microsoft-store" });
     const get = await app.request("/api/update?check=1");
@@ -160,8 +160,8 @@ test("update: rejects a checkout tracking a different repository", async () => {
     const st = await updateStatus({ root: f.app, fetch: true, force: true, trustedRemote: f.origin });
     assert.equal(st.kind, "git");
     assert.equal(st.kind === "git" && st.behind, 0);
-    assert.match(String(st.kind === "git" && st.blocked), /restricted to Game-Unity\/Notedrop/);
-    await assert.rejects(applyUpdate({ root: f.app, trustedRemote: f.origin }), /restricted to Game-Unity\/Notedrop/);
+    assert.match(String(st.kind === "git" && st.blocked), /restricted to Game-Unity\/Papertail/);
+    await assert.rejects(applyUpdate({ root: f.app, trustedRemote: f.origin }), /restricted to Game-Unity\/Papertail/);
   } finally {
     f.done();
   }
@@ -171,13 +171,13 @@ test("update: rejects insecure HTTP remotes", async () => {
   const f = fixture();
   try {
     for (const url of [
-      "http://github.com/Game-Unity/Notedrop.git",
-      "http://github.com/Game-Unity/Notedrop",
+      "http://github.com/Game-Unity/Papertail.git",
+      "http://github.com/Game-Unity/Papertail",
     ]) {
       sh(f.app, "remote", "set-url", "origin", url);
       const st = await updateStatus({ root: f.app, fetch: false });
       assert.equal(st.kind, "git");
-      assert.match(String(st.kind === "git" && st.blocked), /restricted to Game-Unity\/Notedrop/);
+      assert.match(String(st.kind === "git" && st.blocked), /restricted to Game-Unity\/Papertail/);
     }
   } finally {
     f.done();
@@ -187,7 +187,7 @@ test("update: rejects insecure HTTP remotes", async () => {
 test("update: a failed build restores the old commit and keeps a data backup", async () => {
   const f = fixture();
   const home = join(f.dir, "home");
-  const dbPath = join(home, "etude.db");
+  const dbPath = join(home, "papertail.db");
   mkdirHomeDb(home, dbPath);
   try {
     f.push("broken web build", "two\n");
@@ -226,8 +226,8 @@ test("update: a failed dependency install restores the old manifest and commit",
 });
 
 test("update backup: database, settings, media and restoration are preserved", async () => {
-  const home = mkdtempSync(join(tmpdir(), "notedrop-backup-"));
-  const dbPath = join(home, "etude.db");
+  const home = mkdtempSync(join(tmpdir(), "papertail-backup-"));
+  const dbPath = join(home, "papertail.db");
   mkdirHomeDb(home, dbPath);
   try {
     const snapshot = await createUpdateBackup({ home, dbPath, appVersion: "1.0.0", kind: "update" });
@@ -247,8 +247,8 @@ test("update backup: database, settings, media and restoration are preserved", a
 });
 
 test("schema migration takes a data snapshot before changing the database", async () => {
-  const home = mkdtempSync(join(tmpdir(), "notedrop-migration-"));
-  const dbPath = join(home, "etude.db");
+  const home = mkdtempSync(join(tmpdir(), "papertail-migration-"));
+  const dbPath = join(home, "papertail.db");
   try {
     const db = new DatabaseSync(dbPath);
     db.exec("CREATE TABLE meta (key TEXT PRIMARY KEY, value TEXT NOT NULL); INSERT INTO meta VALUES ('schema_version', '1')");

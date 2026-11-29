@@ -56,7 +56,7 @@ test("archived items keep a type from being deleted, and the list counts them ap
 
 test("deleting a type with --items takes its items, archived ones too, with their cards and history", async () => {
   const dir = mkdtempSync(join(process.env.TMPDIR ?? tmpdir(), "etude-types-"));
-  const e = await Etude.open(join(dir, "etude.db"));
+  const e = await Etude.open(join(dir, "papertail.db"));
   const app = createApp(e, { webDist: null });
   const tf = (id: string) => ({ id, name: id, faces: ["a", "b"], fields: [{ name: "claim", kind: "markdown" as const }], template: { html: "{{claim}}" }, grader: { kind: "self" as const } });
   e.saveType(tf("old"));
@@ -74,7 +74,7 @@ test("deleting a type with --items takes its items, archived ones too, with thei
 
   const cli = async (...args: string[]) => {
     let out = "";
-    const code = await run(["--db", e.path, ...args], { stdout: (s) => (out += s), stderr: () => {}, stdin: () => "", isTTY: false, env: { ETUDE_HOME: dir } });
+    const code = await run(["--db", e.path, ...args], { stdout: (s) => (out += s), stderr: () => {}, stdin: () => "", isTTY: false, env: { PAPERTAIL_HOME: dir } });
     return { code, json: out ? JSON.parse(out) : null };
   };
   assert.equal((await cli("type", "delete", "old", "--yes")).code, 5);

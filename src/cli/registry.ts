@@ -1,4 +1,4 @@
-// Command definitions. Help, `etude commands` and docs/cli.md are all generated from this table.
+// Command definitions. Help, `papertail commands` and docs/cli.md are all generated from this table.
 import type { Etude } from "../core/engine.ts";
 
 export type FlagType = "string" | "boolean" | "number" | "json";
@@ -74,12 +74,12 @@ export interface CommandSpec {
 export interface GroupSpec {
   name: string;
   summary: string;
-  /** Verb run by `etude <group>` alone. */
+  /** Verb run by `papertail <group>` alone. */
   defaultVerb?: string;
 }
 
 export const GLOBAL_FLAGS: FlagSpec[] = [
-  { name: "db", type: "string", description: "Database file. Defaults to $ETUDE_DB, then $ETUDE_HOME/etude.db, then ~/.notedrop/etude.db.", placeholder: "PATH" },
+  { name: "db", type: "string", description: "Database file. Defaults to $PAPERTAIL_DB, then $PAPERTAIL_HOME/papertail.db, then ~/.papertail/papertail.db.", placeholder: "PATH" },
   { name: "json", type: "boolean", description: "Use JSON output (also the default)." },
   { name: "pretty", type: "boolean", description: "Indent JSON output (the default when stdout is a terminal)." },
   { name: "compact", type: "boolean", description: "One-line JSON output (the default when stdout is not a terminal)." },
@@ -150,7 +150,7 @@ export function catalog(version: string) {
   return {
     etude: "cli/1",
     version,
-    usage: "etude <group> <verb> [args] [flags]",
+    usage: "papertail <group> <verb> [args] [flags]",
     globalFlags: GLOBAL_FLAGS.map(flagJson),
     exitCodes: EXIT_CODES,
     groups: GROUPS.map((g) => ({ ...g, commands: COMMANDS.filter((c) => c.name.startsWith(g.name + " ") && !c.legacy).map((c) => c.name) })),
@@ -187,6 +187,6 @@ function flagJson(f: FlagSpec) {
 export function alias(name: string, target: string, opts: { summary?: string; visible?: boolean } = {}) {
   const t = COMMANDS.find((c) => c.name === target);
   if (!t) throw new Error(`alias ${name}: no command ${target}`);
-  if (opts.visible) command({ ...t, name, summary: opts.summary ?? t.summary, examples: (t.examples ?? []).map((x) => x.replace(`etude ${target}`, `etude ${name}`)) });
-  else command({ ...t, name, summary: opts.summary ?? `Same as \`etude ${target}\`.`, legacy: true, aliasOf: target, examples: [] });
+  if (opts.visible) command({ ...t, name, summary: opts.summary ?? t.summary, examples: (t.examples ?? []).map((x) => x.replace(`papertail ${target}`, `papertail ${name}`)) });
+  else command({ ...t, name, summary: opts.summary ?? `Same as \`papertail ${target}\`.`, legacy: true, aliasOf: target, examples: [] });
 }

@@ -14,7 +14,7 @@ import { childrenOf, clashes, leafOf, moveDeck, MoveDeckDialog, parentOf } from 
 import { usePhone } from "@/lib/phone";
 import { PhoneDecks } from "@/components/phone-decks";
 import { DeckContextMenu, type DeckMenuEntry, useDeckActions } from "@/components/deck-actions";
-import { cachedProgress, invalidateProgress, loadProgress, onProgressInvalidated, relatedDecks, type NoteDropProgress } from "@/lib/notedrop-progress";
+import { cachedProgress, invalidateProgress, loadProgress, onProgressInvalidated, relatedDecks, type PapertailProgress } from "@/lib/papertail-progress";
 import { useDeckTreeDrag } from "@/components/deck-tree-drag";
 import { NewDeckDialog } from "@/components/new-deck-dialog";
 import { DeckOverviewTiles } from "@/components/deck-overview-tiles";
@@ -384,7 +384,7 @@ function DesktopDecks({ archived }: { archived: boolean }) {
 }
 
 function ArchiveMastery({ deck }: { deck: DeckNode }) {
-  const [progress, setProgress] = useState<NoteDropProgress | null>(() => cachedProgress(deck.name, deck.cards, deck.unseen));
+  const [progress, setProgress] = useState<PapertailProgress | null>(() => cachedProgress(deck.name, deck.cards, deck.unseen));
 
   useEffect(() => {
     let live = true;

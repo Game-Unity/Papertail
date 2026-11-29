@@ -69,7 +69,7 @@ test("account: sign in, token file 0600, purchased deck installs and updates thr
   const dir = mkdtempSync(join((process.env.TMPDIR ?? tmpdir()), "account-"));
   const s = stub();
   const url = await s.start();
-  const e = await Etude.open(join(dir, "etude.db"), { home: join(dir, "home") });
+  const e = await Etude.open(join(dir, "papertail.db"), { home: join(dir, "home") });
   try {
     const a = accountFor(e);
     a.setServer(url);
@@ -124,7 +124,7 @@ test("account and sync: a 6-digit code (spaces allowed) goes as {email, code}, a
   const dir = mkdtempSync(join((process.env.TMPDIR ?? tmpdir()), "account-code-"));
   const s = stub();
   const url = await s.start();
-  const e = await Etude.open(join(dir, "etude.db"), { home: join(dir, "home") });
+  const e = await Etude.open(join(dir, "papertail.db"), { home: join(dir, "home") });
   const e2 = await Etude.open(join(dir, "etude2.db"), { home: join(dir, "home2") });
   try {
     const a = accountFor(e);
@@ -177,7 +177,7 @@ test("account: a creator from before direct charges reads as setupRequired, and 
   const dir = mkdtempSync(join((process.env.TMPDIR ?? tmpdir()), "account-"));
   const s = stub();
   const url = await s.start();
-  const e = await Etude.open(join(dir, "etude.db"), { home: join(dir, "home") });
+  const e = await Etude.open(join(dir, "papertail.db"), { home: join(dir, "home") });
   try {
     const a = accountFor(e);
     a.setServer(url);

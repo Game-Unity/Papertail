@@ -40,7 +40,7 @@ function commandSection(c: CommandSpec): string {
   }
   if (c.dynamicFlags) out.push("", "Any other `--<field> VALUE` or `--<field>-file PATH` sets that field of the item (see `papertail type show <type>` for field names).");
   if (c.output) out.push("", `Output: ${c.output}`);
-  if (c.examples?.length) out.push("", "```sh", ...c.examples.map((e) => e.replace(/\b(?:papertail|notedrop|etude)(?=\s+(?:--|[a-z<]))/g, "papertail")), "```");
+  if (c.examples?.length) out.push("", "```sh", ...c.examples.map((e) => e.replace(/\b(?:papertail|papertail|etude)(?=\s+(?:--|[a-z<]))/g, "papertail")), "```");
   return out.join("\n");
 }
 

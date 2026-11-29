@@ -45,13 +45,13 @@ command({
   ],
   writes: true,
   dryRun: true,
-  examples: ["etude preset create exam --name \"Exam cram\" desiredRetention=0.92 deadline=2026-10-23T16:30-07:00 newPerDay=50", 'etude preset create net --from-deck "Networks" --apply'],
+  examples: ["papertail preset create exam --name \"Exam cram\" desiredRetention=0.92 deadline=2026-10-23T16:30-07:00 newPerDay=50", 'papertail preset create net --from-deck "Networks" --apply'],
   output: "{ preset, applied? }",
   run(ctx) {
     const e = ctx.e;
     const id = ctx.args.id;
     if (!TYPE_ID.test(id)) throw new CliError(`preset id must be a lowercase slug, e.g. "${slugOf(id)}"`, "validation");
-    if (e.db.get("SELECT 1 FROM presets WHERE id = ?", id)) throw new CliError(`preset "${id}" already exists; use \`etude preset set\``, "conflict");
+    if (e.db.get("SELECT 1 FROM presets WHERE id = ?", id)) throw new CliError(`preset "${id}" already exists; use \`papertail preset set\``, "conflict");
     let base: Record<string, any> = {};
     if (ctx.flags["from-deck"]) {
       base = { ...e.deck(ctx.flags["from-deck"]).resolved };
@@ -83,7 +83,7 @@ command({
   ],
   writes: true,
   dryRun: true,
-  examples: ["etude preset set exam desiredRetention=0.95", "etude preset set exam --name \"Final exam\""],
+  examples: ["papertail preset set exam desiredRetention=0.95", "papertail preset set exam --name \"Final exam\""],
   output: "{ preset, decks, rescheduled? }",
   run(ctx) {
     const e = ctx.e;
@@ -107,7 +107,7 @@ command({
   ],
   writes: true,
   dryRun: true,
-  examples: ["etude preset unset exam deadline"],
+  examples: ["papertail preset unset exam deadline"],
   output: "{ preset, removed }",
   run(ctx) {
     const e = ctx.e;
@@ -126,7 +126,7 @@ command({
   ],
   writes: true,
   dryRun: true,
-  examples: ['etude preset rename exam "Midterm cram"'],
+  examples: ['papertail preset rename exam "Midterm cram"'],
   run(ctx) {
     const p = ctx.e.preset(ctx.args.id);
     return { preset: ctx.e.savePreset({ ...p, name: ctx.args.name }) };
@@ -140,7 +140,7 @@ command({
   writes: true,
   dryRun: true,
   confirm: true,
-  examples: ["etude preset delete old-exam --yes"],
+  examples: ["papertail preset delete old-exam --yes"],
   output: "{ deleted: id }",
   run(ctx) {
     ctx.e.deletePreset(ctx.args.id);
@@ -167,7 +167,7 @@ command({
   flags: OPTIMIZE_FLAGS,
   writes: true,
   dryRun: "self",
-  examples: ["etude preset optimize exam", "etude preset optimize exam --apply --reschedule"],
+  examples: ["papertail preset optimize exam", "papertail preset optimize exam --apply --reschedule"],
   output: OPTIMIZE_OUTPUT,
   run: (ctx) => optimizeCommand(ctx, { preset: ctx.args.id }),
 });

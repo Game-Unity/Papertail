@@ -12,7 +12,7 @@ const OUT = join(import.meta.dirname, "dist", "out");
 const version: string = JSON.parse(readFileSync(join(import.meta.dirname, "..", "package.json"), "utf8")).version;
 
 const layouts = {
-  linux: { from: "linux-unpacked", exe: "notedrop-desktop", resources: "resources" },
+  linux: { from: "linux-unpacked", exe: "papertail-desktop", resources: "resources" },
   win32: { from: "win-unpacked", exe: "Papertail.exe", resources: "resources" },
   darwin: { from: join(process.arch === "arm64" ? "mac-arm64" : "mac", "Papertail.app"), exe: join("Contents", "MacOS", "Papertail"), resources: join("Contents", "Resources") },
 } as const;
@@ -24,7 +24,7 @@ const appDir = join(scratch, "Papertail");
 cpSync(join(OUT, layout.from), appDir, { recursive: true, verbatimSymlinks: true });
 const exe = join(appDir, layout.exe);
 const app = join(appDir, layout.resources, "app");
-const env = { ...process.env, ETUDE_HOME: join(scratch, "home"), ELECTRON_RUN_AS_NODE: "1", NODE_NO_WARNINGS: "1" };
+const env = { ...process.env, PAPERTAIL_HOME: join(scratch, "home"), ELECTRON_RUN_AS_NODE: "1", NODE_NO_WARNINGS: "1" };
 const etude = (...args: string[]) => execFileSync(exe, [join(app, "bin", "etude.js"), ...args], { env, encoding: "utf8" });
 
 function check(what: string, ok: boolean) {

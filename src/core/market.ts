@@ -479,7 +479,7 @@ export function manualPublishUrl(repo: string, file: MarketFile): string {
 
 type Gh = (args: string[], input?: unknown) => any;
 
-function ghRunner(bin = process.env.ETUDE_GH || "gh"): Gh {
+function ghRunner(bin = process.env.PAPERTAIL_GH || "gh"): Gh {
   return (args, input) => {
     let out: string;
     try {

@@ -12,7 +12,7 @@ const fixture = (name: string) => fileURLToPath(new URL(`./fixtures/anki/${name}
 const opened: { e: Etude; dir: string }[] = [];
 async function fresh() {
   const dir = mkdtempSync(join(tmpdir(), "etude-anki-test-"));
-  const e = await Etude.open(join(dir, "etude.db"));
+  const e = await Etude.open(join(dir, "papertail.db"));
   opened.push({ e, dir });
   return { e, dir };
 }

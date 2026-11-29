@@ -6,7 +6,7 @@ import { MoveDeckDialog } from "@/components/move-deck";
 import { NewDeckDialog } from "@/components/new-deck-dialog";
 import { api, type DeckNode } from "@/lib/api";
 import { EtudeImg } from "@/lib/local-url";
-import { cachedProgress, loadProgress, onProgressInvalidated, relatedDecks, type NoteDropProgress } from "@/lib/notedrop-progress";
+import { cachedProgress, loadProgress, onProgressInvalidated, relatedDecks, type PapertailProgress } from "@/lib/papertail-progress";
 import { navigate } from "@/lib/router";
 
 export function DeckOverviewTiles({ decks, allDecks, onChanged }: {
@@ -94,7 +94,7 @@ function DeckOverviewTile({ deck, disabled, extra, onArchive, onDelete, onOpen, 
   onOpen(): void;
   onChanged(): void;
 }) {
-  const [progress, setProgress] = useState<NoteDropProgress | null>(() => cachedProgress(deck.name, deck.cards, deck.unseen));
+  const [progress, setProgress] = useState<PapertailProgress | null>(() => cachedProgress(deck.name, deck.cards, deck.unseen));
   const [thumbnail, setThumbnail] = useState(deck.thumbnail ?? null);
   const [savingThumbnail, setSavingThumbnail] = useState(false);
   const thumbnailInput = useRef<HTMLInputElement>(null);

@@ -2,9 +2,9 @@
 
 A card type decides what a card *is*: how it looks, how you answer and how the answer is graded. A scheduler decides *when the card comes back*. They're separate on purpose, so any card can be studied in any rhythm.
 
-Every deck has one scheduler (set in the deck's Options, in a preset, or with `etude deck set "Deck" scheduler=<id>`). Subdecks inherit it like any other setting.
+Every deck has one scheduler (set in the deck's Options, in a preset, or with `papertail deck set "Deck" scheduler=<id>`). Subdecks inherit it like any other setting.
 
-A card type can name the scheduler its cards need (`"scheduler": "drill"` in its definition; see [Card types](types.md#shape)). Those cards use it whenever no deck layer sets `scheduler`, so a typing test added to any deck is a drill without changing the deck. Once the deck, its preset or a parent sets one, FSRS included, that applies to every card in it. The deck's Options list the types that pick their own scheduler, and `etude deck show` returns them as `typeSchedulers`.
+A card type can name the scheduler its cards need (`"scheduler": "drill"` in its definition; see [Card types](types.md#shape)). Those cards use it whenever no deck layer sets `scheduler`, so a typing test added to any deck is a drill without changing the deck. Once the deck, its preset or a parent sets one, FSRS included, that applies to every card in it. The deck's Options list the types that pick their own scheduler, and `papertail deck show` returns them as `typeSchedulers`.
 
 | Scheduler | Asks for a rating | Good for |
 | --- | --- | --- |
@@ -16,7 +16,7 @@ A card type can name the scheduler its cards need (`"scheduler": "drill"` in its
 ## A typing drill in one minute
 
 ```sh
-etude deck set "Typing" scheduler=drill schedulerOptions.perDay=3
+papertail deck set "Typing" scheduler=drill schedulerOptions.perDay=3
 ```
 
 A typing type that names `drill` as its scheduler doesn't need this: its cards are drills in any deck that doesn't pick a scheduler.
@@ -91,12 +91,12 @@ In a synced collection, merges replay the history with stable review-id ordering
 Install it, then point a deck at it:
 
 ```sh
-etude scheduler validate ./every-monday
-etude scheduler import ./every-monday
-etude deck set "Weekly review" scheduler=every-monday schedulerOptions.weeks=2
+papertail scheduler validate ./every-monday
+papertail scheduler import ./every-monday
+papertail deck set "Weekly review" scheduler=every-monday schedulerOptions.weeks=2
 ```
 
-`etude scheduler export drill -o my-drill` gives you a built-in one to start from. A pack can carry its schedulers in a top-level `"schedulers": [...]` array, and `etude pack export` includes the custom ones its decks, presets and types use.
+`papertail scheduler export drill -o my-drill` gives you a built-in one to start from. A pack can carry its schedulers in a top-level `"schedulers": [...]` array, and `papertail pack export` includes the custom ones its decks, presets and types use.
 
 ## Charting what a type measures
 
@@ -131,7 +131,7 @@ and the deck's Stats page shows a "Cards by box" histogram. `groupBy` names a va
 
 ## Switching a deck's scheduler
 
-Changing the scheduler doesn't lose anything. Every answer stays in the review log, and **Reschedule** (or `etude card reschedule --deck "…"`) replays that history through the new scheduler:
+Changing the scheduler doesn't lose anything. Every answer stays in the review log, and **Reschedule** (or `papertail card reschedule --deck "…"`) replays that history through the new scheduler:
 
 - to a script scheduler: the script runs again, answer by answer;
 - back to FSRS: rated answers replay as they were; a drill's unrated answers count as the rating their score suggests (the deck's `autoRate` thresholds).

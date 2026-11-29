@@ -350,7 +350,7 @@ export class Etude {
   readonly db: Db;
   readonly mediaDir: string;
   readonly path: string;
-  /** Where per-install files live (ChatGPT credentials): `$ETUDE_HOME`, default `~/.etude`. */
+  /** Where per-install files live (ChatGPT credentials): `$PAPERTAIL_HOME`, default `~/.papertail`. */
   readonly home: string;
   private typeCache = new Map<string, CardTypeDef>();
   private leftovers: { key: string; cards: LeftoverCard[] } | null = null;
@@ -375,7 +375,7 @@ export class Etude {
 
   static async open(path: string, opts: { builtinTypesDir?: string; builtinSchedulersDir?: string; home?: string } = {}): Promise<Etude> {
     await initSandbox();
-    const home = resolve(opts.home ?? process.env.ETUDE_HOME ?? join(homedir(), ".etude"));
+    const home = resolve(opts.home ?? process.env.PAPERTAIL_HOME ?? join(homedir(), ".papertail"));
     const db = await Db.open(path, undefined, async (sql) => {
       if (path === ":memory:" || !process.versions?.node || !existsSync(path)) return;
       let version = 0;
@@ -657,7 +657,7 @@ export class Etude {
   }
 
   /**
-   * Saves one API key to `$ETUDE_HOME/.env` (mode 0600) and the running environment, so it works
+   * Saves one API key to `$PAPERTAIL_HOME/.env` (mode 0600) and the running environment, so it works
    * without a restart. An empty value removes it. The key itself is never returned.
    */
   setApiKey(name: string, value: string | null): { name: string; set: boolean } {

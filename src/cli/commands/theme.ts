@@ -46,7 +46,7 @@ command({
   summary: "A theme's variables and extra CSS. Without an id, the selected theme.",
   args: [{ name: "id", description: "Theme id." }],
   flags: [{ name: "css", type: "boolean", description: "Print the compiled stylesheet as text instead of JSON." }],
-  examples: ["etude theme show", "etude theme show paper", "etude theme show my-theme --css"],
+  examples: ["papertail theme show", "papertail theme show paper", "papertail theme show my-theme --css"],
   output: "{ id, name, scheme, vars, css?, base?, builtin, selected }, or CSS text with --css",
   run(ctx) {
     const e = ctx.e;
@@ -60,10 +60,10 @@ command({
 command({
   name: "theme set",
   summary: "Use a theme in the app (every device; open pages pick it up on their next load).",
-  args: [{ name: "id", description: "Theme id (see `etude theme list`).", required: true }],
+  args: [{ name: "id", description: "Theme id (see `papertail theme list`).", required: true }],
   writes: true,
   dryRun: true,
-  examples: ["etude theme set paper", "etude theme set midnight"],
+  examples: ["papertail theme set paper", "papertail theme set midnight"],
   output: "{ selected, theme: { id, name, scheme } }",
   run(ctx) {
     const t = ctx.e.selectTheme(ctx.args.id);
@@ -85,8 +85,8 @@ command({
   writes: true,
   dryRun: true,
   examples: [
-    'etude theme create ocean --name "Ocean" --from midnight --var highlight="oklch(0.75 0.12 210)" --use',
-    "etude theme create big-cards --css-file big.css",
+    'papertail theme create ocean --name "Ocean" --from midnight --var highlight="oklch(0.75 0.12 210)" --use',
+    "papertail theme create big-cards --css-file big.css",
   ],
   output: "{ theme, removed (CSS that was stripped), selected }",
   run(ctx) {
@@ -96,7 +96,7 @@ command({
     const id = ctx.args.id ?? freeThemeId(ctx.flags.name ?? `${base.id}-copy`, taken);
     if (!THEME_ID.test(id)) throw new CliError(`theme id must be a lowercase slug, e.g. "${freeThemeId(id, [])}"`, "validation");
     if (BUILTIN_THEMES.some((t) => t.id === id)) throw new CliError(`"${id}" is a built-in theme id`, "conflict");
-    if (taken.includes(id)) throw new CliError(`theme "${id}" already exists; use \`etude theme edit\``, "conflict");
+    if (taken.includes(id)) throw new CliError(`theme "${id}" already exists; use \`papertail theme edit\``, "conflict");
     const css = textInput(ctx, ctx.flags.css, ctx.flags["css-file"]);
     const draft = {
       id,
@@ -124,12 +124,12 @@ command({
   ],
   writes: true,
   dryRun: true,
-  examples: ['etude theme edit ocean --var radius=0.5rem --var "--good=oklch(0.8 0.15 160)"', "etude theme edit ocean --css-file ocean.css", "etude theme edit ocean --rename deep-ocean"],
+  examples: ['papertail theme edit ocean --var radius=0.5rem --var "--good=oklch(0.8 0.15 160)"', "papertail theme edit ocean --css-file ocean.css", "papertail theme edit ocean --rename deep-ocean"],
   output: "{ theme, removed, changed: [variable names and fields] }",
   run(ctx) {
     const e = ctx.e;
     const cur = e.theme(ctx.args.id);
-    if (cur.builtin) throw new CliError(`"${cur.id}" is built in; copy it first with \`etude theme create --from ${cur.id}\``, "conflict");
+    if (cur.builtin) throw new CliError(`"${cur.id}" is built in; copy it first with \`papertail theme create --from ${cur.id}\``, "conflict");
     const vars = { ...cur.vars, ...varPairs(ctx.flags.var) };
     const changed = Object.keys(varPairs(ctx.flags.var));
     const fallback = BUILTIN_THEMES.find((t) => t.id === cur.base) ?? BUILTIN_THEMES.find((t) => t.scheme === cur.scheme)!;
@@ -168,7 +168,7 @@ command({
   writes: true,
   dryRun: true,
   confirm: true,
-  examples: ["etude theme delete ocean --yes"],
+  examples: ["papertail theme delete ocean --yes"],
   output: "{ deleted, selected }",
   run: (ctx) => ctx.e.deleteTheme(ctx.args.id),
 });
@@ -182,7 +182,7 @@ command({
     { name: "force", type: "boolean", description: "Overwrite an existing --out file." },
   ],
   writes: true,
-  examples: ["etude theme export ocean -o ocean.theme.json", "etude theme export > current.theme.json"],
+  examples: ["papertail theme export ocean -o ocean.theme.json", "papertail theme export > current.theme.json"],
   output: "{ etudeTheme: 1, id, name, scheme, vars, css? }, or { written, id } with --out",
   run(ctx) {
     const e = ctx.e;
@@ -209,7 +209,7 @@ command({
   ],
   writes: true,
   dryRun: true,
-  examples: ["etude theme import ocean.theme.json --use", "cat t.json | etude theme import -"],
+  examples: ["papertail theme import ocean.theme.json --use", "cat t.json | papertail theme import -"],
   output: "{ theme, removed, created, selected }",
   run(ctx) {
     const e = ctx.e;

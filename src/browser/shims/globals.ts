@@ -5,7 +5,7 @@ const g = globalThis as any;
 g.global ??= globalThis; // Node's old name for it (@pkgjs/parseargs, behind node:util, uses it)
 g.Buffer ??= Buffer;
 g.process ??= {
-  env: { ETUDE_SQL: "wasm", TMPDIR: "/tmp" },
+  env: { PAPERTAIL_SQL: "wasm", TMPDIR: "/tmp" },
   pid: 1,
   platform: "browser",
   versions: {},

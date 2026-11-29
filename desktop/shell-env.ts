@@ -1,9 +1,9 @@
-// Apps opened from the Dock or a launcher don't get the settings a terminal has (PATH, ETUDE_HOME,
+// Apps opened from the Dock or a launcher don't get the settings a terminal has (PATH, PAPERTAIL_HOME,
 // API keys exported in ~/.zshrc). Ask the login shell once, the way a terminal would start, so the
 // engine finds `gh`, a custom collection folder and the rest just as `etude serve` would.
 import { spawn } from "node:child_process";
 
-const MARK = "__ETUDE_ENV__";
+const MARK = "__PAPERTAIL_ENV__";
 const DROP = ["ELECTRON_RUN_AS_NODE", "ELECTRON_NO_ATTACH_CONSOLE", "SHLVL", "PWD", "OLDPWD", "_"];
 
 /** The environment printed between the two marks, or null if the output doesn't hold one. */

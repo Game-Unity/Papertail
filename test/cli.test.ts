@@ -24,7 +24,7 @@ function cli(dir: string) {
       stderr: (s) => (err += s),
       stdin: () => stdin,
       isTTY: false,
-      env: { ETUDE_HOME: dir },
+      env: { PAPERTAIL_HOME: dir },
     });
     let json: any = null;
     try {
@@ -48,7 +48,7 @@ test("help, catalog and unknown commands", async () => {
   for (const g of ["deck", "preset", "item", "card", "tag", "type", "study", "stats", "settings", "pack", "db"]) {
     const h = await e([g, "--help"]);
     ok(h);
-    assert.match(h.out, new RegExp(`etude ${g}`));
+    assert.match(h.out, new RegExp(`papertail ${g}`));
   }
   const ch = await e(["card", "due", "--help"]);
   ok(ch);
@@ -537,9 +537,9 @@ test("packs: new, check, import (dry run, idempotent), export, round trip; db ba
   ok(info);
   assert.equal(info.json.schemaVersion, 1);
   // The WebAssembly driver keeps the database in memory and writes the whole file after each commit.
-  assert.equal(info.json.journalMode, process.env.ETUDE_SQL === "wasm" ? "memory" : "wal");
+  assert.equal(info.json.journalMode, process.env.PAPERTAIL_SQL === "wasm" ? "memory" : "wal");
   const p = await e(["db", "path"]);
-  assert.equal(p.json.source, "ETUDE_HOME");
+  assert.equal(p.json.source, "PAPERTAIL_HOME");
 
   // Restore needs --yes and brings back the backed-up content.
   ok(await e(["item", "delete", "--query", "deck:Starter", "--yes"]));
@@ -570,7 +570,7 @@ test("old top-level commands still work", async () => {
 test("subprocess: exit codes, stderr JSON, stdin, --db", () => {
   const dir = home();
   const db = join(dir, "sub.db");
-  const sh = (args: string[], input = "") => spawnSync(process.execPath, [MAIN, "--db", db, ...args], { input, encoding: "utf8", env: { ...process.env, ETUDE_HOME: join(dir, "h") } });
+  const sh = (args: string[], input = "") => spawnSync(process.execPath, [MAIN, "--db", db, ...args], { input, encoding: "utf8", env: { ...process.env, PAPERTAIL_HOME: join(dir, "h") } });
   const a = sh(["item", "add", "--deck", "P", "--id", "p.1", "--front", "-", "--back", "b"], "front from stdin");
   assert.equal(a.status, 0, a.stderr);
   assert.equal(JSON.parse(a.stdout).result, "created");
@@ -620,7 +620,7 @@ test("market check runs card type scripts in a fresh process", () => {
       items: [{ id: "yn.1", type: "yesno", deck: "Y", fields: { q: "Is it?", a: "yes" } }] },
   };
   writeFileSync(file, JSON.stringify(entry));
-  const r = spawnSync(process.execPath, [MAIN, "market", "check", file], { encoding: "utf8", env: { ...process.env, ETUDE_HOME: dir } });
+  const r = spawnSync(process.execPath, [MAIN, "market", "check", file], { encoding: "utf8", env: { ...process.env, PAPERTAIL_HOME: dir } });
   assert.equal(r.status, 0, r.stdout + r.stderr);
   assert.equal(JSON.parse(r.stdout).ok, true);
   rmSync(dir, { recursive: true, force: true });

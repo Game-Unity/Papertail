@@ -11,10 +11,10 @@ import { run } from "../src/cli/run.ts";
 import { AGENT_DENY } from "../src/core/agent.ts";
 
 const home = () => mkdtempSync(join(process.env.TMPDIR ?? tmpdir(), "etude-onboard-"));
-const open = (dir: string) => Etude.open(join(dir, "etude.db"), { home: dir });
+const open = (dir: string) => Etude.open(join(dir, "papertail.db"), { home: dir });
 const SECRET = "sk-or-v1-test-0123456789abcdef";
 
-function cli(dir: string, env: Record<string, string | undefined> = { ETUDE_HOME: dir }) {
+function cli(dir: string, env: Record<string, string | undefined> = { PAPERTAIL_HOME: dir }) {
   return async (args: string[], stdin = "") => {
     let out = "", err = "";
     const code = await run(args, { stdout: (s) => (out += s), stderr: (s) => (err += s), stdin: () => stdin, isTTY: false, env });
@@ -56,7 +56,7 @@ test("setEnvKey refuses bad names and values with line breaks", () => {
   assert.throws(() => setEnvKey(dir, "GOOD_KEY", "line1\nINJECTED=1", {}), /line breaks/);
   assert.throws(() => setEnvKey(dir, "GOOD_KEY", "a\rb", {}), /line breaks/);
   assert.ok(setEnvKey(dir, "A".repeat(60) + "_KEY", "ok", {}).set);
-  for (const reserved of ["PATH", "ETUDE_HOME", "NODE_OPTIONS", "ETUDE_CLOUD_URL", "SOMETHING"]) assert.throws(() => setEnvKey(dir, reserved, "v", {}), /API key name/, reserved);
+  for (const reserved of ["PATH", "PAPERTAIL_HOME", "NODE_OPTIONS", "PAPERTAIL_CLOUD_URL", "SOMETHING"]) assert.throws(() => setEnvKey(dir, reserved, "v", {}), /API key name/, reserved);
 });
 
 test("onboarding: shown on an empty collection, settable, and silently done once decks exist", async () => {
@@ -143,7 +143,7 @@ test("server: /api/onboarding and /api/settings/key never echo the key, and keep
 
 test("CLI: settings key set reads stdin only, never prints the key; onboarding is a setting", async () => {
   const dir = home();
-  const env: Record<string, string | undefined> = { ETUDE_HOME: dir };
+  const env: Record<string, string | undefined> = { PAPERTAIL_HOME: dir };
   const e = cli(dir, env);
   const set = await e(["settings", "key", "set", "OPENAI_API_KEY"], `${SECRET}\n`);
   assert.equal(set.code, 0, set.err);

@@ -20,7 +20,7 @@ command({
   summary: "Current settings, or one dotted key. Key values are never printed: only whether each key's env var is set.",
   args: [{ name: "key", description: "Dotted key, e.g. ai.feedback.model." }],
   flags: [{ name: "defaults", type: "boolean", description: "Show the built-in defaults instead." }],
-  examples: ["etude settings", "etude settings get ai.feedback.model"],
+  examples: ["papertail settings", "papertail settings get ai.feedback.model"],
   run(ctx) {
     const s = ctx.flags.defaults ? DEFAULT_SETTINGS : view(ctx.e);
     if (!ctx.args.key) return s;
@@ -34,11 +34,11 @@ command({
   name: "settings set",
   summary: "Change settings with dotted key=value pairs (JSON values when they parse).",
   description:
-    "Examples of keys: dayStartHour, learnAheadMinutes, ai.autoFeedback (ai-graded|always|never), ai.language, ai.decision (null disables the decision model), ai.decision.model, ai.feedback.model, ai.feedback.url, ai.feedback.apiKeyEnv, ai.vision, onboarding.level (simple|standard|tinker), onboarding.done. API keys themselves live in the environment or $ETUDE_HOME/.env (see `etude settings key set`), never in settings.",
+    "Examples of keys: dayStartHour, learnAheadMinutes, ai.autoFeedback (ai-graded|always|never), ai.language, ai.decision (null disables the decision model), ai.decision.model, ai.feedback.model, ai.feedback.url, ai.feedback.apiKeyEnv, ai.vision, onboarding.level (simple|standard|tinker), onboarding.done. API keys themselves live in the environment or $PAPERTAIL_HOME/.env (see `papertail settings key set`), never in settings.",
   args: [{ name: "pairs", description: "key=value pairs.", required: true, variadic: true }],
   writes: true,
   dryRun: true,
-  examples: ["etude settings set dayStartHour=4", "etude settings set ai.feedback.model=deepseek/deepseek-v4.1-flash-1017", "etude settings set ai.decision=null"],
+  examples: ["papertail settings set dayStartHour=4", "papertail settings set ai.feedback.model=deepseek/deepseek-v4.1-flash-1017", "papertail settings set ai.decision=null"],
   output: "{ changed: { key: { from, to } }, settings }",
   run(ctx) {
     const e = ctx.e;
@@ -73,7 +73,7 @@ command({
   args: [{ name: "keys", description: "Dotted keys.", required: true, variadic: true }],
   writes: true,
   dryRun: true,
-  examples: ["etude settings unset ai.feedback.model dayStartHour"],
+  examples: ["papertail settings unset ai.feedback.model dayStartHour"],
   run(ctx) {
     const e = ctx.e;
     const next = structuredClone(e.settings()) as any;
@@ -101,7 +101,7 @@ command({
   summary: "Whether first-run setup would show (not done and no decks yet), and the comfort level picked there.",
   description:
     "Setup shows only while onboarding.done is false and the collection has no decks; a collection with decks is marked done when this is read, so existing users never see it. Settings → About → Run setup again opens it on any collection. The level (simple|standard|tinker) only changes what setup offers.",
-  examples: ["etude settings onboarding", "etude settings set onboarding.level=tinker", "etude settings set onboarding.done=false"],
+  examples: ["papertail settings onboarding", "papertail settings set onboarding.level=tinker", "papertail settings set onboarding.done=false"],
   output: "{ done, level, show, decks }",
   run: (ctx) => ctx.e.onboardingStatus(),
 });
@@ -110,28 +110,28 @@ command({
 
 command({
   name: "settings key set",
-  summary: "Save one API key to $ETUDE_HOME/.env (owner-only), read from stdin so it never appears in the shell history.",
+  summary: "Save one API key to $PAPERTAIL_HOME/.env (owner-only), read from stdin so it never appears in the shell history.",
   description:
     "The name is the environment variable the settings point at (ai.feedback.apiKeyEnv, ai.decision.apiKeyEnv), e.g. OPENROUTER_API_KEY or OPENAI_API_KEY. Other lines in the file are kept. A running server picks the key up when it is set through Settings; one started earlier needs a restart to see a key set here.",
   args: [{ name: "name", description: "Variable name: capital letters, digits and _, at most 64.", required: true }],
   writes: true,
   noDb: true,
-  examples: ["printf %s \"$KEY\" | etude settings key set OPENROUTER_API_KEY", "etude settings key set OPENAI_API_KEY < key.txt"],
+  examples: ["printf %s \"$KEY\" | papertail settings key set OPENROUTER_API_KEY", "papertail settings key set OPENAI_API_KEY < key.txt"],
   output: "{ name, set: true, path }",
   run(ctx) {
     const value = ctx.stdin().trim();
-    if (!value) throw new CliError("pipe the key on stdin (it is never taken as an argument); use `etude settings key unset` to remove one", "usage");
+    if (!value) throw new CliError("pipe the key on stdin (it is never taken as an argument); use `papertail settings key unset` to remove one", "usage");
     return keyResult(() => setEnvKey(ctx.home, ctx.args.name, value, ctx.env));
   },
 });
 
 command({
   name: "settings key unset",
-  summary: "Remove one API key from $ETUDE_HOME/.env.",
+  summary: "Remove one API key from $PAPERTAIL_HOME/.env.",
   args: [{ name: "name", description: "Variable name.", required: true }],
   writes: true,
   noDb: true,
-  examples: ["etude settings key unset OPENAI_API_KEY"],
+  examples: ["papertail settings key unset OPENAI_API_KEY"],
   output: "{ name, set: false, path }",
   run: (ctx) => keyResult(() => setEnvKey(ctx.home, ctx.args.name, null, ctx.env)),
 });
@@ -154,14 +154,14 @@ command({
   name: "settings chatgpt login",
   summary: "Sign in with ChatGPT, so grading uses the user's ChatGPT Plus or Pro plan instead of an API key.",
   description:
-    "Opens OpenAI's sign-in page in the system browser and waits for the loopback callback on 127.0.0.1. The browser must run on this machine: a 127.0.0.1 callback never reaches a server on another host. Tokens are saved to $ETUDE_HOME/chatgpt.json with owner-only permissions.",
+    "Opens OpenAI's sign-in page in the system browser and waits for the loopback callback on 127.0.0.1. The browser must run on this machine: a 127.0.0.1 callback never reaches a server on another host. Tokens are saved to $PAPERTAIL_HOME/chatgpt.json with owner-only permissions.",
   flags: [
     { name: "no-open", type: "boolean", description: "Don't launch a browser; the URL is printed instead." },
     { name: "timeout", type: "number", description: "Seconds to wait for the callback. Default 600." },
   ],
   noDb: true,
   writes: true,
-  examples: ["etude settings chatgpt login", "etude settings chatgpt login --no-open"],
+  examples: ["papertail settings chatgpt login", "papertail settings chatgpt login --no-open"],
   output: "{ signedIn, email, plan, clientId, hostId, credentialsPath, opened }",
   async run(ctx) {
     try {
@@ -181,7 +181,7 @@ command({
   name: "settings chatgpt status",
   summary: "Whether this install is signed in with ChatGPT, for which account, and whether plan usage is granted.",
   noDb: true,
-  examples: ["etude settings chatgpt status"],
+  examples: ["papertail settings chatgpt status"],
   output: "{ signedIn, email, plan, planType, expiresAt, needsReauth, usageUrl, credentialsPath, hostId }",
   run: (ctx) => statusView(ctx.home),
 });
@@ -191,7 +191,7 @@ command({
   summary: "End the ChatGPT session and delete the saved tokens. The app registration is kept for a later sign-in.",
   writes: true,
   noDb: true,
-  examples: ["etude settings chatgpt logout"],
+  examples: ["papertail settings chatgpt logout"],
   output: "{ signedIn: false, revoked, warning?, email, clientId, hostId, credentialsPath }",
   async run(ctx) {
     const out = await chatGptLogout(ctx.home).catch((e) => {
@@ -205,7 +205,7 @@ command({
   name: "settings chatgpt models",
   summary: "The models the signed-in ChatGPT account offers for plan usage (slug and display name).",
   noDb: true,
-  examples: ["etude settings chatgpt models"],
+  examples: ["papertail settings chatgpt models"],
   output: "{ models: [{ slug, displayName }] }",
   async run(ctx) {
     const models = await listChatGptModels(ctx.home).catch((e) => {
@@ -221,7 +221,7 @@ command({
   args: [{ name: "file", description: "The credential file copied from the other machine.", required: true }],
   writes: true,
   noDb: true,
-  examples: ["scp laptop:~/.etude/chatgpt.json /tmp/ && etude settings chatgpt import /tmp/chatgpt.json"],
+  examples: ["scp laptop:~/.papertail/chatgpt.json /tmp/ && papertail settings chatgpt import /tmp/chatgpt.json"],
   output: "{ signedIn, email, hostId, credentialsPath, plan }",
   run(ctx) {
     try {

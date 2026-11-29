@@ -8,7 +8,7 @@ import { createApp } from "../src/server/app.ts";
 
 test("app page has a strict CSP; card documents (saved and unsaved) are sandboxed", async (t) => {
   const dir = mkdtempSync(join(process.env.TMPDIR ?? tmpdir(), "etude-csp-"));
-  const e = await Etude.open(join(dir, "etude.db"));
+  const e = await Etude.open(join(dir, "papertail.db"));
   t.after(() => { e.close(); rmSync(dir, { recursive: true, force: true }); });
   const dist = join(dir, "dist");
   mkdirSync(join(dist, "assets"), { recursive: true });

@@ -10,7 +10,7 @@ command({
   name: "stats overview",
   summary: "Everything the Stats page shows for a scope: card states, retention, recall, daily activity, forecast, ratings, verdicts, streak, deadline.",
   flags: [...SCOPE, DAYS],
-  examples: ['etude stats --deck "Networks"', "etude stats overview --days 90"],
+  examples: ['papertail stats --deck "Networks"', "papertail stats overview --days 90"],
   output: "the engine's stats object (cards, retention, trueRetention, recall, days, forecast, overdue, tags, tagTree, today, ratings, verdicts, streak, window, deadline, schedulers: one row per scheduler with cards, due, pass rate and state groups, practice)",
   run: (ctx) => ctx.e.stats(scopeOf(ctx.flags), ctx.flags.days),
 });
@@ -32,7 +32,7 @@ command({
   description:
     "Skills come from the card types' faces (and `skill::` tags), measured across the highest deck with an adaptive setting on. `typical` is the predicted chance of getting a middling card right. Everything is computed from the graded history, so nothing here is stored. A deck that isn't adaptive reports `adaptive: false`.",
   args: [{ name: "deck", description: "Deck name.", required: true }],
-  examples: ['etude stats skills "Course"'],
+  examples: ['papertail stats skills "Course"'],
   output: "{ deck, adaptive, root?, settings?, skills?: [{ skill, answers, success, ability, typical, level: { index, tag, progress, checkPassed, done, nextOpen } | null, placement: { probes, done, frontier, revised, checks: { done, passed } } | null }], known?: { items, assumed }, pace?: { value, base, youngRetention, minutesPerDay, reason } | null }",
   run: (ctx) => ctx.e.learnerSummary(ctx.args.deck),
 });
@@ -41,7 +41,7 @@ command({
   name: "stats tags",
   summary: "Predicted recall per tag (with parent tags), weakest first.",
   flags: [...SCOPE, { name: "min-cards", type: "number", description: "Skip tags with fewer seen cards.", default: 1 }],
-  examples: ['etude stats tags --deck "Networks"'],
+  examples: ['papertail stats tags --deck "Networks"'],
   output: "array of { tag, depth, cards, seen, recall }",
   run(ctx) {
     const s = ctx.e.stats(scopeOf(ctx.flags)) as any;
@@ -55,7 +55,7 @@ command({
   summary: "Cards most likely forgotten or most often lapsed: candidates for rewording, splitting or suspending.",
   description: "Sorted by lapses, then by recall probability now. Leeches are cards with at least --lapses lapses.",
   flags: [...SCOPE, { name: "lapses", type: "number", description: "Minimum lapses to count as weak.", default: 2 }, { name: "limit", type: "number", description: "Rows.", default: 20 }],
-  examples: ['etude stats weak --deck "Networks" --lapses 3'],
+  examples: ['papertail stats weak --deck "Networks" --lapses 3'],
   output: "{ total, rows: [card rows as in `card list`] }",
   run(ctx) {
     const q = [ctx.flags.deck ? `deck:"${ctx.flags.deck}"` : "", ctx.flags.query ? `(${ctx.flags.query})` : "", `prop:lapses>=${ctx.flags.lapses}`, "-is:suspended"].filter(Boolean).join(" ");

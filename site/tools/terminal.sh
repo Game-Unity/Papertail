@@ -1,14 +1,14 @@
 #!/usr/bin/env bash
 # Records the agent session shown on the website: real commands against a fresh collection, with
 # their real output. Writes site/src/assets/terminal.json. The last step calls the AI grader, so it
-# needs a key in ~/.etude/.env (or $ETUDE_HOME/.env) and its feedback text changes on every run.
+# needs a key in ~/.papertail/.env (or $PAPERTAIL_HOME/.env) and its feedback text changes on every run.
 #   site/tools/terminal.sh
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 root=$PWD
 tmp="${TMPDIR:-/tmp}/etude-site-terminal"
 rm -rf "$tmp" && mkdir -p "$tmp"
-export ETUDE_DB="$tmp/etude.db"
+export PAPERTAIL_DB="$tmp/papertail.db"
 mkdir -p "$tmp/bin"
 printf '#!/bin/sh\nexec node "%s/src/cli/main.ts" --compact "$@"\n' "$root" > "$tmp/bin/etude"
 chmod +x "$tmp/bin/etude"

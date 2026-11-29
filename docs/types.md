@@ -1,6 +1,6 @@
 # Card types
 
-A card type decides what a card looks like, what the learner does on it and how the answer is scored. The built-in types (`types/*/`) are written in exactly the format described here, so any of them can be copied, edited or reset from the Card types page, or with `etude type-export` / `etude type-import`.
+A card type decides what a card looks like, what the learner does on it and how the answer is scored. The built-in types (`types/*/`) are written in exactly the format described here, so any of them can be copied, edited or reset from the Card types page, or with `papertail type-export` / `papertail type-import`.
 
 A type has five parts, plus optional asset files:
 
@@ -37,7 +37,7 @@ This is the JSON that `PUT /api/types/:id` accepts and the editor exports:
 - `id`: lowercase slug, `^[a-z0-9][a-z0-9-]{0,63}$`. Items refer to the type by id, so it doesn't change once items use it.
 - `name` is required. `description` is shown in the type list and when adding a card.
 - `faces`: optional list of simple names (`[\w-]+`). Each face becomes its own scheduled card from the same item (for example `forward` and `reverse`). Without `faces`, every item makes one card called `main`. Adding a face to a type that already has items creates the missing cards on save. Removing one leaves the existing cards: see leftover cards under `facesWhen`.
-- `facesWhen` (optional): the body of `function (fields)` returning the faces this item has. It decides which cards an item gets, so a cloze import can leave out `c3` for a note with two clozes, and an optional reverse can leave out its second template when the field that drives it is empty. The script is authoritative for the item, so it can also name a face that isn't in `faces` yet. Saving a type only ever adds cards: a card that already exists is kept even if the item stops qualifying, so history isn't lost by accident. Such leftover cards still come up in study unless suspended. A save that leaves new ones makes the type editor ask whether to delete them, and Settings → Clean up or `etude card prune --type <id>` deletes them later. To look at them first, search Browse (or `etude card list`) for `is:leftover`, narrowed with `type:` and `face:`. An item keeps every card when its `facesWhen` fails or would leave it without one, and archived items are left alone.
+- `facesWhen` (optional): the body of `function (fields)` returning the faces this item has. It decides which cards an item gets, so a cloze import can leave out `c3` for a note with two clozes, and an optional reverse can leave out its second template when the field that drives it is empty. The script is authoritative for the item, so it can also name a face that isn't in `faces` yet. Saving a type only ever adds cards: a card that already exists is kept even if the item stops qualifying, so history isn't lost by accident. Such leftover cards still come up in study unless suspended. A save that leaves new ones makes the type editor ask whether to delete them, and Settings → Clean up or `papertail card prune --type <id>` deletes them later. To look at them first, search Browse (or `papertail card list`) for `is:leftover`, narrowed with `type:` and `face:`. An item keeps every card when its `facesWhen` fails or would leave it without one, and archived items are left alone.
 - `fields[]`:
   - `name` is an identifier (`^[A-Za-z_]\w*$`) and must be unique.
   - `kind` is one of `markdown | text | number | boolean | list | json | code | html`. `html` holds raw HTML (Anki imports use it) and is edited as plain source.
@@ -57,7 +57,7 @@ Saving validates all of this. Script bodies (`prepare`, `grader.code`) are compi
 
 ### Directory form
 
-`etude type-export <id> -o dir` writes, and `etude type-import <dir|type.json>` reads, a directory:
+`papertail type-export <id> -o dir` writes, and `papertail type-import <dir|type.json>` reads, a directory:
 
 | file | holds |
 |---|---|
@@ -74,7 +74,7 @@ Files win over the same keys inside `type.json`. The built-in types in `types/` 
 
 ### Built-in, edited and custom
 
-Built-in types are loaded from `types/` at startup and kept up to date with the shipped files. Saving a built-in makes it the user's own version: the stored row is marked `builtin = 0`, later Etude updates leave it alone, and `GET /api/types` reports it with `edited: true`. `POST /api/types/:id/reset` (Reset to shipped version) restores the shipped files. Custom types can be deleted; built-ins can't. When items use the type (archived ones count), deleting it deletes them too, with their cards and review history, after a confirmation that offers to view them first (`etude type delete <id> --items` in the CLI).
+Built-in types are loaded from `types/` at startup and kept up to date with the shipped files. Saving a built-in makes it the user's own version: the stored row is marked `builtin = 0`, later Etude updates leave it alone, and `GET /api/types` reports it with `edited: true`. `POST /api/types/:id/reset` (Reset to shipped version) restores the shipped files. Custom types can be deleted; built-ins can't. When items use the type (archived ones count), deleting it deletes them too, with their cards and review history, after a confirmation that offers to view them first (`papertail type delete <id> --items` in the CLI).
 
 ## Template syntax
 
@@ -134,7 +134,7 @@ A small `std.normalize(s)` is also in scope in card scripts. The full `std` (bel
 - In answer mode, Space, Enter, `u`, `=`, `-`, `!` and `@` go to the app only when the card's own handler didn't call `preventDefault()` and focus isn't in an input. In result mode, 1–4 and the same keys are forwarded the same way, for rating, undo, burying (`=` the note, `-` the card) and suspending (`!` the note, `@` the card), as in Anki.
 - On mount, focus goes to the first usable `[autofocus]` target, otherwise the first visible, enabled typing field (input, textarea or contenteditable editor). Buttons are a fallback for cards without a typing field.
 - The frame resizes to the card's height automatically. Don't use fixed heights or internal scrolling for the whole card.
-- Card preferences (`etude.prefs`, `etude.setPref`) keep a few small settings across cards: a game's chosen character, whether its sound is on, a keyboard layout. They belong to the card type, not to one card or deck, live in the collection's settings and sync with it. The type editor's Info tab lists them under **Saved by its cards**, with Reset, and `etude type prefs` shows, sets or resets them. A card can't read or write another type's preferences, and they never touch grading or scheduling. Previews of an unsaved type start with none and keep nothing.
+- Card preferences (`etude.prefs`, `etude.setPref`) keep a few small settings across cards: a game's chosen character, whether its sound is on, a keyboard layout. They belong to the card type, not to one card or deck, live in the collection's settings and sync with it. The type editor's Info tab lists them under **Saved by its cards**, with Reset, and `papertail type prefs` shows, sets or resets them. A card can't read or write another type's preferences, and they never touch grading or scheduling. Previews of an unsaved type start with none and keep nothing.
 - In focus mode (the ⤢ button on the study page, Esc to leave) the app hides its header and an idle bottom bar and tells the card how tall the screen is (`etude.screen`). A card that should fit on one screen, such as a game, can scale itself to that height.
 
 ### Editors and code
@@ -164,7 +164,7 @@ The app posts its theme into the frame, and posts it again when the user switche
 
 ## Assets
 
-A type can ship files its cards need, like a 3D mesh, a lookup table or a set of images, once, instead of copying them into every item. In JSON (`PUT /api/types/:id`, packs, market entries, `etude type export --json`) they are an object of name to base64 of the file's bytes:
+A type can ship files its cards need, like a 3D mesh, a lookup table or a set of images, once, instead of copying them into every item. In JSON (`PUT /api/types/:id`, packs, market entries, `papertail type export --json`) they are an object of name to base64 of the file's bytes:
 
 ```json
 "assets": { "skull.bin": "AAECAwQF…", "labels.json": "eyJmcm9udGFs…" }
@@ -185,7 +185,7 @@ Assets are stored apart from the definition:
 
 - Saving a type with `assets` replaces its set: names left out are removed, `{}` removes them all.
 - Saving without `assets` keeps the stored files. The type editor saves this way, and shows the files read-only under **Info → Assets**.
-- `GET /api/types` and `GET /api/types/:id` list `assetFiles` (name, size and, for one type, hash), never the bytes. So does `etude type show`.
+- `GET /api/types` and `GET /api/types/:id` list `assetFiles` (name, size and, for one type, hash), never the bytes. So does `papertail type show`.
 - Deleting a type deletes its assets. Built-in types can have them too (`types/<id>/assets/`), and **Reset to shipped version** restores them.
 
 ## Prepare
@@ -208,7 +208,7 @@ A deck in watch mode (`mode: "watch"` in its preset or deck options) is a tour: 
 1. the item's own `fields.demo`, when it has one (a drawing's strokes, a proof written a particular way), or
 2. the type's `demo` script: the body of `function (view, key, fields, rng)` returning an answer in the shape `getAnswer` produces. It runs in the sandbox like `prepare`, after it, so it sees this variant's key.
 
-A script-graded example is graded on the spot. AI-graded items can ship a recorded grade in `fields.demoGrade` (`{ score, verdict, feedback, grader: { model } }`), so the tour shows a real grade without calling a model; without one, the app says AI would grade it. `demo` and `demoGrade` never reach the card's view. Every built-in and showcase type has a `demo.js`; `etude study watch` prints the same thing for agents.
+A script-graded example is graded on the spot. AI-graded items can ship a recorded grade in `fields.demoGrade` (`{ score, verdict, feedback, grader: { model } }`), so the tour shows a real grade without calling a model; without one, the app says AI would grade it. `demo` and `demoGrade` never reach the card's view. Every built-in and showcase type has a `demo.js`; `papertail study watch` prints the same thing for agents.
 
 ## Grading
 
@@ -287,7 +287,7 @@ When a type has no prepare script, private fields go into `key` and are not sent
 
 ## Adaptive decks
 
-A deck with **Adaptive challenge** on (`adaptiveChallenge: true`) hands card types a `learner` argument, so a type can choose which variant of an exercise to show. It's optional twice over: decks have it off by default, and types that ignore `learner` behave exactly as before. With it off, `learner` is `null`, and `etude pack check` runs every type's prepare both ways (and with each goal below), so a type that only works with a learner can't be imported.
+A deck with **Adaptive challenge** on (`adaptiveChallenge: true`) hands card types a `learner` argument, so a type can choose which variant of an exercise to show. It's optional twice over: decks have it off by default, and types that ignore `learner` behave exactly as before. With it off, `learner` is `null`, and `papertail pack check` runs every type's prepare both ways (and with each goal below), so a type that only works with a learner can't be imported.
 
 Estimates are computed from the rated answers of the highest deck at or above the card's deck with an adaptive setting on, as of the moment the card was shown. Nothing new is stored, so devices that sync the same history agree, and turning adaptation on later uses the history you already have.
 
@@ -346,7 +346,7 @@ The app passes the card's `asOf` back when it submits, so grading sees the same 
 
 ### Around it
 
-The deck settings (see the scheduling reference) add three things that only decide which new cards come in, so they don't touch FSRS's evidence. **Adaptive pace** sets each day's new-card limit from how well the last week's young cards held (reviews of cards under 21 days' stability not rated Again, against the desired retention) and the study time. On a scheduler without a memory model (a drill, Leitner), young means not held yet: a card is held once its last three answers passed, and a drill's unrated run passes when its score reaches `targetSuccess`. A deck can mix both, card by card, such as an FSRS deck holding a type that asks for a drill. It counts the new cards taught: a card first shown as a placement probe or a quick check was tested rather than learned, so neither counts. The day's limits cover the whole adaptive deck, whichever subdeck is studied. **Levels** (`levels: [{ tag, check? }]`) bring new cards from the learner's level and open the next one gradually, once enough of the level is stable: 21 days of FSRS stability, or held on another scheduler. **Placement** (`study next --placement <session>`) finds the learner's level with real reviews. Afterwards the items in the bands it passed count as known until one of their cards is rated Again (or, on a drill, scores under the target), and their cards come up as quick checks, mixed in with the new cards; when under 60% of at least 10 quick checks in a band are right (rated above Again, or on a drill scored at the target), the placement is lowered to that band. Each session is named; a new name starts a fresh placement, and the latest one is the one that counts. `etude stats skills <deck>` reports all of it.
+The deck settings (see the scheduling reference) add three things that only decide which new cards come in, so they don't touch FSRS's evidence. **Adaptive pace** sets each day's new-card limit from how well the last week's young cards held (reviews of cards under 21 days' stability not rated Again, against the desired retention) and the study time. On a scheduler without a memory model (a drill, Leitner), young means not held yet: a card is held once its last three answers passed, and a drill's unrated run passes when its score reaches `targetSuccess`. A deck can mix both, card by card, such as an FSRS deck holding a type that asks for a drill. It counts the new cards taught: a card first shown as a placement probe or a quick check was tested rather than learned, so neither counts. The day's limits cover the whole adaptive deck, whichever subdeck is studied. **Levels** (`levels: [{ tag, check? }]`) bring new cards from the learner's level and open the next one gradually, once enough of the level is stable: 21 days of FSRS stability, or held on another scheduler. **Placement** (`study next --placement <session>`) finds the learner's level with real reviews. Afterwards the items in the bands it passed count as known until one of their cards is rated Again (or, on a drill, scores under the target), and their cards come up as quick checks, mixed in with the new cards; when under 60% of at least 10 quick checks in a band are right (rated above Again, or on a drill scored at the target), the placement is lowered to that band. Each session is named; a new name starts a fresh placement, and the latest one is the one that counts. `papertail stats skills <deck>` reports all of it.
 
 The two signals keep separate jobs: your **rating** is the memory signal (FSRS, and the pace's young-card retention); the graded **score** is the skill signal (the estimates, placement and variant difficulty). A drill has no rating, so its score stands in for both.
 
@@ -370,7 +370,7 @@ The built-in `occlusion` type covers parts of an image: a diagram, a slide, an a
 - **Grading.** Case, accents and punctuation don't matter, `|` separates accepted names, and small typos pass: none up to 4 letters, one for 5 to 8, two beyond (Damerau-Levenshtein, so a swapped pair counts once). A name that belongs to another box is never accepted, even when it's within the typo allowance, and the feedback says which part it names. An empty answer means "show me": score 0 and the reveal. In a group, any one of its names is right.
 - **Boxes without a label** (an Anki import, or a box you haven't named yet) are revealed and self-graded like a basic card: the card asks you to name the part to yourself, **Show answer** opens it, and you rate yourself. The editor shows how many cards are like this; it doesn't refuse to save.
 - **Editor.** The item editor shows the image with the boxes on it. Drop, paste (Ctrl+V a screenshot) or choose an image; drag to draw a box; drag a box to move it and its handles to resize it; Del deletes, Ctrl+D duplicates, arrows nudge (Shift for 10 px), Ctrl+Z / Ctrl+Shift+Z undo and redo, Ctrl+G groups and Ctrl+Shift+G ungroups. Shift-click (or tap the numbers in the list on a phone) selects several. Each box has a label input in the list beside the image (below it on phones); clicking a row selects its box. Zoom with the buttons, Ctrl + scroll or a pinch, and pan with the hand tool, Space-drag or two fingers. The toolbar shows how many cards the item makes.
-- **CLI.** `etude occlusion add <image> --deck D --box "x,y,w,h=Label" [--box "x,y,w,h@group=Label"] [--px] [--boxes file.json] [--mode hide-one]` copies the image into media and creates the item; `--px` takes pixel coordinates and converts them with the image's size. `item add --type occlusion --fields …` and `item edit <id> --set boxes='[…]'` work too. API: `POST /api/occlusion` with the same fields.
+- **CLI.** `papertail occlusion add <image> --deck D --box "x,y,w,h=Label" [--box "x,y,w,h@group=Label"] [--px] [--boxes file.json] [--mode hide-one]` copies the image into media and creates the item; `--px` takes pixel coordinates and converts them with the image's size. `item add --type occlusion --fields …` and `item edit <id> --set boxes='[…]'` work too. API: `POST /api/occlusion` with the same fields.
 
 ## Example 1: true or false
 

@@ -9,7 +9,7 @@ const showcase = JSON.parse(readFileSync(new URL("../examples/showcase.pack.json
 
 async function fresh() {
   const dir = mkdtempSync(join(process.env.TMPDIR ?? tmpdir(), "etude-watch-"));
-  const e = await Etude.open(join(dir, "etude.db"), { home: dir });
+  const e = await Etude.open(join(dir, "papertail.db"), { home: dir });
   e.importPack(showcase);
   return e;
 }

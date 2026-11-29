@@ -20,7 +20,7 @@ import { childrenOf, clashes, leafOf, moveDeck, MoveDeckDialog, parentOf } from 
 import { usePhone } from "@/lib/phone";
 import { PhoneTitle } from "@/components/phone-shell";
 import { useDeckActions } from "@/components/deck-actions";
-import { invalidateProgress, loadDeckList, onProgressInvalidated, relatedDecks } from "@/lib/notedrop-progress";
+import { invalidateProgress, loadDeckList, onProgressInvalidated, relatedDecks } from "@/lib/papertail-progress";
 import { StatsPage } from "@/pages/stats";
 
 const enc = encodeURIComponent;

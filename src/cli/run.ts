@@ -5,7 +5,7 @@ import { dirname, join, resolve } from "node:path";
 import { parseArgs } from "node:util";
 import { fileURLToPath } from "node:url";
 import { Etude, EtudeError } from "../core/engine.ts";
-import { assertSafeStoragePaths, claimNoteDropProfile, ProfileConfigurationError, resolveNoteDropProfile, type NoteDropProfile } from "../core/profile.ts";
+import { assertSafeStoragePaths, claimPapertailProfile, ProfileConfigurationError, resolvePapertailProfile, type PapertailProfile } from "../core/profile.ts";
 import { ScriptError } from "../core/sandbox.ts";
 import { AiError } from "../core/ai.ts";
 import { CliError, COMMANDS, Failed, GLOBAL_FLAGS, GROUPS, KEEP_OPEN, flagsOf, type CommandSpec, type Ctx, type FlagSpec } from "./registry.ts";
@@ -290,37 +290,37 @@ export async function run(argv: string[], io: Io = defaultIo(), opts: RunOptions
     if (values.compact) pretty = false;
     if (cmd.confirm && !values.yes && !values["dry-run"]) throw new CliError(`\`${CLI_NAME} ${cmd.name}\` is destructive; add --yes to confirm (or --dry-run to preview)`);
 
-    const profileValue = io.env.NOTEDROP_PROFILE;
+    const profileValue = io.env.PAPERTAIL_PROFILE;
     if (profileValue !== undefined && profileValue !== "dev" && profileValue !== "stable") {
-      throw new ProfileConfigurationError(`NOTEDROP_PROFILE must be "dev" or "stable" (got "${profileValue}").`);
+      throw new ProfileConfigurationError(`PAPERTAIL_PROFILE must be "dev" or "stable" (got "${profileValue}").`);
     }
-    const profile = profileValue as NoteDropProfile | undefined;
+    const profile = profileValue as PapertailProfile | undefined;
     const initialHome = shared
       ? shared.home
       : profile
-        ? resolveNoteDropProfile(profile, io.env, ROOT).home
-        : resolve(io.env.ETUDE_HOME ?? join(homedir(), ".notedrop"));
+        ? resolvePapertailProfile(profile, io.env, ROOT).home
+        : resolve(io.env.PAPERTAIL_HOME ?? join(homedir(), ".papertail"));
     const envFile = join(initialHome, ".env");
     if (!shared && existsSync(envFile) && io.env === process.env) process.loadEnvFile(envFile);
-    const finalProfileValue = io.env.NOTEDROP_PROFILE;
+    const finalProfileValue = io.env.PAPERTAIL_PROFILE;
     if (finalProfileValue !== undefined && finalProfileValue !== "dev" && finalProfileValue !== "stable") {
-      throw new ProfileConfigurationError(`NOTEDROP_PROFILE must be "dev" or "stable" (got "${finalProfileValue}").`);
+      throw new ProfileConfigurationError(`PAPERTAIL_PROFILE must be "dev" or "stable" (got "${finalProfileValue}").`);
     }
-    const finalProfile = finalProfileValue as NoteDropProfile | undefined;
+    const finalProfile = finalProfileValue as PapertailProfile | undefined;
     const resolved = shared
       ? { home: shared.home, dbPath: shared.path }
       : finalProfile
-        ? resolveNoteDropProfile(finalProfile, io.env, ROOT, values.db)
+        ? resolvePapertailProfile(finalProfile, io.env, ROOT, values.db)
         : (() => {
-            const home = resolve(io.env.ETUDE_HOME ?? join(homedir(), ".notedrop"));
-            const dbPath = resolve(values.db ?? io.env.ETUDE_DB ?? join(home, "etude.db"));
+            const home = resolve(io.env.PAPERTAIL_HOME ?? join(homedir(), ".papertail"));
+            const dbPath = resolve(values.db ?? io.env.PAPERTAIL_DB ?? join(home, "papertail.db"));
             assertSafeStoragePaths(home, dbPath, ROOT);
             return { home, dbPath };
           })();
     const { home, dbPath } = resolved;
     if (shared) etude = shared;
     else if (!cmd.noDb) {
-      if (finalProfile) claimNoteDropProfile(finalProfile, home);
+      if (finalProfile) claimPapertailProfile(finalProfile, home);
       etude = await Etude.open(dbPath, { home });
     }
 
@@ -376,7 +376,7 @@ export async function run(argv: string[], io: Io = defaultIo(), opts: RunOptions
     const err = errorCode(e);
     const body: Record<string, unknown> = { error: err.message, code: err.code };
     if (err.details !== undefined) body.details = err.details;
-    if (err.code === "internal" && io.env.ETUDE_DEBUG) body.stack = (e as Error)?.stack;
+    if (err.code === "internal" && io.env.PAPERTAIL_DEBUG) body.stack = (e as Error)?.stack;
     io.stderr(JSON.stringify(body) + "\n");
     return err.exit;
   } finally {

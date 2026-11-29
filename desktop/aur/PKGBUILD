@@ -1,7 +1,7 @@
 # Maintainer: Etude <hello@etude.study>
 # The etude-bin recipe on the AUR. .github/workflows/aur.yml sets the version and checksum and
-# pushes it on each published release of https://github.com/Game-Unity/Notedrop.
-pkgname=notedrop-bin
+# pushes it on each published release of https://github.com/Game-Unity/Papertail.
+pkgname=papertail-bin
 pkgver=2.4.1
 pkgrel=1
 pkgdesc='Spaced repetition with programmable card types and AI grading (desktop app)'
@@ -9,10 +9,10 @@ arch=('x86_64')
 url='https://etude.study'
 license=('AGPL-3.0-only')
 depends=('gtk3' 'nss' 'alsa-lib' 'libxss' 'libxtst' 'xdg-utils')
-provides=('notedrop' 'etude')
+provides=('papertail' 'etude')
 # Prebuilt: stripping Electron's binaries can break them.
 options=('!strip' '!debug')
-source=("etude-$pkgver.deb::https://github.com/Game-Unity/Notedrop/releases/download/v$pkgver/Papertail-linux-amd64.deb")
+source=("etude-$pkgver.deb::https://github.com/Game-Unity/Papertail/releases/download/v$pkgver/Papertail-linux-amd64.deb")
 sha256sums=('SKIP')
 
 package() {

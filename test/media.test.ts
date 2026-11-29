@@ -14,7 +14,7 @@ const PNG = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR
 
 async function setup(t: TestContext) {
   const dir = mkdtempSync(join(tmpdir(), "etude-media-test-"));
-  const db = join(dir, "collection", "etude.db");
+  const db = join(dir, "collection", "papertail.db");
   const e = await Etude.open(db, { home: dir });
   t.after(() => { e.close(); rmSync(dir, { recursive: true, force: true }); });
   const original = join(dir, "a picture with spaces.png");
@@ -97,7 +97,7 @@ test("media uploads and local imports return usable URLs and retain API protecti
   assert.equal((await app.request("/api/media?name=x.png", { method: "POST", headers: { "content-type": "application/json" }, body: "{}" })).status, 415);
   assert.equal((await app.request("/api/media?name=x.png", { method: "POST", headers: { "content-type": "application/octet-stream", origin: "https://other.example", host: "localhost" }, body: PNG })).status, 403);
   assert.equal((await createApp(e, { token: "secret", webDist: null }).request("/api/media?name=x.png", { method: "POST", headers: { "content-type": "application/octet-stream" }, body: PNG })).status, 401);
-  assert.equal((await app.request("/media/..%2F..%2Fetude.db")).status, 404);
+  assert.equal((await app.request("/media/..%2F..%2Fpapertail.db")).status, 404);
 });
 
 test("oversized media streams are canceled before writing a file", async (t) => {
@@ -115,7 +115,7 @@ test("media add and media path expose media storage through the CLI", async (t) 
   const { e, dir, db, original } = await setup(t);
   const cli = async (...args: string[]) => {
     let stdout = "", stderr = "";
-    const code = await run(["--db", db, "media", ...args], { stdout: (s) => { stdout += s; }, stderr: (s) => { stderr += s; }, stdin: () => "", isTTY: false, env: { ETUDE_HOME: dir } });
+    const code = await run(["--db", db, "media", ...args], { stdout: (s) => { stdout += s; }, stderr: (s) => { stderr += s; }, stdin: () => "", isTTY: false, env: { PAPERTAIL_HOME: dir } });
     assert.equal(code, 0, stderr);
     return JSON.parse(stdout);
   };

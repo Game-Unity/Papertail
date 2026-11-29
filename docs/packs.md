@@ -165,7 +165,7 @@ The learner types LaTeX or plain math and sees it typeset live; what renders is 
 | `rubric` | md *(private)*, optional | for the AI grader |
 | `explanation` | md *(private)*, optional | |
 
-The editor has syntax highlighting, line numbers, bracket matching and Tab to indent. JavaScript answers with `tests` run in the sandbox: each expression is evaluated with the answer's code in scope and compared (as JSON) with the expected value; the score is the fraction that pass and the result lists every test. Any other answer goes to the AI grader with the reference and rubric. `etude pack check` runs the reference solution against its own tests.
+The editor has syntax highlighting, line numbers, bracket matching and Tab to indent. JavaScript answers with `tests` run in the sandbox: each expression is evaluated with the answer's code in scope and compared (as JSON) with the expected value; the score is the fraction that pass and the result lists every test. Any other answer goes to the AI grader with the reference and rubric. `papertail pack check` runs the reference solution against its own tests.
 
 ### `draw`: draw the answer, graded by a vision model or self-rated
 
@@ -180,7 +180,7 @@ The editor has syntax highlighting, line numbers, bracket matching and Tab to in
 
 A pack may define its own types. A type is fields, a template (HTML, CSS and JavaScript that runs in a sandboxed frame), an optional `prepare` script that turns fields into what the card shows, and a grader. See [types.md](types.md).
 
-A type can carry asset files (`"assets": { "name": "base64" }`, see [Assets](types.md#assets)), shipped once with the type and shared by every item. `etude pack export` includes the assets of the custom types it exports. Importing reports them next to the types:
+A type can carry asset files (`"assets": { "name": "base64" }`, see [Assets](types.md#assets)), shipped once with the type and shared by every item. `papertail pack export` includes the assets of the custom types it exports. Importing reports them next to the types:
 
 ```json
 "types": { "created": 0, "updated": 0, "unchanged": 1 },

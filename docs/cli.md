@@ -24,7 +24,7 @@ Run it as `papertail` (after `npm link` or through `bin/etude.js`) or straight f
 | 4 | `validation` | Bad fields or settings, a search that doesn't parse, a pack or type that fails its check |
 | 5 | `conflict` | The id is taken, the preset or type is still in use, the attempt was already rated |
 | 6 | `external` | An AI provider or the network failed |
-| 1 | `internal` | Anything else (a bug); set `ETUDE_DEBUG=1` to get the stack |
+| 1 | `internal` | Anything else (a bug); set `PAPERTAIL_DEBUG=1` to get the stack |
 
 **Input that survives shells.** Long or awkward values never have to go through quoting:
 
@@ -66,18 +66,18 @@ The CLI opens the SQLite database itself. It does not need the server, and it is
 The database is chosen in this order:
 
 1. `--db PATH`
-2. `$ETUDE_DB`
-3. `$ETUDE_HOME/etude.db`
-4. `~/.etude/etude.db`
+2. `$PAPERTAIL_DB`
+3. `$PAPERTAIL_HOME/papertail.db`
+4. `~/.papertail/papertail.db`
 
-Media files live in a `media/` folder next to the database. `$ETUDE_HOME/.env` is loaded if it exists, which is where AI provider keys go (settings only store the name of the environment variable, never the key). `papertail db path` shows which database a command would use and why.
+Media files live in a `media/` folder next to the database. `$PAPERTAIL_HOME/.env` is loaded if it exists, which is where AI provider keys go (settings only store the name of the environment variable, never the key). `papertail db path` shows which database a command would use and why.
 
 ## Error reports and usage counts
 
 The `papertail` command and agents send nothing: no error reports, no usage counts, whatever Settings → Privacy says. Agents run headless, so this is off by default for them. Only the app sends (the desktop app's own engine, the web edition, the iPhone and Android apps): anonymous error reports unless **Send error reports** is turned off, and anonymous daily feature counts only when **Share usage stats** is turned on. Both go to Etude's server (sync.etude.study), never to your own Sync server, and never carry card or deck text, answers, emails, file names or the account.
 
-- A plain `papertail serve` sends nothing either; `ETUDE_TELEMETRY=1 papertail serve` makes it behave like the app's engine.
-- `ETUDE_TELEMETRY=0` turns both off everywhere, the desktop app included.
+- A plain `papertail serve` sends nothing either; `PAPERTAIL_TELEMETRY=1 papertail serve` makes it behave like the app's engine.
+- `PAPERTAIL_TELEMETRY=0` turns both off everywhere, the desktop app included.
 - `papertail settings set privacy.errorReports=false` and `privacy.usageStats=true|false` change the same switches as Settings → Privacy.
 
 ## Recipes
@@ -178,7 +178,7 @@ papertail item tag --query 'deck:"Networks" prop:lapses>=4' -t leech
 ### Back up and export
 
 ```sh
-papertail db backup                                  # ~/.etude/backups/etude-<time>.db
+papertail db backup                                  # ~/.papertail/backups/etude-<time>.db
 papertail db check
 papertail pack export --deck "Networks" -o net.pack.json
 papertail pack export -o everything.pack.json
@@ -196,7 +196,7 @@ These work on every command, before or after the command words.
 
 | Flag | Type | Description |
 | --- | --- | --- |
-| `--db <PATH>` | string | Database file. Defaults to $ETUDE_DB, then $ETUDE_HOME/etude.db, then ~/.notedrop/etude.db. |
+| `--db <PATH>` | string | Database file. Defaults to $PAPERTAIL_DB, then $PAPERTAIL_HOME/papertail.db, then ~/.papertail/papertail.db. |
 | `--json` | boolean | Use JSON output (also the default). |
 | `--pretty` | boolean | Indent JSON output (the default when stdout is a terminal). |
 | `--compact` | boolean | One-line JSON output (the default when stdout is not a terminal). |
@@ -299,7 +299,7 @@ These work on every command, before or after the command words.
   - [`type folder rename`](#type-folder-rename) Rename or move a folder with every folder and type inside it.
   - [`type folder delete`](#type-folder-delete) Delete a folder and the folders inside it. Types are kept and move up to the parent folder.
   - [`type copy`](#type-copy) Copy a type (built-in or custom) under a new id, as a starting point.
-  - [`type new`](#type-new) Scaffold a minimal working type directory to edit and then `etude type import`.
+  - [`type new`](#type-new) Scaffold a minimal working type directory to edit and then `papertail type import`.
   - [`type frame`](#type-frame) The HTML document a card of this type renders in (what the app loads into its sandboxed iframe).
 - **scheduler**: Schedulers: who decides when a card comes back (FSRS, a drill, Leitner boxes, or your own script) (`papertail scheduler` alone runs `list`)
   - [`scheduler list`](#scheduler-list) Every scheduler: FSRS (built in) and the script ones, with whether they ask for ratings, their options and how many decks use them.
@@ -331,8 +331,8 @@ These work on every command, before or after the command words.
   - [`settings unset`](#settings-unset) Reset dotted keys to their defaults.
   - [`settings test-ai`](#settings-test-ai) Grade a fixed sample answer with the configured providers, to check keys and models. Costs a fraction of a cent.
   - [`settings onboarding`](#settings-onboarding) Whether first-run setup would show (not done and no decks yet), and the comfort level picked there.
-  - [`settings key set`](#settings-key-set) Save one API key to $ETUDE_HOME/.env (owner-only), read from stdin so it never appears in the shell history.
-  - [`settings key unset`](#settings-key-unset) Remove one API key from $ETUDE_HOME/.env.
+  - [`settings key set`](#settings-key-set) Save one API key to $PAPERTAIL_HOME/.env (owner-only), read from stdin so it never appears in the shell history.
+  - [`settings key unset`](#settings-key-unset) Remove one API key from $PAPERTAIL_HOME/.env.
   - [`settings chatgpt login`](#settings-chatgpt-login) Sign in with ChatGPT, so grading uses the user's ChatGPT Plus or Pro plan instead of an API key.
   - [`settings chatgpt status`](#settings-chatgpt-status) Whether this install is signed in with ChatGPT, for which account, and whether plan usage is granted.
   - [`settings chatgpt logout`](#settings-chatgpt-logout) End the ChatGPT session and delete the saved tokens. The app registration is kept for a later sign-in.
@@ -348,7 +348,7 @@ These work on every command, before or after the command words.
   - [`sync off`](#sync-off) Sign out and remove this device's saved Sync key; keep local content.
 - **account**: Etude account: sign-in, devices, Sync subscription, purchased decks and selling on the paid Market (`papertail account` alone runs `status`)
   - [`account status`](#account-status) Server, sign-in state, account, Sync plan and storage.
-  - [`account server`](#account-server) Show or change the Etude server this install uses (default https://sync.etude.study, or $ETUDE_CLOUD_URL).
+  - [`account server`](#account-server) Show or change the Etude server this install uses (default https://sync.etude.study, or $PAPERTAIL_CLOUD_URL).
   - [`account signin`](#account-signin) Email a one-time 6-digit sign-in code (valid 15 minutes).
   - [`account verify`](#account-verify) Redeem the 6-digit code from the sign-in email. When already signed in, it re-confirms this device.
   - [`account signout`](#account-signout) Sign this device out of the account. Local data stays.
@@ -420,11 +420,11 @@ These work on every command, before or after the command words.
   - [`db backup`](#db-backup) Copy the database consistently (SQLite online backup; safe while the server runs).
   - [`db check`](#db-check) Run SQLite's integrity and foreign-key checks. Exits 4 when something is wrong.
   - [`db info`](#db-info) Schema version, SQLite version, journal mode, sizes and row counts.
-  - [`db restore`](#db-restore) Restore a database or Notedrop update backup. The current data is backed up first; stop the server before restoring.
+  - [`db restore`](#db-restore) Restore a database or Papertail update backup. The current data is backed up first; stop the server before restoring.
 - **top level**
   - [`serve`](#serve) Run the web app and HTTP API.
-  - [`update`](#update) Update this copy of Notedrop from its GitHub repo: fetch, fast-forward, install dependencies, rebuild the web app.
-  - [`search`](#search) Find cards with the search language (one row per card). Same as `etude card list`.
+  - [`update`](#update) Update this copy of Papertail from its GitHub repo: fetch, fast-forward, install dependencies, rebuild the web app.
+  - [`search`](#search) Find cards with the search language (one row per card). Same as `papertail card list`.
   - [`commands`](#commands) The catalog of every command: args, flags with types and defaults, examples, whether it writes. JSON for agents.
   - [`version`](#version) Print the Etude version.
 
@@ -775,7 +775,7 @@ papertail deck instructions "Networks" --file notes.md
 
 Override settings on this deck (they win over its preset and parents).
 
-Values are JSON when they parse, text otherwise. Steps accept "1m 10m" or '["1m","10m"]'. Dates accept anything Date can read. Keys: desiredRetention, learningSteps, relearningSteps, maximumInterval, enableFuzz, enableShortTerm, newPerDay, newPerFace, reviewsPerDay, newOrder, reviewOrder, newMix, deadline, deadlineMargin, autoRate, autoApply, burySiblings, mode, scheduler, schedulerOptions, adaptiveChallenge, adaptivePace, targetSuccess, minutesPerDay, newPerDayMin, newPerDayMax, levels, levelAdvanceAt, levelMix, quickChecksPerDay, weights; also autoRate.good and autoRate.hard, and newPerFace.<face>=N for a face's own new-card limit (null drops an inherited one; see `etude deck faces`).
+Values are JSON when they parse, text otherwise. Steps accept "1m 10m" or '["1m","10m"]'. Dates accept anything Date can read. Keys: desiredRetention, learningSteps, relearningSteps, maximumInterval, enableFuzz, enableShortTerm, newPerDay, newPerFace, reviewsPerDay, newOrder, reviewOrder, newMix, deadline, deadlineMargin, autoRate, autoApply, burySiblings, mode, scheduler, schedulerOptions, adaptiveChallenge, adaptivePace, targetSuccess, minutesPerDay, newPerDayMin, newPerDayMax, levels, levelAdvanceAt, levelMix, quickChecksPerDay, weights; also autoRate.good and autoRate.hard, and newPerFace.<face>=N for a face's own new-card limit (null drops an inherited one; see `papertail deck faces`).
 
 ```
 papertail deck set <deck> <pairs...> [flags]
@@ -1239,7 +1239,7 @@ papertail item add [flags]
 
 | Flag | Type | Description |
 | --- | --- | --- |
-| `--type <VALUE>` | string | Card type id (see `etude type list`). Default `"basic"`. |
+| `--type <VALUE>` | string | Card type id (see `papertail type list`). Default `"basic"`. |
 | `--deck <NAME>` | string | Deck path (created if missing). |
 | `--id <VALUE>` | string | Stable item id, e.g. course.unit.topic-1. Generated when omitted. |
 | `--fields <JSON>` | string | Fields as a JSON object (`-` reads stdin). |
@@ -1585,7 +1585,7 @@ Image occlusion: cover parts of an image, one card per box or group.
 
 Make an image occlusion item from an image file and boxes.
 
-Copies the image into the collection's media (or reuses a `/media/...` URL) and creates an `occlusion` item. Each `--box` is `x,y,w,h=Label`: fractions of the image from 0 to 1, or pixels with --px. `x,y,w,h@group=Label` puts boxes in a group, asked together as one card; a label takes alternatives (`Aorta|aortic arch`); a box without a label is shown and self-graded. --boxes reads the same as JSON (`[{ x, y, w, h, label, group, id }]`). Without --id the id comes from the deck and the image's content, so running the same command twice is a no-op. To change an existing item later use `etude item edit <id> --set boxes='[...]'` or --upsert here.
+Copies the image into the collection's media (or reuses a `/media/...` URL) and creates an `occlusion` item. Each `--box` is `x,y,w,h=Label`: fractions of the image from 0 to 1, or pixels with --px. `x,y,w,h@group=Label` puts boxes in a group, asked together as one card; a label takes alternatives (`Aorta|aortic arch`); a box without a label is shown and self-graded. --boxes reads the same as JSON (`[{ x, y, w, h, label, group, id }]`). Without --id the id comes from the deck and the image's content, so running the same command twice is a no-op. To change an existing item later use `papertail item edit <id> --set boxes='[...]'` or --upsert here.
 
 ```
 papertail occlusion add <image> [flags]
@@ -1839,7 +1839,7 @@ papertail card reset --query "deck:Physics prop:lapses>=4"
 
 Delete leftover cards: cards on faces their type no longer makes, after a face was removed or `facesWhen` changed.
 
-Saving a type never deletes cards, so their history isn't lost by accident; this does, with their review history. An item keeps every card when its type's `facesWhen` fails for it or when it would be left without one; archived items are left alone. See the cards first with `etude card list is:leftover` (add type: and face: to narrow it), or preview with --dry-run.
+Saving a type never deletes cards, so their history isn't lost by accident; this does, with their review history. An item keeps every card when its type's `facesWhen` fails for it or when it would be left without one; archived items are left alone. See the cards first with `papertail card list is:leftover` (add type: and face: to narrow it), or preview with --dry-run.
 
 ```
 papertail card prune [flags]
@@ -2544,7 +2544,7 @@ papertail type copy numeric numeric-units --name "Numeric with units"
 
 <a id="type-new"></a>
 
-Scaffold a minimal working type directory to edit and then `etude type import`.
+Scaffold a minimal working type directory to edit and then `papertail type import`.
 
 ```
 papertail type new <id> [flags]
@@ -2575,7 +2575,7 @@ papertail type new vocab -o types/vocab && $EDITOR types/vocab/template.html && 
 
 The HTML document a card of this type renders in (what the app loads into its sandboxed iframe).
 
-Runtime and KaTeX assets load from --base, so open the file while `etude serve` runs. Useful to debug a template outside the app.
+Runtime and KaTeX assets load from --base, so open the file while `papertail serve` runs. Useful to debug a template outside the app.
 
 ```
 papertail type frame [id] [flags]
@@ -3176,7 +3176,7 @@ papertail settings get ai.feedback.model
 
 Change settings with dotted key=value pairs (JSON values when they parse).
 
-Examples of keys: dayStartHour, learnAheadMinutes, ai.autoFeedback (ai-graded|always|never), ai.language, ai.decision (null disables the decision model), ai.decision.model, ai.feedback.model, ai.feedback.url, ai.feedback.apiKeyEnv, ai.vision, onboarding.level (simple|standard|tinker), onboarding.done. API keys themselves live in the environment or $ETUDE_HOME/.env (see `etude settings key set`), never in settings.
+Examples of keys: dayStartHour, learnAheadMinutes, ai.autoFeedback (ai-graded|always|never), ai.language, ai.decision (null disables the decision model), ai.decision.model, ai.feedback.model, ai.feedback.url, ai.feedback.apiKeyEnv, ai.vision, onboarding.level (simple|standard|tinker), onboarding.done. API keys themselves live in the environment or $PAPERTAIL_HOME/.env (see `papertail settings key set`), never in settings.
 
 ```
 papertail settings set <pairs...> [flags]
@@ -3264,7 +3264,7 @@ papertail settings set onboarding.done=false
 
 <a id="settings-key-set"></a>
 
-Save one API key to $ETUDE_HOME/.env (owner-only), read from stdin so it never appears in the shell history.
+Save one API key to $PAPERTAIL_HOME/.env (owner-only), read from stdin so it never appears in the shell history.
 
 The name is the environment variable the settings point at (ai.feedback.apiKeyEnv, ai.decision.apiKeyEnv), e.g. OPENROUTER_API_KEY or OPENAI_API_KEY. Other lines in the file are kept. A running server picks the key up when it is set through Settings; one started earlier needs a restart to see a key set here.
 
@@ -3289,7 +3289,7 @@ papertail settings key set OPENAI_API_KEY < key.txt
 
 <a id="settings-key-unset"></a>
 
-Remove one API key from $ETUDE_HOME/.env.
+Remove one API key from $PAPERTAIL_HOME/.env.
 
 ```
 papertail settings key unset <name>
@@ -3313,7 +3313,7 @@ papertail settings key unset OPENAI_API_KEY
 
 Sign in with ChatGPT, so grading uses the user's ChatGPT Plus or Pro plan instead of an API key.
 
-Opens OpenAI's sign-in page in the system browser and waits for the loopback callback on 127.0.0.1. The browser must run on this machine: a 127.0.0.1 callback never reaches a server on another host. Tokens are saved to $ETUDE_HOME/chatgpt.json with owner-only permissions.
+Opens OpenAI's sign-in page in the system browser and waits for the loopback callback on 127.0.0.1. The browser must run on this machine: a 127.0.0.1 callback never reaches a server on another host. Tokens are saved to $PAPERTAIL_HOME/chatgpt.json with owner-only permissions.
 
 ```
 papertail settings chatgpt login [flags]
@@ -3406,7 +3406,7 @@ papertail settings chatgpt import <file>
 Output: { signedIn, email, hostId, credentialsPath, plan }
 
 ```sh
-scp laptop:~/.etude/chatgpt.json /tmp/ && papertail settings chatgpt import /tmp/chatgpt.json
+scp laptop:~/.papertail/chatgpt.json /tmp/ && papertail settings chatgpt import /tmp/chatgpt.json
 ```
 
 ## sync
@@ -3566,7 +3566,7 @@ Output: { server, offering, signedIn, email, me, billing, vault }
 
 <a id="account-server"></a>
 
-Show or change the Etude server this install uses (default https://sync.etude.study, or $ETUDE_CLOUD_URL).
+Show or change the Etude server this install uses (default https://sync.etude.study, or $PAPERTAIL_CLOUD_URL).
 
 ```
 papertail account server [url]
@@ -4184,7 +4184,7 @@ papertail theme set <id> [flags]
 
 | Argument | Description |
 | --- | --- |
-| `id` | Theme id (see `etude theme list`). |
+| `id` | Theme id (see `papertail theme list`). |
 
 | Flag | Type | Description |
 | --- | --- | --- |
@@ -4365,7 +4365,7 @@ Packs: JSON files with decks, presets, tags, types and items (import, export, ch
 
 Add or update everything in one or more packs. Idempotent: items match by id and keep their scheduling.
 
-Each pack runs in one transaction: if any item fails, nothing from that pack is written. With --dry-run the import runs and is rolled back, so the report shows exactly what would be created, updated or left unchanged. Run `etude pack check` first for generator and field checks across many seeds.
+Each pack runs in one transaction: if any item fails, nothing from that pack is written. With --dry-run the import runs and is rolled back, so the report shows exactly what would be created, updated or left unchanged. Run `papertail pack check` first for generator and field checks across many seeds.
 
 ```
 papertail pack import <files...> [flags]
@@ -4812,7 +4812,7 @@ The in-app assistant: ask it to change your collection, list and manage its conv
 
 Send a message to the assistant and wait for its reply. It can run Etude commands on the collection.
 
-Starts a new conversation unless --conversation is given. Destructive commands the assistant wants to run are denied unless --yes is given. The collection is snapshotted before the reply's first write, so `etude agent undo` can put it back. Progress (each command it runs) goes to stderr.
+Starts a new conversation unless --conversation is given. Destructive commands the assistant wants to run are denied unless --yes is given. The collection is snapshotted before the reply's first write, so `papertail agent undo` can put it back. Progress (each command it runs) goes to stderr.
 
 ```
 papertail agent ask <message...> [flags]
@@ -4969,7 +4969,7 @@ papertail db path
 
 *read-only · no database*
 
-Output: { db, exists, bytes, mediaDir, source: flag|ETUDE_DB|ETUDE_HOME|default, home }
+Output: { db, exists, bytes, mediaDir, source: flag|PAPERTAIL_DB|PAPERTAIL_HOME|default, home }
 
 ### papertail db backup
 
@@ -5032,7 +5032,7 @@ Output: { path, schemaVersion, sqlite, journalMode, bytes, counts }
 
 <a id="db-restore"></a>
 
-Restore a database or Notedrop update backup. The current data is backed up first; stop the server before restoring.
+Restore a database or Papertail update backup. The current data is backed up first; stop the server before restoring.
 
 ```
 papertail db restore <backup> [flags]
@@ -5051,8 +5051,8 @@ papertail db restore <backup> [flags]
 Output: { restored, previous, from? }
 
 ```sh
-papertail db restore ~/.notedrop/backups/etude-20261020-190000.db --yes
-papertail db restore ~/.notedrop/update-backups/update-1.0.0-20261020-190000 --yes
+papertail db restore ~/.papertail/backups/etude-20261020-190000.db --yes
+papertail db restore ~/.papertail/update-backups/update-1.0.0-20261020-190000 --yes
 ```
 
 ## Top-level commands
@@ -5073,10 +5073,10 @@ papertail serve [flags]
 
 | Flag | Type | Description |
 | --- | --- | --- |
-| `--port <N>` | number | Port. Default $ETUDE_PORT or 4613 (Dev: 4612). |
-| `--host <VALUE>` | string | Interface. Default $ETUDE_HOST or 127.0.0.1. Anything beyond localhost needs --token. |
-| `--token <VALUE>` | string | Require this bearer token on the API. Default $ETUDE_TOKEN. |
-| `--allow-host <NAME> (repeatable)` | string | Also answer requests for this hostname (repeatable; $ETUDE_ALLOW_HOSTS, comma-separated). localhost, 127.x and *.ts.net are always allowed; other names are refused to stop DNS rebinding, on localhost even with --token. |
+| `--port <N>` | number | Port. Default $PAPERTAIL_PORT or 4613 (Dev: 4612). |
+| `--host <VALUE>` | string | Interface. Default $PAPERTAIL_HOST or 127.0.0.1. Anything beyond localhost needs --token. |
+| `--token <VALUE>` | string | Require this bearer token on the API. Default $PAPERTAIL_TOKEN. |
+| `--allow-host <NAME> (repeatable)` | string | Also answer requests for this hostname (repeatable; $PAPERTAIL_ALLOW_HOSTS, comma-separated). localhost, 127.x and *.ts.net are always allowed; other names are refused to stop DNS rebinding, on localhost even with --token. |
 | `--web <DIR>` | string | Serve another web build directory. |
 | `--dev` | boolean | API only (Vite serves the web app). |
 
@@ -5089,7 +5089,7 @@ papertail serve --host 0.0.0.0 --token $(openssl rand -hex 16)
 
 <a id="update"></a>
 
-Update this copy of Notedrop from its GitHub repo: fetch, fast-forward, install dependencies, rebuild the web app.
+Update this copy of Papertail from its GitHub repo: fetch, fast-forward, install dependencies, rebuild the web app.
 
 Only works in a git checkout with no local changes. A running server keeps the old code until it restarts; the Update button in the app restarts it for you. Package installs get the latest release's version and a link instead. Microsoft Store installations are updated only by the Store.
 
@@ -5114,7 +5114,7 @@ papertail update
 
 <a id="search"></a>
 
-Find cards with the search language (one row per card). Same as `etude card list`.
+Find cards with the search language (one row per card). Same as `papertail card list`.
 
 ```
 papertail search [query...] [flags]

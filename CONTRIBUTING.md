@@ -22,7 +22,7 @@ npm run dev:web      # Vite on :4611 with hot reload, proxies the API
 Use a scratch collection while developing so you never touch your real one:
 
 ```sh
-ETUDE_HOME=$(mktemp -d) node src/cli/main.ts import examples/showcase.pack.json
+PAPERTAIL_HOME=$(mktemp -d) node src/cli/main.ts import examples/showcase.pack.json
 ```
 
 ## Before opening a pull request

@@ -124,9 +124,9 @@ const b64urlText = (s: string) => new TextDecoder().decode(b64urlToBytes(s));
 
 // ------------------------------------------------------------------ storage
 
-/** Where a host keeps its credentials: `$ETUDE_HOME` (default `~/.etude`). */
+/** Where a host keeps its credentials: `$PAPERTAIL_HOME` (default `~/.papertail`). */
 export function chatGptHome(env: Record<string, string | undefined> = process.env): string {
-  return resolve(env.ETUDE_HOME ?? join(homedir(), ".etude"));
+  return resolve(env.PAPERTAIL_HOME ?? join(homedir(), ".papertail"));
 }
 
 export interface ChatGptPaths {

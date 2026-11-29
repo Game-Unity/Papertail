@@ -198,7 +198,7 @@ async function responsesTurn(req: LlmRequest, p: Extract<ChatProvider, { kind: "
           case "response.completed": {
             completed = true;
             if (ev.response?.model) model = ev.response.model;
-            if (process.env.ETUDE_AGENT_TRACE && ev.response?.usage) process.stderr.write(`[agent] usage ${JSON.stringify(ev.response.usage)}\n`);
+            if (process.env.PAPERTAIL_AGENT_TRACE && ev.response?.usage) process.stderr.write(`[agent] usage ${JSON.stringify(ev.response.usage)}\n`);
             for (const it of ev.response?.output ?? []) {
               if (it?.type === "function_call" && !calls.has(it.call_id)) calls.set(it.call_id, { id: it.call_id, name: it.name, arguments: it.arguments ?? "{}" });
               if (it?.type === "message" && !text)

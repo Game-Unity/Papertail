@@ -10,7 +10,7 @@ const TYPING = join(import.meta.dirname, "..", "examples", "showcase", "types", 
 
 async function open(t: { after(fn: () => void): void }) {
   const dir = mkdtempSync(join(process.env.TMPDIR ?? tmpdir(), "etude-sched-"));
-  const e = await Etude.open(join(dir, "etude.db"));
+  const e = await Etude.open(join(dir, "papertail.db"));
   t.after(() => e.close());
   t.after(() => rmSync(dir, { recursive: true, force: true }));
   return e;

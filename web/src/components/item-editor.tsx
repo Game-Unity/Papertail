@@ -21,7 +21,7 @@ import { EtudeImg } from "@/lib/local-url";
 import { navigate } from "@/lib/router";
 import { cn } from "@/lib/utils";
 import { useLongPress, usePhone } from "@/lib/phone";
-import { LEARNING_SEARCH, MASTERED_SEARCH } from "@/lib/notedrop-metrics";
+import { LEARNING_SEARCH, MASTERED_SEARCH } from "@/lib/papertail-metrics";
 import { SidebarFooter, SidebarHeader, SidebarScroll } from "@/components/sidebar/SidebarLayout";
 
 export const STATE_CLS = ["text-new", "text-learn", "text-review", "text-learn"];

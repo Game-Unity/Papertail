@@ -1,5 +1,5 @@
 // Static checks for pack files: structure per built-in type, ids, and every generator over many seeds.
-// Runs without a database; `etude pack check` and scripts/check-pack.ts both use it.
+// Runs without a database; `papertail pack check` and scripts/check-pack.ts both use it.
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { loadBuiltinTypes, validateType, ITEM_ID } from "../core/types.ts";

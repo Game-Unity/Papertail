@@ -1021,7 +1021,7 @@ function toolVerb(item: ToolItem, live = false) {
 }
 
 function toolLabel(item: ToolItem) {
-  if (item.tool === "etude_run") return item.label.replace(/^etude /, "").replace(/ --yes\b/, "").replace(/ -(?= |$)/g, "");
+  if (item.tool === "etude_run") return item.label.replace(/^(?:etude|papertail) /, "").replace(/ --yes\b/, "").replace(/ -(?= |$)/g, "");
   if (item.tool === "read_attachment") return item.label.replace(/^read /, "");
   return item.label.replace(/^help ?/, "") || "commands";
 }
@@ -1106,8 +1106,8 @@ function ConfirmCard({ item, onAnswer }: { item: ToolItem; onAnswer(item: ToolIt
   const [sent, setSent] = useState(false);
   const dangerText = useDangerText();
   const [open, setOpen] = useState(true);
-  const label = item.label.replace(/^etude /, "").replace(/ --yes\b/, "");
-  const summary = item.summary ?? `Runs etude ${label}.`;
+  const label = item.label.replace(/^(?:etude|papertail) /, "").replace(/ --yes\b/, "");
+  const summary = item.summary ?? `Runs papertail ${label}.`;
   const affected = previewList(item.preview);
   return (
     <div data-agent-confirm className="agent-rise rounded-[14px] border border-foreground/20 bg-[color-mix(in_oklab,var(--background),var(--foreground)_3.5%)] p-3.5" role="alertdialog" aria-label="Confirm" aria-describedby={`cf-${item.id}`}>

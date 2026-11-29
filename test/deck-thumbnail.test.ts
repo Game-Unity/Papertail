@@ -9,7 +9,7 @@ const PNG = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR
 
 async function openCollection(t: TestContext) {
   const dir = mkdtempSync(join(tmpdir(), "etude-deck-thumbnail-"));
-  const path = join(dir, "collection", "etude.db");
+  const path = join(dir, "collection", "papertail.db");
   let etude = await Etude.open(path, { home: dir });
   t.after(() => {
     etude.close();
@@ -54,7 +54,7 @@ test("pack round-trip carries thumbnail bytes and association, while old packs l
   assert.equal(pack.decks[0].thumbnail, `data:image/png;base64,${PNG.toString("base64")}`);
 
   const targetDir = mkdtempSync(join(tmpdir(), "etude-deck-thumbnail-import-"));
-  const imported = await Etude.open(join(targetDir, "collection", "etude.db"), { home: targetDir });
+  const imported = await Etude.open(join(targetDir, "collection", "papertail.db"), { home: targetDir });
   t.after(() => {
     imported.close();
     rmSync(targetDir, { recursive: true, force: true });

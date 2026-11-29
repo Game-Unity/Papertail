@@ -95,7 +95,7 @@ command({
   name: "study counts",
   summary: "Today's queue for a scope: new, learning, review, done today, next due.",
   flags: [DECK_FLAG, QUERY_FLAG, AHEAD_FLAG],
-  examples: ['etude study counts --deck "Networks"', 'etude study counts --deck "Networks" --ahead'],
+  examples: ['papertail study counts --deck "Networks"', 'papertail study counts --deck "Networks" --ahead'],
   output: "{ new, learning, learningSoon, review, doneToday, nextDue }",
   run: (ctx) => ctx.e.counts(scopeOf(ctx.flags)),
 });
@@ -106,7 +106,7 @@ command({
   description:
     "Use `view` to present the card (render its markdown for the learner). Keep `cardId` and `seed`: submit with them so the answer is graded against exactly this variant. On adaptive decks also keep `asOf` and pass it as `--as-of`. Respects daily limits and the preset's ordering; `--exclude` skips the card just answered. With `--ahead`, nothing has to be due: every card in the scope comes up, soonest due first. With `--placement` (adaptive decks), only placement probes come up, and `card` is null once the level is found.",
   flags: [DECK_FLAG, QUERY_FLAG, AHEAD_FLAG, PLACEMENT_FLAG, { name: "exclude", type: "number", description: "Card id to avoid repeating right away." }],
-  examples: ['etude study next --deck "Networks"', 'etude study next --query "tag:delay is:due"', 'etude study next --deck "Networks" --ahead', 'etude study next --deck "Course" --placement 2026-10-27'],
+  examples: ['papertail study next --deck "Networks"', 'papertail study next --query "tag:delay is:due"', 'papertail study next --deck "Networks" --ahead', 'papertail study next --deck "Course" --placement 2026-10-27'],
   output: "{ card: { cardId, itemId, face, seed, type, deck, tags, state, title, grader, view, answerFormat, intervals, asOf?, placement?: session, quickCheck? } | null, counts }",
   run(ctx) {
     if (ctx.flags.placement && !ctx.flags.deck) throw new CliError("--placement needs --deck");
@@ -120,7 +120,7 @@ command({
   summary: "Present a specific card (any time, due or not). A seed reproduces a variant; a new seed gives a new one.",
   args: [{ name: "ref", description: "Card id, or an item id with a single card.", required: true }],
   flags: [{ name: "seed", type: "number", description: "Variant seed. Random when omitted." }, FACE_FLAG],
-  examples: ["etude study card 42 --seed 7"],
+  examples: ["papertail study card 42 --seed 7"],
   output: "{ cardId, itemId, face, seed, view, answerFormat, ... }",
   run(ctx) {
     return presented(ctx.e.present(oneCard(ctx, ctx.args.ref), ctx.flags.seed), ctx);
@@ -141,7 +141,7 @@ command({
     PLACEMENT_FLAG,
   ],
   writes: true,
-  examples: ['etude study submit 42 --seed 7 --answer \'["1.2 ms"]\'', "etude study submit 43 --seed 3 --answer-file answer.md"],
+  examples: ['papertail study submit 42 --seed 7 --answer \'["1.2 ms"]\'', "papertail study submit 43 --seed 3 --answer-file answer.md"],
   output: "{ attemptId: number | null, cardId, grade, suggested, key, wantsFeedback, retry: { hint, view } | null, feedback? }; retry means the grader asked for another try: nothing was stored and there is no key; show retry.hint and ask again with the same card and seed",
   async run(ctx) {
     if (ctx.flags.seed === undefined) throw new CliError("--seed is required (from `study next` or `study card`)");
@@ -184,7 +184,7 @@ command({
   ],
   writes: true,
   dryRun: true,
-  examples: ["etude study rate 42 good --attempt 118", "etude study rate 42 1"],
+  examples: ["papertail study rate 42 good --attempt 118", "papertail study rate 42 1"],
   output: "{ reviewId, cardId, rating, due, in, state }",
   run(ctx) {
     const cardId = oneCard(ctx, ctx.args.ref);
@@ -213,7 +213,7 @@ command({
     PLACEMENT_FLAG,
   ],
   writes: true,
-  examples: ['etude study answer 42 --seed 7 --answer \'["1.2"]\'', 'etude study answer 50 --seed 1 --answer "" --rate good'],
+  examples: ['papertail study answer 42 --seed 7 --answer \'["1.2"]\'', 'papertail study answer 50 --seed 1 --answer "" --rate good'],
   output: "{ attemptId: number | null, grade, key, retry: { hint, view } | null, rated: { reviewId, rating, due, in } | null, needsRating? }",
   async run(ctx) {
     if (ctx.flags.seed === undefined) throw new CliError("--seed is required");
@@ -228,7 +228,7 @@ command({
       return { ...base, rated: { reviewId: rv.reviewId, rating: "next", due: rv.due, in: humanSpan(Date.now(), new Date(rv.due).getTime()), state: stateName(rv.state) } };
     }
     const rating: Rating | null = ctx.flags.rate === "auto" ? r.grade.suggested : parseRating(ctx.flags.rate);
-    if (!rating) return { ...base, rated: null, needsRating: true, hint: `no suggested rating (${r.grade.grader.error ? "grading failed" : r.grade.grader.kind + " grader"}); ask the learner, then: etude study rate ${cardId} <1-4> --attempt ${r.attemptId}` };
+    if (!rating) return { ...base, rated: null, needsRating: true, hint: `no suggested rating (${r.grade.grader.error ? "grading failed" : r.grade.grader.kind + " grader"}); ask the learner, then: papertail study rate ${cardId} <1-4> --attempt ${r.attemptId}` };
     const rv = ctx.e.rate(cardId, rating, { attemptId: r.attemptId, durationMs: ctx.flags.duration, practice: ctx.flags.practice });
     return { ...base, rated: { reviewId: rv.reviewId, rating: RATING_NAMES[rating], due: rv.due, in: humanSpan(Date.now(), new Date(rv.due).getTime()), state: stateName(rv.state) } };
   },
@@ -249,7 +249,7 @@ command({
   description:
     "What the app's Watch button shows, for decks in watch mode (a tour) or any scope. Each card carries `demo.answer` (the item's own `fields.demo`, or what its type's `demo.js` makes) and `demo.grade`: a recorded grade when the item ships one, otherwise the script grader's verdict on that answer. AI-graded cards without a recorded grade come back ungraded instead of calling a model.",
   flags: [DECK_FLAG, QUERY_FLAG, { name: "limit", type: "number", description: "At most this many cards." }],
-  examples: ['etude study watch --deck "Etude Showcase"', 'etude study watch --query "type:chess"'],
+  examples: ['papertail study watch --deck "Etude Showcase"', 'papertail study watch --query "type:chess"'],
   output: "{ cards: [{ cardId, itemId, type, deck, title, seed, view, demo: { answer, grade } }] }",
   async run(ctx) {
     const list = ctx.e.watchList(scopeOf(ctx.flags)).slice(0, ctx.flags.limit ?? Infinity);
@@ -263,4 +263,4 @@ command({
   },
 });
 
-alias("next", "study next", { summary: "Old spelling of `etude study next`." });
+alias("next", "study next", { summary: "Old spelling of `papertail study next`." });

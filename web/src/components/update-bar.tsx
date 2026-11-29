@@ -18,7 +18,7 @@ const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 export const versionOf = (st: UpdateStatus) => (st.kind === "git" ? `${st.version} (${st.commit})` : st.version);
 const behindOf = (st: UpdateStatus) => (st.kind === "git" ? st.behind : st.kind === "desktop" && st.mode === "self" ? (st.ready ? 1 : 0) : st.latest ? 1 : 0);
-const DOWNLOAD = "https://github.com/Game-Unity/Notedrop/releases/latest";
+const DOWNLOAD = "https://github.com/Game-Unity/Papertail/releases/latest";
 
 /** The news in a few words: "3 updates available", "Papertail 2.5.1 is out", "Papertail 2.5.1 is ready". */
 const headline = (st: UpdateStatus) =>

@@ -17,7 +17,7 @@ try {
 } catch {}
 
 // In the phone apps the worker gets native HTTP, the Keychain and the sign-in sheet (ChatGPT plan).
-const hasAuthPlugin = native && !!(globalThis as any).Capacitor?.isPluginAvailable?.("EtudeAuth");
+const hasAuthPlugin = native && !!(globalThis as any).Capacitor?.isPluginAvailable?.("PapertailAuth");
 const capPlatform = (globalThis as any).Capacitor?.getPlatform?.();
 const platform = native && (capPlatform === "ios" || capPlatform === "android") ? capPlatform : "web";
 const core = startCore({ platform, ...(hasAuthPlugin ? { native: (await import("./native-chatgpt.ts")).nativeChatGptHandler() } : {}) });

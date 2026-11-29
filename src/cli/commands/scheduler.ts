@@ -32,7 +32,7 @@ command({
   name: "scheduler show",
   summary: "A script scheduler's definition, including its schedule.js.",
   args: [{ name: "id", description: "Scheduler id.", required: true }],
-  examples: ["etude scheduler show drill"],
+  examples: ["papertail scheduler show drill"],
   run(ctx) {
     if (ctx.args.id === "fsrs") return ctx.e.listSchedulers()[0];
     return ctx.e.scheduler(ctx.args.id);
@@ -48,7 +48,7 @@ command({
     { name: "json", type: "boolean", description: "Print the definition as one JSON object instead of writing files." },
   ],
   writes: true,
-  examples: ["etude scheduler export drill -o my-drill", "etude scheduler export leitner --json"],
+  examples: ["papertail scheduler export drill -o my-drill", "papertail scheduler export leitner --json"],
   output: "{ written: dir, files } or the definition with --json",
   run(ctx) {
     const { schedule, ...meta } = strip(ctx.e.scheduler(ctx.args.id));
@@ -70,7 +70,7 @@ command({
   flags: [{ name: "id", type: "string", description: "Save under this id instead of the one in the source." }],
   writes: true,
   dryRun: true,
-  examples: ["etude scheduler import ./every-monday", "etude scheduler export drill --json | jq '.id=\"drill2\"' | etude scheduler import -"],
+  examples: ["papertail scheduler import ./every-monday", "papertail scheduler export drill --json | jq '.id=\"drill2\"' | papertail scheduler import -"],
   output: "{ result: created|updated|unchanged, scheduler: { id, name, ratings } }",
   run(ctx) {
     const def = loadSource(ctx, ctx.args.source);
@@ -102,7 +102,7 @@ command({
   writes: true,
   dryRun: true,
   confirm: true,
-  examples: ["etude scheduler reset drill --yes"],
+  examples: ["papertail scheduler reset drill --yes"],
   run(ctx) {
     ctx.e.resetScheduler(ctx.args.id);
     return { reset: ctx.args.id };
@@ -116,7 +116,7 @@ command({
   writes: true,
   dryRun: true,
   confirm: true,
-  examples: ["etude scheduler delete every-monday --yes"],
+  examples: ["papertail scheduler delete every-monday --yes"],
   run(ctx) {
     ctx.e.deleteScheduler(ctx.args.id);
     return { deleted: ctx.args.id };

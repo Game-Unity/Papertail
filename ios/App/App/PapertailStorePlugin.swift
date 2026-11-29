@@ -10,10 +10,10 @@ import Capacitor
 /// transaction (JWS) to the server. A transaction is finished only after the page says the server
 /// accepted it (`finish`), so one that never reached the server is offered again on the next launch
 /// (`unfinished`) and through the `transaction` event that `Transaction.updates` feeds.
-@objc(EtudeStorePlugin)
-public class EtudeStorePlugin: CAPPlugin, CAPBridgedPlugin {
-    public let identifier = "EtudeStorePlugin"
-    public let jsName = "EtudeStore"
+@objc(PapertailStorePlugin)
+public class PapertailStorePlugin: CAPPlugin, CAPBridgedPlugin {
+    public let identifier = "PapertailStorePlugin"
+    public let jsName = "PapertailStore"
     public let pluginMethods: [CAPPluginMethod] = [
         CAPPluginMethod(name: "getProducts", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "purchase", returnType: CAPPluginReturnPromise),
@@ -30,7 +30,7 @@ public class EtudeStorePlugin: CAPPlugin, CAPBridgedPlugin {
         // Renewals, purchases approved later (Ask to Buy), refunds and purchases made on another device.
         updates = Task.detached { [weak self] in
             for await result in Transaction.updates {
-                self?.notifyListeners("transaction", data: EtudeStore.describe(result), retainUntilConsumed: true)
+                self?.notifyListeners("transaction", data: PapertailStore.describe(result), retainUntilConsumed: true)
             }
         }
     }
@@ -43,7 +43,7 @@ public class EtudeStorePlugin: CAPPlugin, CAPBridgedPlugin {
         let ids = call.getArray("ids", String.self) ?? []
         Task {
             do {
-                call.resolve(["products": try await EtudeStore.products(ids)])
+                call.resolve(["products": try await PapertailStore.products(ids)])
             } catch {
                 call.reject("Couldn't load the App Store products: \(error.localizedDescription)", "products_failed")
             }
@@ -59,7 +59,7 @@ public class EtudeStorePlugin: CAPPlugin, CAPBridgedPlugin {
         }
         Task { @MainActor in
             do {
-                guard let out = try await EtudeStore.purchase(productId, token: token, scene: self.windowScene()) else {
+                guard let out = try await PapertailStore.purchase(productId, token: token, scene: self.windowScene()) else {
                     call.reject("That product isn't available in the App Store.", "no_product")
                     return
                 }
@@ -76,16 +76,16 @@ public class EtudeStorePlugin: CAPPlugin, CAPBridgedPlugin {
             call.reject("transactionId is required", "invalid")
             return
         }
-        Task { call.resolve(["finished": await EtudeStore.finish(id)]) }
+        Task { call.resolve(["finished": await PapertailStore.finish(id)]) }
     }
 
     @objc func unfinished(_ call: CAPPluginCall) {
-        Task { call.resolve(["transactions": await EtudeStore.unfinished()]) }
+        Task { call.resolve(["transactions": await PapertailStore.unfinished()]) }
     }
 
     @objc func currentEntitlements(_ call: CAPPluginCall) {
         Task {
-            call.resolve(["transactions": await EtudeStore.entitlements()])
+            call.resolve(["transactions": await PapertailStore.entitlements()])
         }
     }
 
@@ -101,7 +101,7 @@ public class EtudeStorePlugin: CAPPlugin, CAPBridgedPlugin {
                 call.reject("Couldn't reach the App Store: \(error.localizedDescription)", "restore_failed")
                 return
             }
-            call.resolve(["cancelled": false, "transactions": await EtudeStore.entitlements()])
+            call.resolve(["cancelled": false, "transactions": await PapertailStore.entitlements()])
         }
     }
 
@@ -129,7 +129,7 @@ public class EtudeStorePlugin: CAPPlugin, CAPBridgedPlugin {
 }
 
 /// StoreKit 2 calls behind the plugin, as plain values the bridge (and the tests) can use.
-enum EtudeStore {
+enum PapertailStore {
     static func products(_ ids: [String]) async throws -> [[String: Any]] {
         try await Product.products(for: ids).sorted { $0.price < $1.price }.map(describe)
     }

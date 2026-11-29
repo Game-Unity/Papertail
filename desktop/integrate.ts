@@ -44,14 +44,14 @@ export async function offerApplicationsFolder(win: BrowserWindow): Promise<boole
   }
 }
 
-const desktopEntry = () => join(homedir(), ".local", "share", "applications", "notedrop-desktop.desktop");
+const desktopEntry = () => join(homedir(), ".local", "share", "applications", "papertail-desktop.desktop");
 
 function entryText(appImage: string): string {
-  return ["[Desktop Entry]", "Type=Application", "Name=Papertail", "Comment=Spaced repetition with programmable card types", `Exec="${appImage.replaceAll('"', '\\"')}" %U`, "Icon=notedrop-desktop", "Categories=Education;", "Terminal=false", ""].join("\n");
+  return ["[Desktop Entry]", "Type=Application", "Name=Papertail", "Comment=Spaced repetition with programmable card types", `Exec="${appImage.replaceAll('"', '\\"')}" %U`, "Icon=papertail-desktop", "Categories=Education;", "Terminal=false", ""].join("\n");
 }
 
 function writeEntry(appImage: string, root: string) {
-  const icon = join(homedir(), ".local", "share", "icons", "hicolor", "512x512", "apps", "notedrop-desktop.png");
+  const icon = join(homedir(), ".local", "share", "icons", "hicolor", "512x512", "apps", "papertail-desktop.png");
   mkdirSync(join(icon, ".."), { recursive: true });
   copyFileSync(join(root, "web", "dist", "icon-512.png"), icon);
   mkdirSync(join(desktopEntry(), ".."), { recursive: true });

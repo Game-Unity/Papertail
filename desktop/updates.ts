@@ -26,7 +26,7 @@ export interface UpdateState {
 }
 
 const EVERY = 6 * 60 * 60 * 1000;
-const RELEASE_SOURCE = { provider: "github" as const, owner: "Game-Unity", repo: "Notedrop" };
+const RELEASE_SOURCE = { provider: "github" as const, owner: "Game-Unity", repo: "Papertail" };
 
 /** What went wrong, in a line someone can act on. */
 function plain(e: unknown): string {
@@ -42,7 +42,7 @@ function updateMode(distribution: UpdateDistribution): UpdateMode {
   if (process.platform === "win32" || process.env.APPIMAGE) return "self";
   if (process.platform === "darwin") {
     const info = JSON.parse(readFileSync(join(app.getAppPath(), "package.json"), "utf8"));
-    return info.etudeDesktop?.macSigned ? "self" : "link";
+    return info.papertailDesktop?.macSigned ? "self" : "link";
   }
   // electron-builder marks .deb and .rpm installs; the AUR recipe marks its own as "pacman".
   try {

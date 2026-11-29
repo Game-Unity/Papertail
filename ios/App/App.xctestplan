@@ -8,7 +8,7 @@
   ],
   "defaultOptions": {
     "storeKitConfigurationFileReference": {
-      "identifier": "App/Etude.storekit"
+      "identifier": "App/Papertail.storekit"
     }
   },
   "testTargets": [

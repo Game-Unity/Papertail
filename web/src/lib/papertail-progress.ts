@@ -1,10 +1,10 @@
 import { api, type DeckNode } from "@/lib/api";
-import { masterySearch, partitionProgress, type NoteDropProgress } from "@/lib/notedrop-metrics";
-export { dueSearch, escapeDeckSearch, masterySearch, partitionProgress } from "@/lib/notedrop-metrics";
-export type { NoteDropProgress } from "@/lib/notedrop-metrics";
+import { masterySearch, partitionProgress, type PapertailProgress } from "@/lib/papertail-metrics";
+export { dueSearch, escapeDeckSearch, masterySearch, partitionProgress } from "@/lib/papertail-metrics";
+export type { PapertailProgress } from "@/lib/papertail-metrics";
 
 interface CachedProgress {
-  value: NoteDropProgress;
+  value: PapertailProgress;
   updatedAt: number;
 }
 
@@ -12,7 +12,7 @@ const CACHE_MS = 30_000;
 const INVALIDATED_EVENT = "Papertail:progress-invalidated";
 const DECK_LIST_UPDATED_EVENT = "Papertail:deck-list-updated";
 const cache = new Map<string, CachedProgress>();
-const inFlight = new Map<string, Promise<NoteDropProgress>>();
+const inFlight = new Map<string, Promise<PapertailProgress>>();
 const inFlightDecks = new Map<string, string>();
 const generations = new Map<string, number>();
 let deckCache: { value: DeckNode[]; updatedAt: number } | null = null;
@@ -45,7 +45,7 @@ export function loadDeckList(force = false) {
   return request;
 }
 
-export async function loadProgress(deck: string, total: number, newCards: number, force = false): Promise<NoteDropProgress> {
+export async function loadProgress(deck: string, total: number, newCards: number, force = false): Promise<PapertailProgress> {
   const entry = cache.get(deck);
   if (entry && entry.value.total === total && entry.value.new === newCards && !force && Date.now() - entry.updatedAt < CACHE_MS) {
     return entry.value;

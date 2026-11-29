@@ -1,12 +1,12 @@
 // Papertail.app: starts the bundled Etude-based server and shows it in a native window.
-// Everything it needs is inside the bundle (Node + the app); data lives in ~/.notedrop.
+// Everything it needs is inside the bundle (Node + the app); data lives in ~/.papertail.
 import Cocoa
 import WebKit
 
 let bundle = Bundle.main.resourceURL!
 let nodeBin = bundle.appendingPathComponent("node/bin/node")
 let appDir = bundle.appendingPathComponent("app")
-let home = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent(".notedrop")
+let home = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent(".papertail")
 let logURL = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Library/Logs/Papertail.log")
 let preferredPort = 4613
 
@@ -95,7 +95,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKUIDe
             port = freePort()
         }
         // First launch: a fresh collection gets the showcase deck, so there's something to try.
-        if !FileManager.default.fileExists(atPath: home.appendingPathComponent("etude.db").path) {
+        if !FileManager.default.fileExists(atPath: home.appendingPathComponent("papertail.db").path) {
             _ = run(["pack", "import", appDir.appendingPathComponent("examples/showcase.pack.json").path], wait: true)
         }
         server = run(["serve", "--port", String(port)], wait: false)
@@ -115,8 +115,8 @@ class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKUIDe
         p.arguments = [appDir.appendingPathComponent("bin/etude.js").path] + args
         p.currentDirectoryURL = appDir
         var env = ProcessInfo.processInfo.environment
-        env["ETUDE_HOME"] = env["ETUDE_HOME"] ?? home.path
-        env["NOTEDROP_PROFILE"] = "stable"
+        env["PAPERTAIL_HOME"] = env["PAPERTAIL_HOME"] ?? home.path
+        env["PAPERTAIL_PROFILE"] = "stable"
         env["NODE_NO_WARNINGS"] = "1"
         p.environment = env
         if let l = log { p.standardOutput = l; p.standardError = l }
@@ -176,7 +176,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKUIDe
     @objc func zoomOut() { web.pageZoom = max(0.5, web.pageZoom - 0.1) }
     @objc func zoomReset() { web.pageZoom = 1 }
     @objc func openInBrowser() { NSWorkspace.shared.open(web.url?.host == "127.0.0.1" ? web.url! : base) }
-    @objc func showData() { NSWorkspace.shared.activateFileViewerSelecting([home.appendingPathComponent("etude.db")]) }
+    @objc func showData() { NSWorkspace.shared.activateFileViewerSelecting([home.appendingPathComponent("papertail.db")]) }
 
     func buildMenu() {
         let main = NSMenu()

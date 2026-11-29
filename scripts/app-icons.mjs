@@ -6,7 +6,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const BG = "#000000";
-const source = fileURLToPath(new URL("../assets/notedrop-icon.svg", import.meta.url));
+const source = fileURLToPath(new URL("../assets/papertail-icon.svg", import.meta.url));
 const out = fileURLToPath(new URL("../assets/", import.meta.url));
 mkdirSync(out, { recursive: true });
 const png = (buf, name) => sharp(buf).png().toFile(join(out, name));

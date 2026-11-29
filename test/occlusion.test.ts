@@ -11,7 +11,7 @@ process.on("exit", () => dirs.forEach((d) => { try { rmSync(d, { recursive: true
 async function fresh() {
   const dir = mkdtempSync(join(process.env.TMPDIR ?? tmpdir(), "etude-occlusion-"));
   dirs.push(dir);
-  return { e: await Etude.open(join(dir, "etude.db"), { home: dir }), dir };
+  return { e: await Etude.open(join(dir, "papertail.db"), { home: dir }), dir };
 }
 
 const HEART = [
@@ -165,7 +165,7 @@ import { writeFileSync } from "node:fs";
 
 async function cli(home: string, argv: string[]) {
   let out = "", err = "";
-  const code = await run(argv, { env: { ETUDE_HOME: home }, stdout: (s: string) => (out += s), stderr: (s: string) => (err += s), stdin: () => "", isTTY: false } as any);
+  const code = await run(argv, { env: { PAPERTAIL_HOME: home }, stdout: (s: string) => (out += s), stderr: (s: string) => (err += s), stdin: () => "", isTTY: false } as any);
   return { code, out: out ? JSON.parse(out) : null, err };
 }
 const PNG_800x500 = () => {

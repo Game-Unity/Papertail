@@ -3,10 +3,10 @@
 Etude imports Anki packages (`.apkg` deck exports and `.colpkg` collection exports) in both the current zstd format and the older schema. Notes, cards, notetype templates and CSS, decks, tags, media, presets and review history come across; imported cards are studied and scheduled by Etude from then on.
 
 ```sh
-etude anki import spanish.apkg            # content and scheduling
-etude anki import spanish.apkg --dry-run  # report only, nothing written
-etude anki import spanish.apkg --no-scheduling
-etude anki import backlog.colpkg --deck-prefix "Anki"
+papertail anki import spanish.apkg            # content and scheduling
+papertail anki import spanish.apkg --dry-run  # report only, nothing written
+papertail anki import spanish.apkg --no-scheduling
+papertail anki import backlog.colpkg --deck-prefix "Anki"
 ```
 
 The same import is on the Decks page's Import button (`.apkg` and `.colpkg`, with packs in the same picker) and at `POST /api/anki/import`, where the package is the request body:

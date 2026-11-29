@@ -9,7 +9,7 @@ Checked against Apple's pages on 27 Oct 2026: screenshot specifications, app pri
 | Platform | iOS |
 | Name | Etude: Practice Anything |
 | Primary language | English (U.S.) |
-| Bundle ID | study.etude.app |
+| Bundle ID | com.gameunity.papertail.app |
 | SKU | etude-ios |
 | User access | Full access |
 

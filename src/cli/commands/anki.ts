@@ -15,7 +15,7 @@ command({
   ],
   writes: true,
   dryRun: "self",
-  examples: ["etude anki import spanish.apkg --dry-run", "etude anki import spanish.apkg", 'etude anki import backlog.colpkg --deck-prefix "Anki"'],
+  examples: ["papertail anki import spanish.apkg --dry-run", "papertail anki import spanish.apkg", 'papertail anki import backlog.colpkg --deck-prefix "Anki"'],
   output:
     "{ format, dryRun, scheduling, types: { created, updated, unchanged }, presets: { created, updated, unchanged }, decks, items: { created, updated, unchanged }, cards, reviews, read: { notes, cards, reviews }, media: { files, bytes }, skipped: [{ what, name, reason }] }",
   run(ctx) {

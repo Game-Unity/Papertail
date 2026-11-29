@@ -61,7 +61,7 @@ async function fakeModel(protocol: "chat" | "responses", steps: Step[], opts: { 
 
 async function collection(feedback: unknown) {
   const dir = mkdtempSync(join(process.env.TMPDIR ?? tmpdir(), "etude-agent-"));
-  const e = await Etude.open(join(dir, "etude.db"), { home: dir });
+  const e = await Etude.open(join(dir, "papertail.db"), { home: dir });
   e.updateSettings({ ai: { ...e.settings().ai, feedback: feedback as any, decision: null } });
   return { dir, e };
 }
@@ -271,7 +271,7 @@ test("HTTP: SSE stream, confirm endpoint and undo endpoint", async () => {
 test("CLI: agent ask, list, show; --yes allows confirmations", async () => {
   const fake = await fakeModel("chat", [{ calls: [run_(["deck", "create", "Tmp"])] }, { calls: [run_(["deck", "delete", "Tmp"])] }, { text: "gone" }]);
   const dir = mkdtempSync(join(process.env.TMPDIR ?? tmpdir(), "etude-agent-cli-"));
-  const io = (sink: { out: string; err: string }) => ({ stdout: (s: string) => (sink.out += s), stderr: (s: string) => (sink.err += s), stdin: () => "", isTTY: false, env: { ETUDE_HOME: dir } });
+  const io = (sink: { out: string; err: string }) => ({ stdout: (s: string) => (sink.out += s), stderr: (s: string) => (sink.err += s), stdin: () => "", isTTY: false, env: { PAPERTAIL_HOME: dir } });
   try {
     let s = { out: "", err: "" };
     assert.equal(await run(["settings", "set", `ai.feedback={"kind":"openai-chat","url":"${fake.base}/v1/chat/completions","model":"m"}`, "ai.decision=null"], io(s)), 0, s.err);

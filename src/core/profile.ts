@@ -2,14 +2,14 @@ import { closeSync, existsSync, mkdirSync, openSync, readFileSync, realpathSync,
 import { homedir } from "node:os";
 import { basename, dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
 
-export type NoteDropProfile = "dev" | "stable";
+export type PapertailProfile = "dev" | "stable";
 
 export class ProfileConfigurationError extends Error {}
 
-const profileHome = (profile: NoteDropProfile) => join(homedir(), profile === "dev" ? ".notedrop-dev" : ".notedrop");
-export const noteDropProfilePort = (profile: NoteDropProfile) => (profile === "dev" ? 4612 : 4613);
+const profileHome = (profile: PapertailProfile) => join(homedir(), profile === "dev" ? ".papertail-dev" : ".papertail");
+export const papertailProfilePort = (profile: PapertailProfile) => (profile === "dev" ? 4612 : 4613);
 const originalHome = () => join(homedir(), ".etude");
-const otherProfile = (profile: NoteDropProfile): NoteDropProfile => (profile === "dev" ? "stable" : "dev");
+const otherProfile = (profile: PapertailProfile): PapertailProfile => (profile === "dev" ? "stable" : "dev");
 
 function canonical(path: string): string {
   let current = resolve(path);
@@ -38,41 +38,44 @@ export function assertSafeStoragePaths(home: string, dbPath: string, appRoot: st
   const root = canonical(appRoot);
   const resolvedHome = canonical(home);
   const resolvedDb = canonical(dbPath);
-  if (within(resolvedHome, root)) throw new ProfileConfigurationError(`ETUDE_HOME must be outside the repository or installation directory: ${resolvedHome}`);
+  if (within(resolvedHome, root)) throw new ProfileConfigurationError(`PAPERTAIL_HOME must be outside the repository or installation directory: ${resolvedHome}`);
   if (within(resolvedDb, root)) throw new ProfileConfigurationError(`The database must be outside the repository or installation directory: ${resolvedDb}`);
 }
 
-export function resolveNoteDropProfile(profile: NoteDropProfile, env: Record<string, string | undefined>, appRoot: string, dbOverride?: string) {
-  const home = resolve(env.ETUDE_HOME ?? profileHome(profile));
-  const dbPath = resolve(dbOverride ?? env.ETUDE_DB ?? join(home, "etude.db"));
-  const port = env.ETUDE_PORT === undefined ? noteDropProfilePort(profile) : Number(env.ETUDE_PORT);
-  if (!Number.isInteger(port) || port < 1 || port > 65535) throw new ProfileConfigurationError(`ETUDE_PORT must be an integer between 1 and 65535.`);
-  const reservedPorts = new Set([4610, 4611, noteDropProfilePort(otherProfile(profile))]);
-  if (reservedPorts.has(port)) throw new ProfileConfigurationError(`Port ${port} is reserved for Etude Original, Vite, or the other NoteDrop profile.`);
+export function resolvePapertailProfile(profile: PapertailProfile, env: Record<string, string | undefined>, appRoot: string, dbOverride?: string) {
+  const home = resolve(env.PAPERTAIL_HOME ?? profileHome(profile));
+  const dbPath = resolve(dbOverride ?? env.PAPERTAIL_DB ?? join(home, "papertail.db"));
+  const port = env.PAPERTAIL_PORT === undefined ? papertailProfilePort(profile) : Number(env.PAPERTAIL_PORT);
+  if (!Number.isInteger(port) || port < 1 || port > 65535) throw new ProfileConfigurationError(`PAPERTAIL_PORT must be an integer between 1 and 65535.`);
+  const reservedPorts = new Set([4610, 4611, papertailProfilePort(otherProfile(profile))]);
+  if (reservedPorts.has(port)) throw new ProfileConfigurationError(`Port ${port} is reserved for Etude Original, Vite, or the other Papertail profile.`);
 
   assertSafeStoragePaths(home, dbPath, appRoot);
   if (!within(canonical(dbPath), canonical(home))) throw new ProfileConfigurationError(`The database must stay inside the ${profile} data directory: ${home}`);
 
   const reservedHomes = [originalHome(), profileHome(otherProfile(profile))];
   if (reservedHomes.some((reserved) => samePath(home, reserved))) {
-    throw new ProfileConfigurationError(`${profile} data must not share a directory with Etude Original or the other NoteDrop profile: ${home}`);
+    throw new ProfileConfigurationError(`${profile} data must not share a directory with Etude Original or the other Papertail profile: ${home}`);
   }
-  const marker = join(home, ".notedrop-profile");
+  const marker = join(home, ".papertail-profile");
   if (existsSync(marker) && readFileSync(marker, "utf8").trim() !== profile) {
-    throw new ProfileConfigurationError(`${home} is already assigned to another NoteDrop profile.`);
+    throw new ProfileConfigurationError(`${home} is already assigned to another Papertail profile.`);
   }
 
-  const reservedDatabases = reservedHomes.map((reserved) => join(reserved, "etude.db"));
+  const reservedDatabases = [
+    join(originalHome(), "etude.db"),
+    join(profileHome(otherProfile(profile)), "papertail.db"),
+  ];
   if (reservedDatabases.some((reserved) => samePath(dbPath, reserved))) {
-    throw new ProfileConfigurationError(`${profile} database must not share Etude Original's or the other NoteDrop profile's database: ${dbPath}`);
+    throw new ProfileConfigurationError(`${profile} database must not share Etude Original's or the other Papertail profile's database: ${dbPath}`);
   }
 
   return { profile, home, dbPath, port };
 }
 
-export function claimNoteDropProfile(profile: NoteDropProfile, home: string): void {
+export function claimPapertailProfile(profile: PapertailProfile, home: string): void {
   mkdirSync(home, { recursive: true });
-  const marker = join(home, ".notedrop-profile");
+  const marker = join(home, ".papertail-profile");
   let fd: number;
   try {
     fd = openSync(marker, "wx", 0o600);
@@ -84,17 +87,17 @@ export function claimNoteDropProfile(profile: NoteDropProfile, home: string): vo
   } catch (error) {
     if ((error as NodeJS.ErrnoException).code !== "EEXIST") throw error;
     if (readFileSync(marker, "utf8").trim() !== profile) {
-      throw new ProfileConfigurationError(`${home} is already assigned to another NoteDrop profile.`);
+      throw new ProfileConfigurationError(`${home} is already assigned to another Papertail profile.`);
     }
   }
 }
 
-export function profileEnvironment(profile: NoteDropProfile, env: Record<string, string | undefined>, appRoot: string): Record<string, string | undefined> {
-  const configured = resolveNoteDropProfile(profile, env, appRoot);
+export function profileEnvironment(profile: PapertailProfile, env: Record<string, string | undefined>, appRoot: string): Record<string, string | undefined> {
+  const configured = resolvePapertailProfile(profile, env, appRoot);
   return {
     ...env,
-    NOTEDROP_PROFILE: profile,
-    ETUDE_HOME: configured.home,
-    ETUDE_PORT: String(configured.port),
+    PAPERTAIL_PROFILE: profile,
+    PAPERTAIL_HOME: configured.home,
+    PAPERTAIL_PORT: String(configured.port),
   };
 }

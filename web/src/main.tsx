@@ -1,7 +1,7 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import "./index.css";
-import "./notedrop.css";
+import "./papertail.css";
 import "./desktop-layout.css";
 import "./components/sidebar/Sidebar.css";
 import { App } from "./App";

@@ -851,7 +851,7 @@ Today: ${new Date().toISOString().slice(0, 10)}${page ? `\nThe user is looking a
           },
         });
         modelName = res.model;
-        if (process.env.ETUDE_AGENT_TRACE) process.stderr.write(`[agent] step ${round + 1}: ${res.ms} ms, ${res.toolCalls.length} call(s), ${res.text.length} chars\n`);
+        if (process.env.PAPERTAIL_AGENT_TRACE) process.stderr.write(`[agent] step ${round + 1}: ${res.ms} ms, ${res.toolCalls.length} call(s), ${res.text.length} chars\n`);
         if (res.text && !textItem) items.push({ type: "text", text: res.text });
         if (!res.toolCalls.length) {
           finalText = res.text;

@@ -6,7 +6,7 @@ import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { commandState, installCommand, refreshAppImageCommand } from "./command.ts";
 import { Engine } from "./engine.ts";
-import { claimNoteDropProfile, profileEnvironment } from "../src/core/profile.ts";
+import { claimPapertailProfile, profileEnvironment } from "../src/core/profile.ts";
 import { probe } from "./find.ts";
 import { offerAppMenuEntry, offerApplicationsFolder } from "./integrate.ts";
 import { log, logDir, logEngine } from "./log.ts";
@@ -19,7 +19,7 @@ const ROOT = join(HERE, "..");
 const PAGES = pathToFileURL(join(HERE, "pages")).href + "/";
 const VERSION: string = JSON.parse(readFileSync(join(ROOT, "package.json"), "utf8")).version;
 const DISTRIBUTION = updateDistribution(ROOT, process.env, app.isPackaged);
-process.env.NOTEDROP_DISTRIBUTION = DISTRIBUTION;
+process.env.PAPERTAIL_DISTRIBUTION = DISTRIBUTION;
 const DEFAULT_BG = "#1c1c1c";
 const isMac = process.platform === "darwin";
 /** What Etude's own pages may use. Everything else (camera, microphone, location, notifications…) is refused. */
@@ -44,7 +44,7 @@ else {
   });
   app.on("window-all-closed", () => app.quit());
   app.on("before-quit", stopEngine);
-  app.setAboutPanelOptions({ applicationName: "Papertail", applicationVersion: VERSION, website: "https://github.com/Game-Unity/Notedrop" });
+  app.setAboutPanelOptions({ applicationName: "Papertail", applicationVersion: VERSION, website: "https://github.com/Game-Unity/Papertail" });
   app.whenReady().then(async () => {
     log(`Etude ${VERSION} starting (Electron ${process.versions.electron}, ${process.platform})`);
     protect();
@@ -52,7 +52,7 @@ else {
     Menu.setApplicationMenu(menu());
     createWindow();
     if (await offerApplicationsFolder(win!)) return;
-    // What the app was given wins (the session's display, a test's ETUDE_HOME); the shell adds the
+    // What the app was given wins (the session's display, a test's PAPERTAIL_HOME); the shell adds the
     // rest, and its fuller PATH.
     const shellEnv = await loginShellEnv();
     if (shellEnv) {
@@ -84,9 +84,9 @@ async function boot(path = "/") {
       throw new Error(`The web app isn't built yet. Run \`npm run build\` in ${ROOT}, then try again.`);
     const profile = app.isPackaged ? "stable" : "dev";
     const profileEnv = profileEnvironment(profile, env, ROOT);
-    claimNoteDropProfile(profile, profileEnv.ETUDE_HOME!);
+    claimPapertailProfile(profile, profileEnv.PAPERTAIL_HOME!);
     engine = await Engine.start({ root: ROOT, env: profileEnv, log, output: logEngine });
-    updateDataPaths = { home: profileEnv.ETUDE_HOME!, dbPath: engine.collection };
+    updateDataPaths = { home: profileEnv.PAPERTAIL_HOME!, dbPath: engine.collection };
     engine.onExit = stopped;
     log(engine.owned ? `engine ${engine.version} ready at ${engine.origin}` : `using the engine already running at ${engine.origin} (${engine.version}) for the same collection`);
     if (!engine.owned) watch(engine);
@@ -383,7 +383,7 @@ function menu(): Menu {
       role: "help",
       submenu: [
         { label: "Etude Website", click: () => void shell.openExternal("https://etude.study") },
-        { label: "Report a Problem", click: () => void shell.openExternal("https://github.com/Game-Unity/Notedrop/issues") },
+        { label: "Report a Problem", click: () => void shell.openExternal("https://github.com/Game-Unity/Papertail/issues") },
         { type: "separator" },
         { label: "Show Logs", click: () => void shell.openPath(logDir()) },
         ...(isMac ? [] : ([{ type: "separator" }, { role: "about" }] as MenuItemConstructorOptions[])),

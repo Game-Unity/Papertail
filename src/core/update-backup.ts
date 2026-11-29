@@ -29,7 +29,7 @@ function within(path: string, root: string): boolean {
 function assertBackupPaths(home: string, dbPath: string) {
   const resolvedHome = resolve(home);
   const resolvedDb = resolve(dbPath);
-  if (!within(resolvedDb, resolvedHome)) throw new Error(`The database must stay inside the Notedrop data directory: ${resolvedHome}`);
+  if (!within(resolvedDb, resolvedHome)) throw new Error(`The database must stay inside the Papertail data directory: ${resolvedHome}`);
 }
 
 async function copyDatabase(sql: SqlConnection | null, source: string, destination: string): Promise<number> {
@@ -80,7 +80,7 @@ export async function createUpdateBackup(opts: {
   const home = resolve(opts.home);
   const dbPath = resolve(opts.dbPath);
   assertBackupPaths(home, dbPath);
-  if (!existsSync(dbPath)) throw new Error(`Cannot back up Notedrop data: database does not exist at ${dbPath}`);
+  if (!existsSync(dbPath)) throw new Error(`Cannot back up Papertail data: database does not exist at ${dbPath}`);
   mkdirSync(home, { recursive: true });
   const root = join(home, "update-backups");
   mkdirSync(root, { recursive: true, mode: 0o700 });
@@ -117,7 +117,7 @@ export function readUpdateBackup(directory: string): UpdateBackupManifest {
   const path = resolve(directory);
   const raw = JSON.parse(readFileSync(join(path, "manifest.json"), "utf8"));
   if (raw?.version !== 1 || !["update", "migration", "before-restore"].includes(raw.kind) || raw.database !== "collection.db" || typeof raw.sourceDatabase !== "string") {
-    throw new Error(`${path} is not a valid Notedrop update backup`);
+    throw new Error(`${path} is not a valid Papertail update backup`);
   }
   const db = join(path, raw.database);
   if (!existsSync(db)) throw new Error(`Backup database is missing: ${db}`);
@@ -133,7 +133,7 @@ export async function restoreUpdateBackup(directory: string, home: string, dbPat
   const previous = await createUpdateBackup({ home: resolvedHome, dbPath: resolvedDb, appVersion: "restore", kind: "before-restore" });
   const { backup, DatabaseSync } = await import("node:sqlite");
   const source = new DatabaseSync(join(resolve(directory), manifest.database), { readOnly: true });
-  const staged = join(dirname(resolvedDb), `.notedrop-restore-${process.pid}.db`);
+  const staged = join(dirname(resolvedDb), `.papertail-restore-${process.pid}.db`);
   try {
     rmSync(staged, { force: true });
     await backup(source, staged);

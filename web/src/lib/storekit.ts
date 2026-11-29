@@ -1,6 +1,6 @@
 // Papertail Sync bought inside the store apps: Apple In-App Purchase on iOS
-// (ios/App/App/EtudeStorePlugin.swift, StoreKit 2) and Google Play Billing on Android
-// (android/app/src/main/java/study/etude/app/EtudeStorePlugin.kt). Both plugins have the same shape;
+// (ios/App/App/PapertailStorePlugin.swift, StoreKit 2) and Google Play Billing on Android
+// (android/app/src/main/java/study/etude/app/PapertailStorePlugin.kt). Both plugins have the same shape;
 // src/browser/native-shell.ts exposes the one for this platform as globalThis.__etudeStoreKit, so
 // this module doesn't import Capacitor. On Android a plan id is "etude_sync:monthly" (product and
 // base plan), the purchase token stands in for the JWS, and "finish" means acknowledge.

@@ -12,7 +12,7 @@ command({
   name: "agent ask",
   summary: "Send a message to the assistant and wait for its reply. It can run Etude commands on the collection.",
   description:
-    "Starts a new conversation unless --conversation is given. Destructive commands the assistant wants to run are denied unless --yes is given. The collection is snapshotted before the reply's first write, so `etude agent undo` can put it back. Progress (each command it runs) goes to stderr.",
+    "Starts a new conversation unless --conversation is given. Destructive commands the assistant wants to run are denied unless --yes is given. The collection is snapshotted before the reply's first write, so `papertail agent undo` can put it back. Progress (each command it runs) goes to stderr.",
   args: [{ name: "message", description: "What to ask.", required: true, variadic: true }],
   flags: [
     { name: "conversation", type: "string", short: "c", description: "Continue this conversation.", placeholder: "ID" },
@@ -21,7 +21,7 @@ command({
     { name: "yes", type: "boolean", short: "y", description: "Allow destructive commands without asking." },
   ],
   writes: true,
-  examples: ['etude agent ask "make a deck from these notes" --attach notes.md', 'etude agent ask -c 1a2b3c4d "now move it under Languages"', 'etude agent ask --model openrouter:deepseek/deepseek-v4.1-flash-1017 "switch to the Nord theme"'],
+  examples: ['papertail agent ask "make a deck from these notes" --attach notes.md', 'papertail agent ask -c 1a2b3c4d "now move it under Languages"', 'papertail agent ask --model openrouter:deepseek/deepseek-v4.1-flash-1017 "switch to the Nord theme"'],
   output: "{ conversation, reply, commands: [{ command, status, exit }], changed, canUndo, model, ms, error? }",
   async run(ctx) {
     const a = agentFor(ctx.e);

@@ -22,12 +22,12 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
 
-            <!-- etude://deck/Spanish, etude://study?deck=… -->
+            <!-- papertail://deck/Spanish, papertail://study?deck=… -->
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
-                <data android:scheme="etude" />
+                <data android:scheme="papertail" />
             </intent-filter>
 
             <!-- App Links: https://etude.study/app/… opens here once the site serves

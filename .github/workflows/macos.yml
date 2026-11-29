@@ -34,7 +34,7 @@ jobs:
       - name: Smoke test (the bundled server starts and serves the app)
         run: |
           APP=dist/macos/arm64/Papertail.app/Contents/Resources
-          export ETUDE_HOME="$RUNNER_TEMP/etude-home"
+          export PAPERTAIL_HOME="$RUNNER_TEMP/etude-home"
           "$APP/node/bin/node" "$APP/app/bin/etude.js" pack import "$APP/app/examples/showcase.pack.json" > /dev/null
           "$APP/node/bin/node" "$APP/app/bin/etude.js" serve --port 4699 &
           for i in $(seq 1 50); do curl -fsS http://127.0.0.1:4699/api/decks > /dev/null && break; sleep 0.2; done

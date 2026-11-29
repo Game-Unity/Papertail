@@ -1,5 +1,5 @@
 {
-  "name": "@zibhelina/etude",
+  "name": "@game-unity/papertail",
   "version": "2.0.0",
   "description": "Spaced-repetition practice with programmable card types and AI grading.",
   "keywords": [
@@ -13,13 +13,13 @@
     "self-hosted"
   ],
   "author": "Joao Araujo",
-  "homepage": "https://github.com/Game-Unity/Notedrop#readme",
+  "homepage": "https://github.com/Game-Unity/Papertail#readme",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/Game-Unity/Notedrop.git"
+    "url": "git+https://github.com/Game-Unity/Papertail.git"
   },
   "bugs": {
-    "url": "https://github.com/Game-Unity/Notedrop/issues"
+    "url": "https://github.com/Game-Unity/Papertail/issues"
   },
   "license": "AGPL-3.0-only",
   "files": [
@@ -56,7 +56,7 @@
     "prepack": "npm run build",
     "site": "node site/build.ts",
     "site:serve": "node site/tools/serve.mjs",
-    "test:wasm": "ETUDE_SQL=wasm node --test \"test/**/*.test.ts\"",
+    "test:wasm": "PAPERTAIL_SQL=wasm node --test \"test/**/*.test.ts\"",
     "build:browser": "node src/browser/tools/build-frame.mjs && vite build --config src/browser/vite.config.ts",
     "app:version": "node scripts/native-version.mjs",
     "app:sync": "npm run app:version && npm run build:browser && cap sync",

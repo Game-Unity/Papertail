@@ -12,7 +12,7 @@ process.on("exit", () => dirs.forEach((d) => { try { rmSync(d, { recursive: true
 async function fresh() {
   const dir = mkdtempSync(join(process.env.TMPDIR ?? tmpdir(), "etude-anki-io-"));
   dirs.push(dir);
-  return { e: await Etude.open(join(dir, "etude.db"), { home: dir }), dir };
+  return { e: await Etude.open(join(dir, "papertail.db"), { home: dir }), dir };
 }
 
 // Image occlusion notes from Anki (fixtures built by scripts/make-occlusion-fixtures.ts).

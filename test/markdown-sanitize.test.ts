@@ -52,7 +52,7 @@ const PAYLOADS: [string, string][] = [
   ["base href", `<base href="https://evil.example/">`],
   ["link import", `<link rel="stylesheet" href="https://evil.example/x.css">`],
   ["math xlink", `<math><mi xlink:href="javascript:alert(1)">m</mi></math>`],
-  ["dom clobbering id", `<img id="ETUDE_CONFIG" name="ETUDE_CONFIG" src="/x.png">`],
+  ["dom clobbering id", `<img id="PAPERTAIL_CONFIG" name="PAPERTAIL_CONFIG" src="/x.png">`],
   ["img svg data uri", `<img src="data:image/svg+xml,<svg onload=alert(1)>">`],
   ["video onerror", `<video src=x onerror=alert(1)></video>`],
   ["textarea break-out", `<textarea><img src=x onerror=alert(1)></textarea>`],

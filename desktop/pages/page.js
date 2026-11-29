@@ -11,6 +11,6 @@ addEventListener("DOMContentLoaded", () => {
     const el = document.getElementById(id);
     if (el && q.get(id)) el.textContent = q.get(id);
   }
-  document.getElementById("retry")?.addEventListener("click", () => window.etudeDesktop?.retry());
-  document.getElementById("logs")?.addEventListener("click", () => window.etudeDesktop?.showLogs());
+  document.getElementById("retry")?.addEventListener("click", () => window.papertailDesktop?.retry());
+  document.getElementById("logs")?.addEventListener("click", () => window.papertailDesktop?.showLogs());
 });

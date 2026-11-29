@@ -1,6 +1,6 @@
 // The Etude account on an etude-cloud server: sign-in, devices, passkeys, email, export, deletion,
 // the Sync subscription, and the paid Market (catalog, library, selling, review).
-// The device token is kept per install in $ETUDE_HOME/account.json (0600); the collection never holds it.
+// The device token is kept per install in $PAPERTAIL_HOME/account.json (0600); the collection never holds it.
 import { chmodSync, existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { EtudeError, type Etude } from "./engine.ts";
@@ -83,9 +83,9 @@ export class AccountClient {
     renameSync(tmp, this.file);
   }
 
-  /** The server this install talks to: saved choice, then $ETUDE_CLOUD_URL, then sync.etude.study. */
+  /** The server this install talks to: saved choice, then $PAPERTAIL_CLOUD_URL, then sync.etude.study. */
   server(): string {
-    return this.load().server || process.env?.ETUDE_CLOUD_URL || DEFAULT_CLOUD;
+    return this.load().server || process.env?.PAPERTAIL_CLOUD_URL || DEFAULT_CLOUD;
   }
   token(): string | undefined {
     return this.load().token;
@@ -280,7 +280,7 @@ export class AccountClient {
   appleTransaction = (jws: string) => this.json("POST", "/v1/billing/apple/transaction", { jws });
   // ── Sync subscription (Google Play, in the Android app) ───────
   googleInfo = () => this.json("GET", "/v1/billing/google");
-  googlePurchase = (purchaseToken: string) => this.json("POST", "/v1/billing/google/purchase", { purchaseToken, packageName: "study.etude.app" });
+  googlePurchase = (purchaseToken: string) => this.json("POST", "/v1/billing/google/purchase", { purchaseToken, packageName: "com.gameunity.papertail.app" });
 
   // ── paid Market ───────────────────────────────────────────────
   async paidIndex() {

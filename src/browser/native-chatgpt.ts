@@ -1,12 +1,12 @@
 // Sign in with ChatGPT inside the phone apps, main-thread half. The core runs in a worker, which
 // can't reach Capacitor plugins, so the worker sends { native: { nid, op, args } } and this answers
-// with { nativeReply: nid, ok, value | error }. The plugin (ios/App/App/EtudeAuthPlugin.swift)
+// with { nativeReply: nid, ok, value | error }. The plugin (ios/App/App/PapertailAuthPlugin.swift)
 // does OpenAI's HTTP outside the WebView, keeps the credential files in the Keychain, runs the
 // 127.0.0.1 listener and shows the sign-in page in a browser sheet. See setChatGptNativeHost in
 // src/core/chatgpt.ts for the worker half.
 import { registerPlugin } from "@capacitor/core";
 
-export interface EtudeAuthPlugin {
+export interface PapertailAuthPlugin {
   request(o: { url: string; method: string; headers: Record<string, string>; body?: string; timeoutMs: number }): Promise<{ status: number; headers: Record<string, string>; body: string }>;
   secureGet(o: { name: string }): Promise<{ value: string | null }>;
   secureSet(o: { name: string; value: string }): Promise<void>;
@@ -17,7 +17,7 @@ export interface EtudeAuthPlugin {
 }
 
 /** The ops the worker may ask for, mapped onto the plugin. */
-export function nativeChatGptHandler(plugin: EtudeAuthPlugin = registerPlugin<EtudeAuthPlugin>("EtudeAuth")) {
+export function nativeChatGptHandler(plugin: PapertailAuthPlugin = registerPlugin<PapertailAuthPlugin>("PapertailAuth")) {
   const ops: Record<string, (a: any) => Promise<unknown>> = {
     "http": (a) => plugin.request(a),
     "store.get": (a) => plugin.secureGet({ name: a.name }).then((r) => r.value ?? null),

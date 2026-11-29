@@ -43,7 +43,7 @@ async function open(t: TestContext) {
 function cli(home: string) {
   return async (args: string[], stdin = "") => {
     let out = "", err = "";
-    const code = await run(args, { stdout: (s) => (out += s), stderr: (s) => (err += s), stdin: () => stdin, isTTY: false, env: { ETUDE_HOME: home } });
+    const code = await run(args, { stdout: (s) => (out += s), stderr: (s) => (err += s), stdin: () => stdin, isTTY: false, env: { PAPERTAIL_HOME: home } });
     let json: any = null;
     try {
       json = JSON.parse(out);
@@ -203,7 +203,7 @@ test("assets: the card frame hands the runtime each asset's hash", async (t) => 
 test("assets: directory export and import round-trip binary files", async (t) => {
   const home = tmp(t);
   const sh = cli(home);
-  const db = join(home, "etude.db");
+  const db = join(home, "papertail.db");
   const src = join(home, "mesh");
   mkdirSync(join(src, "assets"), { recursive: true });
   const { assets: _a, template, grader, ...meta } = meshType();
@@ -294,7 +294,7 @@ test("assets: built-in types load assets from types/<id>/assets and reset restor
   cpSync(BUILTIN, root, { recursive: true });
   mkdirSync(join(root, "basic", "assets"));
   writeFileSync(join(root, "basic", "assets", "hello.json"), JSON_ASSET);
-  const e = await Etude.open(join(dir, "etude.db"), { builtinTypesDir: root, home: dir });
+  const e = await Etude.open(join(dir, "papertail.db"), { builtinTypesDir: root, home: dir });
   assert.deepEqual(e.typeAssets("basic").map((a) => a.name), ["hello.json"]);
   assert.equal("assets" in e.type("basic"), false);
   // Edit the built-in, dropping its assets; reset brings them back.
@@ -305,7 +305,7 @@ test("assets: built-in types load assets from types/<id>/assets and reset restor
   // A shipped asset that changes updates on the next open.
   e.close();
   writeFileSync(join(root, "basic", "assets", "hello.json"), "{}");
-  const e2 = await Etude.open(join(dir, "etude.db"), { builtinTypesDir: root, home: dir });
+  const e2 = await Etude.open(join(dir, "papertail.db"), { builtinTypesDir: root, home: dir });
   try {
     assert.equal(e2.typeAssets("basic")[0].hash, hashBytes(Buffer.from("{}")));
   } finally {
@@ -331,12 +331,12 @@ test("assets: market publish, check, index and install handle them", async (t) =
   const dir = tmp(t);
   const file = join(dir, "mesh.json");
   writeFileSync(file, entryJson(typeEntry));
-  const ok = spawnSync(process.execPath, [MAIN, "market", "check", file], { encoding: "utf8", env: { ...process.env, ETUDE_HOME: dir } });
+  const ok = spawnSync(process.execPath, [MAIN, "market", "check", file], { encoding: "utf8", env: { ...process.env, PAPERTAIL_HOME: dir } });
   assert.equal(ok.status, 0, ok.stderr);
   assert.equal(JSON.parse(ok.stdout).ok, true);
   const badFile = join(dir, "bad.json");
   writeFileSync(badFile, entryJson(bad));
-  const no = spawnSync(process.execPath, [MAIN, "market", "check", badFile], { encoding: "utf8", env: { ...process.env, ETUDE_HOME: dir } });
+  const no = spawnSync(process.execPath, [MAIN, "market", "check", badFile], { encoding: "utf8", env: { ...process.env, PAPERTAIL_HOME: dir } });
   assert.equal(no.status, 4);
 
   // The index dry-run imports it and summarizes the assets.
@@ -349,7 +349,7 @@ test("assets: market publish, check, index and install handle them", async (t) =
   assert.deepEqual(problems, []);
   const t1 = index.entries.find((x) => x.kind === "type")!;
   assert.deepEqual((t1.summary as any).types[0].assets, { files: 2, bytes: BIN.length + JSON_ASSET.length });
-  const idx = spawnSync(process.execPath, [MAIN, "market", "index", root, "--check"], { encoding: "utf8", env: { ...process.env, ETUDE_HOME: dir } });
+  const idx = spawnSync(process.execPath, [MAIN, "market", "index", root, "--check"], { encoding: "utf8", env: { ...process.env, PAPERTAIL_HOME: dir } });
   assert.equal(idx.status, 0, idx.stderr + idx.stdout);
 
   // Install into a clean collection, then again: unchanged.

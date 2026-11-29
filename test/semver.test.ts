@@ -24,7 +24,7 @@ test("release check enforces the package version tag", () => {
 });
 
 test("release check rejects stale Etude metadata and mismatched artifact versions", () => {
-  const out = mkdtempSync(join(tmpdir(), "notedrop-release-"));
+  const out = mkdtempSync(join(tmpdir(), "papertail-release-"));
   try {
     writeFileSync(join(out, "latest.yml"), "version: 1.0.0\npath: Papertail-windows-setup.exe\nsha512: test\n");
     assert.doesNotThrow(() => execFileSync(process.execPath, ["scripts/check-release.ts", "v1.0.0", out], { stdio: "pipe" }));

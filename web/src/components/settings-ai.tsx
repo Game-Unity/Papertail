@@ -300,7 +300,7 @@ function KeysBlock({ ai, saved }: { ai: AiSettings; saved: SettingsResponse }) {
       saved={saved}
       description={
         <>
-          Saved to <code className="font-mono text-foreground/90">~/.etude/.env</code>, readable only by you, and used right away. Papertail never shows a key again after you save it.
+          Saved to <code className="font-mono text-foreground/90">~/.papertail/.env</code>, readable only by you, and used right away. Papertail never shows a key again after you save it.
           {" "}From a terminal: <code className="font-mono text-foreground/90">papertail settings key set NAME</code> reads the key from stdin.
         </>
       }

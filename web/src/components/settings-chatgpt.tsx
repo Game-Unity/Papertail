@@ -101,7 +101,7 @@ export function useChatGptSignIn() {
         win?.close();
         // In the phone apps this means the app's own sign-in didn't load (see NATIVE_COPY); no CLI there.
         if (inNativeShell()) setRemote({ message: NATIVE_COPY.chatGptUnavailable, cli: "" });
-        else setRemote({ message: r.message ?? "Sign-in has to finish on the machine running Papertail.", cli: r.cli ?? "etude settings chatgpt login" });
+        else setRemote({ message: r.message ?? "Sign-in has to finish on the machine running Papertail.", cli: r.cli ?? "papertail settings chatgpt login" });
         return;
       }
       if (r.url) {
@@ -195,7 +195,7 @@ export function ChatGptBlock({ provider, error, onChange }: { provider: ChatGptP
             <Field
               label="Model"
               error={error}
-              hint={status.models.length || inNativeShell() ? "From your account's model list. Save to apply." : `Save to apply. Run \`etude settings chatgpt models\` to list what your plan offers.`}
+              hint={status.models.length || inNativeShell() ? "From your account's model list. Save to apply." : `Save to apply. Run \`papertail settings chatgpt models\` to list what your plan offers.`}
             >
               <Select value={currentModel} onValueChange={(v) => onChange({ model: v })}>
                 <SelectTrigger className="h-10 w-full md:h-9">
@@ -267,7 +267,7 @@ export function ChatGptBlock({ provider, error, onChange }: { provider: ChatGptP
           ) : (
             <p className="text-xs leading-relaxed text-muted-foreground">
               Sign-in opens auth.openai.com and returns to a callback on 127.0.0.1, so the browser must be on this machine. On a phone or another computer, run{" "}
-              <code className="font-mono text-foreground/90">etude settings chatgpt login</code> where Papertail runs.
+              <code className="font-mono text-foreground/90">papertail settings chatgpt login</code> where Papertail runs.
             </p>
           )}
         </div>

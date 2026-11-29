@@ -9,7 +9,7 @@ import { run } from "../src/cli/run.ts";
 
 async function setup(t: TestContext) {
   const dir = mkdtempSync(join(tmpdir(), "etude-ai-edit-"));
-  const path = join(dir, "etude.db");
+  const path = join(dir, "papertail.db");
   const e = await Etude.open(path, { home: dir });
   t.after(() => { e.close(); rmSync(dir, { recursive: true, force: true }); });
   e.updateSettings({ ai: { ...e.settings().ai, feedback: { kind: "openai-chat", model: "edit-test", url: "http://provider.test/chat" } } });
@@ -156,7 +156,7 @@ test("item ai-edit exposes the same read-only proposal through the CLI", async (
   writeFileSync(instructionFile, "Make it clearer");
   let stdout = "", stderr = "";
   const code = await run(["--db", path, "item", "ai-edit", "q.1", "--instruction-file", instructionFile, "--fields", JSON.stringify({ front: "Unsaved question", back: "Answer" })], {
-    stdout: (s) => { stdout += s; }, stderr: (s) => { stderr += s; }, stdin: () => "", isTTY: false, env: { ETUDE_HOME: dir },
+    stdout: (s) => { stdout += s; }, stderr: (s) => { stderr += s; }, stdin: () => "", isTTY: false, env: { PAPERTAIL_HOME: dir },
   });
   assert.equal(code, 0, stderr);
   assert.equal(stderr, "");

@@ -9,18 +9,18 @@ import { run } from "../src/cli/run.ts";
 import { EVENT_NAMES, fingerprint, osFromUserAgent, scrub, startTelemetry, telemetryAllowed, telemetryFor, usageEventFor } from "../src/core/telemetry.ts";
 
 const home = () => mkdtempSync(join(process.env.TMPDIR ?? tmpdir(), "etude-telemetry-"));
-const open = (dir: string) => Etude.open(join(dir, "etude.db"), { home: dir });
+const open = (dir: string) => Etude.open(join(dir, "papertail.db"), { home: dir });
 
-/** Runs fn with ETUDE_TELEMETRY set (tests are under node --test, where telemetry is off unless it says 1). */
+/** Runs fn with PAPERTAIL_TELEMETRY set (tests are under node --test, where telemetry is off unless it says 1). */
 async function withEnv<T>(value: string | undefined, fn: () => Promise<T> | T): Promise<T> {
-  const before = process.env.ETUDE_TELEMETRY;
-  if (value === undefined) delete process.env.ETUDE_TELEMETRY;
-  else process.env.ETUDE_TELEMETRY = value;
+  const before = process.env.PAPERTAIL_TELEMETRY;
+  if (value === undefined) delete process.env.PAPERTAIL_TELEMETRY;
+  else process.env.PAPERTAIL_TELEMETRY = value;
   try {
     return await fn();
   } finally {
-    if (before === undefined) delete process.env.ETUDE_TELEMETRY;
-    else process.env.ETUDE_TELEMETRY = before;
+    if (before === undefined) delete process.env.PAPERTAIL_TELEMETRY;
+    else process.env.PAPERTAIL_TELEMETRY = before;
   }
 }
 
@@ -41,7 +41,7 @@ test("telemetry: scrubs paths, emails, query strings, digits and quoted user tex
     scrub('Error: no deck named "Spanish verbs" for ana.costa@gmail.com at https://sync.etude.study/v1/x?token=SECRET (card 1234567)'),
     'Error: no deck named "…" for <email> at https://sync.etude.study/v1/x?… (card <n>)',
   );
-  assert.equal(scrub("at /Users/joao/.etude/x.js:1:2 / C:\\Users\\Joao\\AppData\\y / /home/ana/z"), "at ~/.etude/x.js:1:2 / ~\\AppData\\y / ~/z");
+  assert.equal(scrub("at /Users/joao/.papertail/x.js:1:2 / C:\\Users\\Joao\\AppData\\y / /home/ana/z"), "at ~/.papertail/x.js:1:2 / ~\\AppData\\y / ~/z");
   assert.equal(scrub("can't parse 'Kanji 漢字' or ‘x’ or “y” or `z`"), "can't parse '…' or ‘…’ or “…” or `…`");
   assert.equal(scrub("/var/mobile/Containers/Data/Application/1F2E3D4C-0000-1111-2222-333344445555/Documents/a"), "~/Documents/a");
 });
@@ -54,14 +54,14 @@ test("telemetry: fingerprints ignore line numbers, build hashes and numbers in t
   assert.notEqual(a, fingerprint("react", "TypeError: x[3] is undefined", "at f (index.js:1:1)"));
 });
 
-test("telemetry: off under tests, with ETUDE_TELEMETRY=0, and in an automated browser unless forced", async () => {
+test("telemetry: off under tests, with PAPERTAIL_TELEMETRY=0, and in an automated browser unless forced", async () => {
   assert.equal(telemetryAllowed({ NODE_TEST_CONTEXT: "child" }), false);
-  assert.equal(telemetryAllowed({ NODE_TEST_CONTEXT: "child", ETUDE_TELEMETRY: "1" }), true);
-  assert.equal(telemetryAllowed({ ETUDE_TELEMETRY: "0" }), false);
-  assert.equal(telemetryAllowed({ ETUDE_TELEMETRY: "off" }, false), false);
+  assert.equal(telemetryAllowed({ NODE_TEST_CONTEXT: "child", PAPERTAIL_TELEMETRY: "1" }), true);
+  assert.equal(telemetryAllowed({ PAPERTAIL_TELEMETRY: "0" }), false);
+  assert.equal(telemetryAllowed({ PAPERTAIL_TELEMETRY: "off" }, false), false);
   assert.equal(telemetryAllowed({}), true);
   assert.equal(telemetryAllowed({}, true), false);
-  assert.equal(telemetryAllowed({ ETUDE_TELEMETRY: "1" }, true), true);
+  assert.equal(telemetryAllowed({ PAPERTAIL_TELEMETRY: "1" }, true), true);
   // In this test process nothing is active, started or not.
   const e = await open(home());
   assert.equal(telemetryFor(e).report({ kind: "x", message: "boom" }), false);
@@ -76,7 +76,7 @@ test("telemetry: the etude command and agents never start it", async () => {
   await withEnv("1", async () => {
     const dir = home();
     const out: string[] = [];
-    const code = await run(["deck", "create", "Spanish"], { stdout: (s) => out.push(s), stderr: () => {}, stdin: () => "", isTTY: false, env: { ETUDE_HOME: dir } });
+    const code = await run(["deck", "create", "Spanish"], { stdout: (s) => out.push(s), stderr: () => {}, stdin: () => "", isTTY: false, env: { PAPERTAIL_HOME: dir } });
     assert.equal(code, 0, out.join(""));
     assert.equal(existsSync(join(dir, "telemetry-queue.json")), false);
     // Opened like the CLI does (no startTelemetry): nothing is queued even with both switches on.

@@ -4,23 +4,23 @@ apply plugin: 'org.jetbrains.kotlin.android'
 import groovy.json.JsonSlurper
 
 // Version from the repo's package.json: 2.3.0 → versionName "2.3.0", versionCode 20300 (major*10000 + minor*100 + patch).
-def etudeVersion = new JsonSlurper().parse(file('../../package.json')).version
-def (vMajor, vMinor, vPatch) = etudeVersion.tokenize('.-')[0..2].collect { it as int }
-def etudeVersionCode = vMajor * 10000 + vMinor * 100 + vPatch
+def papertailVersion = new JsonSlurper().parse(file('../../package.json')).version
+def (vMajor, vMinor, vPatch) = papertailVersion.tokenize('.-')[0..2].collect { it as int }
+def papertailVersionCode = vMajor * 10000 + vMinor * 100 + vPatch
 
 // Release signing reads the upload keystore from the environment, so no key is ever committed.
 // See store/android/README.md for the keytool command.
-def keystorePath = System.getenv('ETUDE_KEYSTORE')
+def keystorePath = System.getenv('PAPERTAIL_KEYSTORE')
 
 android {
-    namespace = "study.etude.app"
+    namespace = "com.gameunity.papertail.app"
     compileSdk = rootProject.ext.compileSdkVersion
     defaultConfig {
-        applicationId "study.etude.app"
+        applicationId "com.gameunity.papertail.app"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode etudeVersionCode
-        versionName etudeVersion
+        versionCode papertailVersionCode
+        versionName papertailVersion
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
@@ -32,15 +32,15 @@ android {
         release {
             if (keystorePath) {
                 storeFile file(keystorePath)
-                storePassword System.getenv('ETUDE_KEYSTORE_PASSWORD')
-                keyAlias System.getenv('ETUDE_KEY_ALIAS') ?: 'etude-upload'
-                keyPassword System.getenv('ETUDE_KEY_PASSWORD') ?: System.getenv('ETUDE_KEYSTORE_PASSWORD')
+                storePassword System.getenv('PAPERTAIL_KEYSTORE_PASSWORD')
+                keyAlias System.getenv('PAPERTAIL_KEY_ALIAS') ?: 'etude-upload'
+                keyPassword System.getenv('PAPERTAIL_KEY_PASSWORD') ?: System.getenv('PAPERTAIL_KEYSTORE_PASSWORD')
             }
         }
     }
     buildTypes {
         release {
-            // Unsigned when ETUDE_KEYSTORE isn't set (the bundle can still be built and inspected).
+            // Unsigned when PAPERTAIL_KEYSTORE isn't set (the bundle can still be built and inspected).
             if (keystorePath) signingConfig signingConfigs.release
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
@@ -60,9 +60,9 @@ dependencies {
     implementation "androidx.coordinatorlayout:coordinatorlayout:$androidxCoordinatorLayoutVersion"
     implementation "androidx.core:core-splashscreen:$coreSplashScreenVersion"
     implementation project(':capacitor-android')
-    // Etude Sync through Google Play Billing (EtudeStorePlugin.kt).
+    // Etude Sync through Google Play Billing (PapertailStorePlugin.kt).
     implementation "com.android.billingclient:billing:$playBillingVersion"
-    // Custom Tabs for the ChatGPT sign-in page (EtudeAuthPlugin.kt).
+    // Custom Tabs for the ChatGPT sign-in page (PapertailAuthPlugin.kt).
     implementation "androidx.browser:browser:$androidxBrowserVersion"
     testImplementation "junit:junit:$junitVersion"
     androidTestImplementation "androidx.test.ext:junit:$androidxJunitVersion"

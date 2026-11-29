@@ -44,7 +44,7 @@ cp "$CACHE/node-v$NODE_VERSION-darwin-$ARCH/LICENSE" "$RES/node/LICENSE"
 
 # 4. The native window.
 TARGET="arm64-apple-macos12"; [ "$ARCH" = x64 ] && TARGET="x86_64-apple-macos12"
-swiftc -O -target "$TARGET" "$HERE/Etude.swift" -o "$APP/Contents/MacOS/Papertail" -framework Cocoa -framework WebKit
+swiftc -O -target "$TARGET" "$HERE/Papertail.swift" -o "$APP/Contents/MacOS/Papertail" -framework Cocoa -framework WebKit
 
 # 5. Icon and Info.plist.
 ICONSET="$OUT/Papertail.iconset"; rm -rf "$ICONSET"; mkdir -p "$ICONSET"

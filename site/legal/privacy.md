@@ -33,7 +33,7 @@ The Etude app stores your collection (decks, cards, reviews, media, settings) on
 - *Error reports* (on unless you turn them off): the kind of error, its message and where in Etude's code it happened, how many times, the app version, and your platform and system version (for example "macOS", "iOS 26.1"). Before anything leaves your device, home-folder paths become `~`, and email addresses, web addresses' query strings, long numbers and anything in quotes are removed, so card and deck text, answers, emails and file names stay out. The server checks this again. We keep each kind of error 90 days after it last happened.
 - *Usage counts* (off unless you turn them on, in the last step of setup or in Settings): how many times a day features were used (cards reviewed, decks made, Market installs, Ask Etude opened, and the like, from a fixed list), with the app version and platform. Never what's in them, and no record of what one person did. The app sends "opened today" at most once a day, which is how we count how many copies were used that day. We keep the daily counts 13 months.
 - Your IP address reaches the server with each batch, as with any request. It's used only to limit abuse, in memory, and is never stored or logged with them.
-- Turn either off in Settings → Privacy; what's waiting to be sent is deleted at once. Unsent reports are deleted after 7 days. The `etude` command and agents never send any, and `ETUDE_TELEMETRY=0` turns both off everywhere.
+- Turn either off in Settings → Privacy; what's waiting to be sent is deleted at once. Unsent reports are deleted after 7 days. The `etude` command and agents never send any, and `PAPERTAIL_TELEMETRY=0` turns both off everywhere.
 
 **Card types.** Card types, including ones from the Market, run in a sandbox that can't reach the internet. They can only load files from Etude itself.
 
@@ -88,7 +88,7 @@ We don't sell or rent personal information, and we don't share it for advertisin
 - **Delete your account** in the app (Settings → Account → Delete account), on your account page at sync.etude.study/account, or by writing to hello@etude.study from the address on the account. In the app and on the web you need to have signed in within the last 10 minutes. Deleting immediately removes your email address, display name, devices, passkeys, pending sign-in and email-change links, your subscription link (Polar, App Store or Google Play) and your entire encrypted collection from the server. Paid Market orders are kept for tax purposes, detached from you, with only a hash of your email address so a tax or refund question can be matched to the order. A creator's listings are hidden. The security log keeps its rows until their 12 months are up.
 - **When Sync ends** (you cancel or a payment lapses), we keep your encrypted data for 90 days so you can come back, then delete it.
 - **Backups** of the server are encrypted and kept for at most 35 days, so deleted data is gone from them within 35 days.
-- Deleting your account doesn't touch the collection on your devices. To remove that, uninstall the app, or on a computer delete the `.etude` folder in your home folder.
+- Deleting your account doesn't touch the collection on your devices. To remove that, uninstall the app, or on a computer delete the `.papertail` folder in your home folder.
 
 ## 6. Your rights
 

@@ -6,7 +6,7 @@ command({
   name: "media path",
   summary: "Show the collection's media folder.",
   writes: false,
-  examples: ["etude media path"],
+  examples: ["papertail media path"],
   output: "{ path }",
   run: (ctx) => ({ path: ctx.e.mediaDir }),
 });
@@ -19,7 +19,7 @@ command({
   writes: true,
   dryRun: "self",
   confirm: true,
-  examples: ["etude media prune --dry-run", "etude media prune --yes"],
+  examples: ["papertail media prune --dry-run", "papertail media prune --yes"],
   output: "{ count, bytes, files: [{ path, bytes }], dryRun }",
   run(ctx) {
     const files = ctx.e.unusedMedia();
@@ -36,7 +36,7 @@ command({
   writes: true,
   dryRun: "self",
   confirm: false,
-  examples: ["etude media add ~/Pictures/diagram.png", "etude media add ./pronunciation.mp3 --dry-run"],
+  examples: ["papertail media add ~/Pictures/diagram.png", "papertail media add ./pronunciation.mp3 --dry-run"],
   output: "{ name, file, path, url, mime, kind, bytes, created, dryRun }",
   run: (ctx) => ctx.e.importMedia(ctx.args.file, { dryRun: ctx.dry }),
 });

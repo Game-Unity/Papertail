@@ -6,10 +6,10 @@ import { registerHooks, stripTypeScriptTypes } from "node:module";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
-if (/papertail(?:\.cmd)?$/i.test(process.argv[1] ?? "")) process.env.NOTEDROP_CLI_NAME = "papertail";
+process.env.PAPERTAIL_CLI_NAME = /etude(?:\.cmd)?$/i.test(process.argv[1] ?? "") ? "etude" : "papertail";
 
 if (Number(process.versions.node.split(".")[0]) < 24) {
-  process.stderr.write(`etude needs Node 24 or newer (this is ${process.version})\n`);
+  process.stderr.write(`papertail needs Node 24 or newer (this is ${process.version})\n`);
   process.exit(1);
 }
 

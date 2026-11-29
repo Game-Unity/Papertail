@@ -93,7 +93,7 @@ test("CLI: theme list, set, create, edit, export, import, delete", async () => {
   const dir = mkdtempSync(join(process.env.TMPDIR ?? tmpdir(), "etude-theme-"));
   const cli = async (args: string[], stdin = "") => {
     let out = "", err = "";
-    const code = await run(args, { stdout: (s) => (out += s), stderr: (s) => (err += s), stdin: () => stdin, isTTY: false, env: { ETUDE_HOME: dir } });
+    const code = await run(args, { stdout: (s) => (out += s), stderr: (s) => (err += s), stdin: () => stdin, isTTY: false, env: { PAPERTAIL_HOME: dir } });
     let json: any = null;
     try {
       json = JSON.parse(out);
@@ -140,7 +140,7 @@ test("CLI: theme list, set, create, edit, export, import, delete", async () => {
   const file = join(dir, "sea.theme.json");
   ok(await cli(["theme", "export", "sea", "-o", file]));
   const exported = JSON.parse(readFileSync(file, "utf8"));
-  assert.equal(exported.etudeTheme, 1);
+  assert.equal(exported.papertailTheme, 1);
   assert.equal(exported.id, "sea");
 
   // Same id: imported under a new one unless --replace.

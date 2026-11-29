@@ -30,7 +30,7 @@ async function snapshot(builder, name, scopes) {
   const db = join(tmp, `${name}.db`);
   execFileSync(process.execPath, [join(root, "site/tools", builder), db], { cwd: root, stdio: "inherit" });
   const port = await freePort();
-  const env = { ...process.env, ETUDE_HOME: join(tmp, `${name}-home`) };
+  const env = { ...process.env, PAPERTAIL_HOME: join(tmp, `${name}-home`) };
   const srv = spawn(process.execPath, [join(root, "src/cli/main.ts"), "--db", db, "serve", "--port", String(port)], { cwd: root, env, stdio: "ignore" });
   try {
     const base = `http://127.0.0.1:${port}`;

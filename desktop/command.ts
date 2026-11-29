@@ -9,7 +9,7 @@ import { homedir } from "node:os";
 import { delimiter, dirname, join } from "node:path";
 
 const BIN = join(import.meta.dirname, "bin");
-const MARK = "etude-desktop launcher";
+const MARK = "papertail-desktop launcher";
 const papertailAppImageLauncher = () => join(homedir(), ".local", "bin", "papertail");
 const appImageLauncher = () => join(homedir(), ".local", "bin", "etude");
 
@@ -58,8 +58,8 @@ export function commandState(env: Record<string, string | undefined>): CommandSt
 /** The AppImage's launcher: it runs the CLI from wherever the AppImage is mounted this time. */
 function appImageScript(appImage: string, name: "papertail" | "etude"): string {
   const q = `'${appImage.replaceAll("'", `'\\''`)}'`;
-  const cliName = name === "etude" ? "" : ` NOTEDROP_CLI_NAME=${name}`;
-  return `#!/bin/sh\n# ${MARK}: the ${name} command from the Papertail AppImage.\nNOTEDROP_PROFILE=stable${cliName} ELECTRON_RUN_AS_NODE=1 exec ${q} -e 'import(require("node:url").pathToFileURL(process.env.APPDIR + "/resources/app/bin/etude.js"))' ${name} "$@"\n`;
+  const cliName = name === "etude" ? "" : ` PAPERTAIL_CLI_NAME=${name}`;
+  return `#!/bin/sh\n# ${MARK}: the ${name} command from the Papertail AppImage.\nPAPERTAIL_PROFILE=stable${cliName} ELECTRON_RUN_AS_NODE=1 exec ${q} -e 'import(require("node:url").pathToFileURL(process.env.APPDIR + "/resources/app/bin/etude.js"))' ${name} "$@"\n`;
 }
 
 function run(cmd: string, args: string[]): Promise<void> {

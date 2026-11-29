@@ -10,11 +10,11 @@ const cap = (globalThis as { Capacitor?: { isNativePlatform?: () => boolean; get
 export const native = !!cap?.isNativePlatform?.();
 
 // The store plugin for Etude Sync, handed to web/src/lib/storekit.ts: StoreKit 2 on iOS
-// (ios/App/App/EtudeStorePlugin.swift), Play Billing on Android (EtudeStorePlugin.kt), same name and
+// (ios/App/App/PapertailStorePlugin.swift), Play Billing on Android (PapertailStorePlugin.kt), same name and
 // shape. Set when this module loads, before the web app starts.
-if (native && ["ios", "android"].includes(cap?.getPlatform?.() ?? "")) (globalThis as { __etudeStoreKit?: unknown }).__etudeStoreKit = registerPlugin("EtudeStore");
+if (native && ["ios", "android"].includes(cap?.getPlatform?.() ?? "")) (globalThis as { __etudeStoreKit?: unknown }).__etudeStoreKit = registerPlugin("PapertailStore");
 
-/** etude://study?deck=X and https://etude.study/app/study?deck=X both open /study?deck=X. */
+/** papertail://study?deck=X and https://etude.study/app/study?deck=X both open /study?deck=X. */
 export function routeOf(url: string): string | null {
   let u: URL;
   try {
@@ -23,7 +23,7 @@ export function routeOf(url: string): string | null {
     return null;
   }
   let path: string;
-  if (u.protocol === "etude:") path = "/" + [u.host, u.pathname.replace(/^\/+/, "")].filter(Boolean).join("/");
+  if (u.protocol === "papertail:") path = "/" + [u.host, u.pathname.replace(/^\/+/, "")].filter(Boolean).join("/");
   else if (u.protocol === "https:" && u.host === "etude.study" && (u.pathname === "/app" || u.pathname.startsWith("/app/"))) path = u.pathname.slice(4) || "/";
   else return null;
   // Only the app's own screens; anything else lands on Decks.

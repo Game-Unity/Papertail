@@ -1,4 +1,4 @@
-import { escapeDeckSearch } from "./notedrop-metrics.ts";
+import { escapeDeckSearch } from "./papertail-metrics.ts";
 
 export function archiveRoot(name: string) {
   return name.split("::")[0];

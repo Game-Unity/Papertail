@@ -9,7 +9,7 @@ import { navigate } from "@/lib/router";
 import { cn } from "@/lib/utils";
 import { Breadcrumb, PHONE_H1 } from "@/components/page";
 import { track } from "@/lib/telemetry";
-import { escapeDeckSearch, LEARNING_SEARCH, MASTERED_SEARCH, partitionProgress, type NoteDropProgress } from "@/lib/notedrop-metrics";
+import { escapeDeckSearch, LEARNING_SEARCH, MASTERED_SEARCH, partitionProgress, type PapertailProgress } from "@/lib/papertail-metrics";
 
 /** The engine window: ratings, verdicts and the heatmap cover this many weeks. */
 const WEEKS = 26;
@@ -267,7 +267,7 @@ function Body({ stats, deck, deckTab = false }: { stats: Stats; deck?: string; d
 }
 
 function Cards({ deck, stats }: { deck?: string; stats?: Stats }) {
-  const [progress, setProgress] = useState<NoteDropProgress | null>(null);
+  const [progress, setProgress] = useState<PapertailProgress | null>(null);
   const [error, setError] = useState<string | null>(null);
   const scope = deck ? `deck:"${escapeDeckSearch(deck)}" ` : "";
 

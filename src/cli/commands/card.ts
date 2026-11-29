@@ -22,7 +22,7 @@ command({
   summary: "A card's scheduling: state, due, stability, difficulty, recall probability now, and what each rating would do.",
   args: [{ name: "ref", description: "Card id, or an item id with a single card (or --face).", required: true }],
   flags: [FACE_FLAG],
-  examples: ["etude card show 42", "etude card show net.dtrans-1"],
+  examples: ["papertail card show 42", "papertail card show net.dtrans-1"],
   output: "{ cardId, itemId, face, deck, state, stateName, due, stability, difficulty, reps, lapses, lastReview, suspended, buriedUntil, retrievability, intervals, deadline }",
   run(ctx) {
     const s = ctx.e.cardSchedule(oneCard(ctx, ctx.args.ref));
@@ -42,7 +42,7 @@ command({
     { name: "ids", type: "boolean", description: "Print only card ids, one per line." },
     { name: "facets", type: "boolean", description: "Include all matching tags and card types, independent of pagination." },
   ],
-  examples: ["etude card list is:due --order due", 'etude card list "prop:lapses>=3" --ids | etude card suspend -'],
+  examples: ["papertail card list is:due --order due", 'papertail card list "prop:lapses>=3" --ids | papertail card suspend -'],
   output: "{ total, rows: [{ cardId, itemId, face, type, deck, tags, title, state, stateName, due, reps, lapses, stability, difficulty, suspended, archived, generated, retrievability }], facets?: { tags: string[], types: [{ id, name }] } }",
   run(ctx) {
     const q = [ctx.flags.deck ? `deck:"${ctx.flags.deck}"` : "", ctx.args.query.join(" ")].filter(Boolean).join(" ");
@@ -57,7 +57,7 @@ command({
   summary: "When the card would next be due for each rating (again, hard, good, easy), right now.",
   args: [{ name: "ref", description: "Card id, or an item id with a single card.", required: true }],
   flags: [FACE_FLAG],
-  examples: ["etude card intervals 42"],
+  examples: ["papertail card intervals 42"],
   output: "{ cardId, state, intervals: { again: { rating, due, in }, hard, good, easy } }",
   run(ctx) {
     const s = ctx.e.cardSchedule(oneCard(ctx, ctx.args.ref));
@@ -78,7 +78,7 @@ for (const [verb, summary, act, note] of [
     flags: note ? [...BULK, { name: "note", type: "boolean", description: `${verb[0].toUpperCase()}${verb.slice(1)} every card of the selected cards' items.` }] : BULK,
     writes: true,
     dryRun: true,
-    examples: [`etude card ${verb} 42 43`, ...(note ? [`etude card ${verb} 42 --note`] : []), `etude card ${verb} --query "deck:Physics prop:lapses>=4"`],
+    examples: [`papertail card ${verb} 42 43`, ...(note ? [`papertail card ${verb} 42 --note`] : []), `papertail card ${verb} --query "deck:Physics prop:lapses>=4"`],
     output: "{ count, cards: [{ cardId, itemId, face, state, due, suspended, buriedUntil }] }",
     run(ctx) {
       const selected = resolveCards(ctx, ctx.args.refs);
@@ -99,7 +99,7 @@ command({
   name: "card prune",
   summary: "Delete leftover cards: cards on faces their type no longer makes, after a face was removed or `facesWhen` changed.",
   description:
-    "Saving a type never deletes cards, so their history isn't lost by accident; this does, with their review history. An item keeps every card when its type's `facesWhen` fails for it or when it would be left without one; archived items are left alone. See the cards first with `etude card list is:leftover` (add type: and face: to narrow it), or preview with --dry-run.",
+    "Saving a type never deletes cards, so their history isn't lost by accident; this does, with their review history. An item keeps every card when its type's `facesWhen` fails for it or when it would be left without one; archived items are left alone. See the cards first with `papertail card list is:leftover` (add type: and face: to narrow it), or preview with --dry-run.",
   flags: [
     { name: "type", type: "string", description: "Only this type's leftover cards.", placeholder: "ID" },
     { name: "face", type: "string", description: "Only leftover cards on this face.", placeholder: "FACE" },
@@ -107,7 +107,7 @@ command({
   writes: true,
   dryRun: true,
   confirm: true,
-  examples: ["etude card list is:leftover type:de-vocab", "etude card prune --type de-vocab --face t2 --dry-run", "etude card prune --type de-vocab --yes"],
+  examples: ["papertail card list is:leftover type:de-vocab", "papertail card prune --type de-vocab --face t2 --dry-run", "papertail card prune --type de-vocab --yes"],
   output: "{ cards, reviewed, reviews, faces: [{ type, typeName, face, cards, reviews }] }",
   run(ctx) {
     if (ctx.flags.type) ctx.e.type(ctx.flags.type);
@@ -125,7 +125,7 @@ command({
   flags: [...BULK, ...MOMENT_FLAGS.slice(0, 2), { name: "note", type: "boolean", description: "Bury every card of the selected cards' items." }],
   writes: true,
   dryRun: true,
-  examples: ["etude card bury 42", "etude card bury 42 --note", "etude card bury --query tag:hard --in 3d"],
+  examples: ["papertail card bury 42", "papertail card bury 42 --note", "papertail card bury --query tag:hard --in 3d"],
   output: "{ count, until, cards }",
   run(ctx) {
     const selected = resolveCards(ctx, ctx.args.refs);
@@ -146,7 +146,7 @@ command({
   flags: [...BULK, ...MOMENT_FLAGS],
   writes: true,
   dryRun: true,
-  examples: ["etude card due 42 --date 2026-10-22", 'etude card due --query "deck:\\"Networks\\" is:due" --in 1d', "etude card due 42 --now"],
+  examples: ["papertail card due 42 --date 2026-10-22", 'papertail card due --query "deck:\\"Networks\\" is:due" --in 1d', "papertail card due 42 --now"],
   output: "{ count, due, cards }",
   run(ctx) {
     const e = ctx.e;
@@ -163,7 +163,7 @@ command({
   flags: [DECK_FLAG, QUERY_FLAG],
   writes: true,
   dryRun: true,
-  examples: ['etude card reschedule --deck "Networks"'],
+  examples: ['papertail card reschedule --deck "Networks"'],
   output: "{ rescheduled: number }",
   run(ctx) {
     return ctx.e.reschedule(scopeOf(ctx.flags));
@@ -172,7 +172,7 @@ command({
 
 command({
   name: "reschedule",
-  summary: "Old spelling of `etude card reschedule`.",
+  summary: "Old spelling of `papertail card reschedule`.",
   flags: [DECK_FLAG, QUERY_FLAG],
   writes: true,
   dryRun: true,

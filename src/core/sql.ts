@@ -29,11 +29,11 @@ export interface SqlConnection {
 
 export type SqlDriver = "node" | "wasm";
 
-/** `ETUDE_SQL=wasm` runs the core on the WebAssembly build; the default is node:sqlite. */
+/** `PAPERTAIL_SQL=wasm` runs the core on the WebAssembly build; the default is node:sqlite. */
 export function defaultDriver(): SqlDriver {
   // Outside Node (a browser, a worker) only the WebAssembly build exists.
   if (typeof process === "undefined" || !process.versions?.node) return "wasm";
-  return process.env.ETUDE_SQL === "wasm" ? "wasm" : "node";
+  return process.env.PAPERTAIL_SQL === "wasm" ? "wasm" : "node";
 }
 
 /** Opens a collection file (or ":memory:") with the given driver. */

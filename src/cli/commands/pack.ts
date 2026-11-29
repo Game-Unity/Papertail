@@ -13,11 +13,11 @@ command({
   name: "pack import",
   summary: "Add or update everything in one or more packs. Idempotent: items match by id and keep their scheduling.",
   description:
-    "Each pack runs in one transaction: if any item fails, nothing from that pack is written. With --dry-run the import runs and is rolled back, so the report shows exactly what would be created, updated or left unchanged. Run `etude pack check` first for generator and field checks across many seeds.",
+    "Each pack runs in one transaction: if any item fails, nothing from that pack is written. With --dry-run the import runs and is rolled back, so the report shows exactly what would be created, updated or left unchanged. Run `papertail pack check` first for generator and field checks across many seeds.",
   args: [{ name: "files", description: "Pack files; `-` reads one pack from stdin.", required: true, variadic: true }],
   writes: true,
   dryRun: "self",
-  examples: ["etude pack import course.pack.json --dry-run", "etude pack import course.pack.json"],
+  examples: ["papertail pack import course.pack.json --dry-run", "papertail pack import course.pack.json"],
   output: "array of { file, presets, decks, types: { created, updated, unchanged }, items: { created, updated, unchanged }, tags, errors }; with --dry-run, { dryRun: true, reports: [that array] }",
   run(ctx) {
     const reports = ctx.args.files.map((f: string) => ({ file: f, ...ctx.e.importPack(parseJson(readSource(ctx, f), f), { dryRun: ctx.dry }) }));
@@ -36,7 +36,7 @@ command({
     { name: "force", type: "boolean", description: "Overwrite an existing --out file." },
   ],
   writes: true,
-  examples: ['etude pack export --deck "Networks" -o net.pack.json', "etude pack export > everything.pack.json"],
+  examples: ['papertail pack export --deck "Networks" -o net.pack.json', "papertail pack export > everything.pack.json"],
   output: "the pack, or { written, items, decks, types } with --out",
   run(ctx) {
     const pack = ctx.e.exportPack({ deck: ctx.flags.deck, query: ctx.flags.query, name: ctx.flags.name });
@@ -59,7 +59,7 @@ command({
     { name: "with-db", type: "boolean", description: "Also accept every type in the collection." },
   ],
   noDb: true,
-  examples: ["etude pack check course.pack.json", "etude pack check *.pack.json --seeds 1000"],
+  examples: ["papertail pack check course.pack.json", "papertail pack check *.pack.json --seeds 1000"],
   output: "{ ok, files: [{ file, ok, items, generated, types, errors, warnings }] }",
   async run(ctx) {
     await initSandbox();
@@ -91,7 +91,7 @@ export function samplePack(name: string, deck: string, prefix: string) {
   return {
     etude: "pack/1",
     name,
-    description: "Starter pack: one item of each built-in card type. Edit, then `etude pack check` and `etude pack import`.",
+    description: "Starter pack: one item of each built-in card type. Edit, then `papertail pack check` and `papertail pack import`.",
     presets: [{ id: `${prefix}-default`, name: `${name} defaults`, config: { newPerDay: 20, desiredRetention: 0.9 } }],
     decks: [{ name: deck, preset: `${prefix}-default`, description: "", instructions: "Grade fairly: a correct idea in different words is correct." }],
     tags: [{ name: `${prefix}::numbers`, instructions: "Accept equivalent units when the conversion is right." }],
@@ -135,7 +135,7 @@ command({
   ],
   writes: true,
   noDb: true,
-  examples: ['etude pack new physics.pack.json --deck "Physics" --prefix phys'],
+  examples: ['papertail pack new physics.pack.json --deck "Physics" --prefix phys'],
   run(ctx) {
     if (!/^[a-z0-9][a-z0-9-]*$/.test(ctx.flags.prefix)) throw new CliError("--prefix must be a lowercase slug", "validation");
     const pack = samplePack(ctx.flags.name, ctx.flags.deck, ctx.flags.prefix);
@@ -143,13 +143,13 @@ command({
     const path = resolve(ctx.args.file);
     if (existsSync(path) && !ctx.flags.force) throw new CliError(`${path} exists (use --force)`, "conflict");
     writeFileSync(path, JSON.stringify(pack, null, 2) + "\n");
-    return { written: path, items: pack.items.length, next: [`etude pack check ${ctx.args.file}`, `etude pack import ${ctx.args.file} --dry-run`] };
+    return { written: path, items: pack.items.length, next: [`papertail pack check ${ctx.args.file}`, `papertail pack import ${ctx.args.file} --dry-run`] };
   },
 });
 
 command({
   name: "import",
-  summary: "Old spelling of `etude pack import`.",
+  summary: "Old spelling of `papertail pack import`.",
   args: [{ name: "files", description: "Pack files.", required: true, variadic: true }],
   writes: true,
   dryRun: "self",
@@ -163,7 +163,7 @@ command({
 
 command({
   name: "export",
-  summary: "Old spelling of `etude pack export`.",
+  summary: "Old spelling of `papertail pack export`.",
   flags: [DECK_FLAG, QUERY_FLAG, { name: "out", type: "string", short: "o", description: "Output file." }],
   writes: true,
   legacy: true,

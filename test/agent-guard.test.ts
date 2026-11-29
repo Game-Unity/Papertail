@@ -38,7 +38,7 @@ async function fakeModel(steps: { text?: string; calls?: { argv: string[] }[] }[
 async function setup(steps: Parameters<typeof fakeModel>[0]) {
   const fake = await fakeModel(steps);
   const dir = mkdtempSync(join(process.env.TMPDIR ?? tmpdir(), "etude-guard-"));
-  const e = await Etude.open(join(dir, "etude.db"), { home: dir });
+  const e = await Etude.open(join(dir, "papertail.db"), { home: dir });
   e.updateSettings({ ai: { ...e.settings().ai, feedback: { kind: "openai-chat", url: `${fake.base}/v1/chat/completions`, model: "m" } as any, decision: null } });
   return { fake, dir, e };
 }
@@ -150,9 +150,9 @@ test("agent still reads its own attachments and stdin packs, and runs dry runs",
 
 test("the user's own CLI keeps full control of provider settings", async () => {
   const dir = mkdtempSync(join(process.env.TMPDIR ?? tmpdir(), "etude-guard-cli-"));
-  const db = join(dir, "etude.db");
+  const db = join(dir, "papertail.db");
   let out = "";
-  const io = { stdout: (s: string) => (out += s), stderr: () => {}, stdin: () => "", isTTY: false, env: { ETUDE_HOME: dir } };
+  const io = { stdout: (s: string) => (out += s), stderr: () => {}, stdin: () => "", isTTY: false, env: { PAPERTAIL_HOME: dir } };
   const code = await run(["--db", db, "settings", "set", "ai.feedback.url=http://127.0.0.1:9/v1/chat/completions"], io as any);
   assert.equal(code, 0, out);
   assert.match(out, /127\.0\.0\.1:9/);

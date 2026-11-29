@@ -3,7 +3,7 @@ import { FolderInput, GripVertical, LayersPlus, Pencil, Plus } from "lucide-reac
 import { api, type DeckNode } from "@/lib/api";
 import { childrenOf, clashes, leafOf, moveDeck, MoveDeckDialog, parentOf } from "@/components/move-deck";
 import { navigate } from "@/lib/router";
-import { cachedDeckList, cachedProgress, invalidateProgress, loadDeckList, loadProgress, onDeckListUpdated, onProgressInvalidated, relatedDecks, type NoteDropProgress } from "@/lib/notedrop-progress";
+import { cachedDeckList, cachedProgress, invalidateProgress, loadDeckList, loadProgress, onDeckListUpdated, onProgressInvalidated, relatedDecks, type PapertailProgress } from "@/lib/papertail-progress";
 import { cn } from "@/lib/utils";
 import { DeckContextMenu, useDeckActions, type DeckMenuEntry } from "@/components/deck-actions";
 import { NewDeckDialog } from "@/components/new-deck-dialog";
@@ -110,7 +110,7 @@ export function DeckTree({ deckName, dataKey }: { deckName: string; dataKey: num
     void refreshDecks(true);
   };
 
-  const [progress, setProgress] = useState<{ deck: string; value: NoteDropProgress } | null>(null);
+  const [progress, setProgress] = useState<{ deck: string; value: PapertailProgress } | null>(null);
   const [progressError, setProgressError] = useState<{ deck: string; message: string } | null>(null);
 
   useEffect(() => {
@@ -376,7 +376,7 @@ function TreeNode({ deck, decks, activeName, path, rootName, treeDrag, rowElemen
   );
 }
 
-function MasteryProgress({ progress, error }: { progress: NoteDropProgress | null; error: string | null }) {
+function MasteryProgress({ progress, error }: { progress: PapertailProgress | null; error: string | null }) {
   return (
     <section className="nd-progress" aria-label="Deck mastery">
       <div className="nd-progress-heading">

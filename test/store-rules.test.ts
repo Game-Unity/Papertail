@@ -57,7 +57,7 @@ test("the iOS app sells Sync only through StoreKit, with prices from the App Sto
   for (const piece of [/Restore Purchases/, /renews automatically/, /24 hours before/, /etude\.study\/terms/, /etude\.study\/privacy/]) assert.match(plans, piece);
   // Nothing about the website or its prices in the App Store screens.
   assert.doesNotMatch(plans, /etude\.study\/(sync|account|app)|on the web|website|cheaper/i);
-  const swift = read("ios/App/App/EtudeStorePlugin.swift");
+  const swift = read("ios/App/App/PapertailStorePlugin.swift");
   for (const api of ["Product.products", ".appAccountToken(", "Transaction.updates", "Transaction.unfinished", "AppStore.sync()", "showManageSubscriptions", "jwsRepresentation"]) assert.ok(swift.includes(api), api);
   // A transaction is finished only after the server answered.
   const kit = read("web/src/lib/storekit.ts");
@@ -95,13 +95,13 @@ test("Google Play purchase errors reach the Android app as written", () => {
 });
 
 test("the Android app sells Sync only through Play Billing, prices from Play, acknowledged after the server", () => {
-  const kt = read("android/app/src/main/java/study/etude/app/EtudeStorePlugin.kt");
+  const kt = read("android/app/src/main/java/study/etude/app/PapertailStorePlugin.kt");
   // Same plugin name as iOS, so the page code is shared.
-  assert.match(kt, /@CapacitorPlugin\(name = "EtudeStore"\)/);
+  assert.match(kt, /@CapacitorPlugin\(name = "PapertailStore"\)/);
   for (const api of ["queryProductDetailsAsync", "setObfuscatedAccountId(", "launchBillingFlow", "acknowledgePurchase", "queryPurchasesAsync", "enablePendingPurchases", "play.google.com/store/account/subscriptions", "formattedPrice"]) assert.ok(kt.includes(api), api);
   // No hard-coded prices in the plugin either.
   assert.doesNotMatch(kt, /US\$|\$\d|\d+\.\d\d/);
-  assert.match(read("android/app/src/main/java/study/etude/app/MainActivity.java"), /registerPlugin\(EtudeStorePlugin\.class\)/);
+  assert.match(read("android/app/src/main/java/study/etude/app/MainActivity.java"), /registerPlugin\(PapertailStorePlugin\.class\)/);
   assert.match(read("android/app/build.gradle"), /com\.android\.billingclient:billing:/);
   // The page acknowledges only when the server says so (never a pending or refused purchase).
   const kit = read("web/src/lib/storekit.ts");
@@ -112,9 +112,9 @@ test("the Android app sells Sync only through Play Billing, prices from Play, ac
 });
 
 test("the Android ChatGPT plugin matches the iOS one and stays narrow", () => {
-  const kt = read("android/app/src/main/java/study/etude/app/EtudeAuthPlugin.kt");
-  const swift = read("ios/App/App/EtudeAuthPlugin.swift");
-  assert.match(kt, /@CapacitorPlugin\(name = "EtudeAuth"\)/);
+  const kt = read("android/app/src/main/java/study/etude/app/PapertailAuthPlugin.kt");
+  const swift = read("ios/App/App/PapertailAuthPlugin.swift");
+  assert.match(kt, /@CapacitorPlugin\(name = "PapertailAuth"\)/);
   // Every method the iOS plugin exposes, under the same name.
   const iosMethods = [...swift.matchAll(/CAPPluginMethod\(name: "(\w+)"/g)].map((m) => m[1]).sort();
   const ktMethods = [...kt.matchAll(/@PluginMethod(?:\([^)]*\))?\s+fun (\w+)\(/g)].map((m) => m[1]).sort();
@@ -128,6 +128,6 @@ test("the Android ChatGPT plugin matches the iOS one and stays narrow", () => {
   // The listener is loopback only, and the page opens in a Custom Tab.
   assert.match(kt, /InetAddress\.getByName\("127\.0\.0\.1"\)/);
   assert.match(kt, /CustomTabsIntent/);
-  assert.match(read("android/app/src/main/java/study/etude/app/MainActivity.java"), /registerPlugin\(EtudeAuthPlugin\.class\)/);
+  assert.match(read("android/app/src/main/java/study/etude/app/MainActivity.java"), /registerPlugin\(PapertailAuthPlugin\.class\)/);
   assert.match(read("android/app/build.gradle"), /androidx\.browser:browser:/);
 });

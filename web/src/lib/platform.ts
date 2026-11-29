@@ -67,5 +67,5 @@ export type DesktopBridge = {
   updates: { status(check?: boolean): Promise<DesktopUpdateState>; restart(): Promise<void>; onChange(callback: (s: DesktopUpdateState) => void): () => void };
   command: { status(): Promise<DesktopCommandState>; install(): Promise<DesktopCommandState> };
 };
-export const desktopApp = (): DesktopBridge | undefined => (globalThis as { etudeDesktop?: DesktopBridge }).etudeDesktop;
+export const desktopApp = (): DesktopBridge | undefined => (globalThis as { papertailDesktop?: DesktopBridge }).papertailDesktop;
 export const internalUpdatesAvailable = () => desktopApp()?.distribution !== "microsoft-store";

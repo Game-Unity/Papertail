@@ -17,12 +17,12 @@ src/cli/       main.ts → run.ts (parsing, errors, dry run); registry.ts (comma
                commands/<group>.ts (one file per noun); help.ts; pack-check.ts
 web/           React + Tailwind + shadcn/ui (Vite). Pages in web/src/pages, API client in web/src/lib/api.ts
 desktop/       the Electron app (own package.json): app.ts (window, menus, permissions, links), engine.ts (runs
-               `etude serve` in a utility process with a per-launch token), find.ts (reuse or start), shell-env.ts,
-               updates.ts (electron-updater, or a link, or the system), command.ts (the etude command), integrate.ts,
-               preload.cjs (window.etudeDesktop, top frame only), pages/ (starting and error screens), bin/ (the
-               etude launchers), build.ts (stages the app, runs electron-builder), smoke.ts, build/, aur/PKGBUILD
+               `papertail serve` in a utility process with a per-launch token), find.ts (reuse or start), shell-env.ts,
+               updates.ts (electron-updater, or a link, or the system), command.ts (the papertail command), integrate.ts,
+               preload.cjs (window.papertailDesktop, top frame only), pages/ (starting and error screens), bin/ (the
+               papertail launchers), build.ts (stages the app, runs electron-builder), smoke.ts, build/, aur/PKGBUILD
 runtime/       runtime.js and card.css, loaded inside every card frame
-types/         built-in card types, one directory each (same format as `etude type export`)
+types/         built-in card types, one directory each (same format as `papertail type export`)
 docs/          packs.md, types.md, cli.md (the command reference is generated; see below)
 skill/         the portable agent skill for using Etude
 scripts/       check-pack.ts, gen-cli-docs.ts
@@ -36,7 +36,7 @@ npm test                                  # node --test "test/**/*.test.ts"
 npm run typecheck                         # tsc for the server/CLI and for web/
 node src/cli/main.ts <group> <verb> ...   # the CLI from source (Node runs .ts directly)
 node scripts/gen-cli-docs.ts              # regenerate docs/cli.md after changing any command
-ETUDE_HOME=$(mktemp -d) node src/cli/main.ts ...   # scratch collection
+PAPERTAIL_HOME=$(mktemp -d) node src/cli/main.ts ...   # scratch collection
 npm run desktop                           # the desktop app from source (installs Electron into desktop/ once)
 npm --prefix desktop run typecheck        # the desktop code needs Electron's types, so it's checked apart
 node desktop/build.ts && node desktop/smoke.ts   # installers for this system in desktop/dist/out, then test them
@@ -44,9 +44,9 @@ node desktop/build.ts && node desktop/smoke.ts   # installers for this system in
 
 ### Development server
 
-- Start the API with `npm run dev` and the Vite app with `npm run dev:web`. The API uses the isolated `.notedrop-dev` profile on port 4612; Vite runs on port 4611 and proxies API requests there.
+- Start the API with `npm run dev` and the Vite app with `npm run dev:web`. The API uses the isolated `.papertail-dev` profile on port 4612; Vite runs on port 4611 and proxies API requests there.
 - Do not start the development API with `node src/cli/main.ts serve --dev`: `--dev` enables API-only mode but does not select the dev data profile.
-- Before diagnosing an empty collection, verify `GET http://127.0.0.1:4612/api/settings` reports the `.notedrop-dev` database and check `GET http://127.0.0.1:4612/api/decks`. If port 4612 is already occupied, identify its owner and database before relying on it; do not assume it is the correct dev server.
+- Before diagnosing an empty collection, verify `GET http://127.0.0.1:4612/api/settings` reports the `.papertail-dev` database and check `GET http://127.0.0.1:4612/api/decks`. If port 4612 is already occupied, identify its owner and database before relying on it; do not assume it is the correct dev server.
 
 ## Conventions
 

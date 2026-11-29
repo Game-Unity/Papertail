@@ -1,5 +1,5 @@
 {
-  "name": "notedrop-desktop",
+  "name": "papertail-desktop",
   "productName": "Papertail",
   "description": "The Papertail desktop app: the Etude-based engine in an Electron window.",
   "private": true,

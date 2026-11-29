@@ -11,13 +11,17 @@ import { fileURLToPath } from "node:url";
 import { compareSemVer, parseSemVer } from "./semver.ts";
 import { updateDistribution, updatesManagedExternally, type UpdateDistribution } from "./distribution.ts";
 
-export const ETUDE_ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
-export const UPDATE_REPOSITORY = "Game-Unity/Notedrop";
+export const PAPERTAIL_ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
+export const UPDATE_REPOSITORY = "Game-Unity/Papertail";
 const UPDATE_REPOSITORY_URLS = new Set([
-  "https://github.com/Game-Unity/Notedrop.git",
-  "https://github.com/Game-Unity/Notedrop",
-  "git@github.com:Game-Unity/Notedrop.git",
-  "git@github.com:Game-Unity/Notedrop",
+  "https://github.com/Game-Unity/Papertail.git",
+  "https://github.com/Game-Unity/Papertail",
+  "git@github.com:Game-Unity/Papertail.git",
+  "git@github.com:Game-Unity/Papertail",
+  "https://github.com/Game-Unity/Papertail.git",
+  "https://github.com/Game-Unity/Papertail",
+  "git@github.com:Game-Unity/Papertail.git",
+  "git@github.com:Game-Unity/Papertail",
 ]);
 
 export class UpdateError extends Error {
@@ -74,7 +78,7 @@ interface Opts {
   root?: string;
   data?: DataPaths;
   distribution?: UpdateDistribution;
-  /** Test fixtures only: production never sets this and always uses the fixed Notedrop remote. */
+  /** Test fixtures only: production never sets this and always uses the fixed Papertail remote. */
   trustedRemote?: string;
   /** Contact the remote (git fetch / GitHub releases). Without it, status uses what's already known. */
   fetch?: boolean;
@@ -92,7 +96,7 @@ const pkgOf = (root: string) => JSON.parse(readFileSync(join(root, "package.json
 
 function requireInternalUpdates(root: string, distribution?: UpdateDistribution): void {
   if (updatesManagedExternally(distribution ?? updateDistribution(root))) {
-    throw new UpdateError("This copy of Notedrop is updated by the Microsoft Store.", 409);
+    throw new UpdateError("This copy of Papertail is updated by the Microsoft Store.", 409);
   }
 }
 
@@ -114,7 +118,7 @@ function git(root: string, args: string[], timeout = 60_000, raw = false): strin
 }
 
 /** True when `root` is the top of its own git checkout (not a folder inside some other repo). */
-export function isCheckout(root = ETUDE_ROOT): boolean {
+export function isCheckout(root = PAPERTAIL_ROOT): boolean {
   if (!existsSync(join(root, ".git"))) return false;
   try {
     return realpathSync.native(resolve(git(root, ["rev-parse", "--show-toplevel"]))) === realpathSync.native(resolve(root));
@@ -141,7 +145,7 @@ function releaseVersion(tag: unknown): string {
   return version;
 }
 
-function requireNotedropRemote(root: string, remote: string, trustedRemote?: string): string {
+function requirePapertailRemote(root: string, remote: string, trustedRemote?: string): string {
   const urls = git(root, ["config", "--get-all", `remote.${remote}.url`]).split("\n").filter(Boolean);
   if (urls.length !== 1 || !(UPDATE_REPOSITORY_URLS.has(urls[0]) || urls[0] === trustedRemote)) {
     const url = urls.join(", ") || "(missing)";
@@ -159,7 +163,7 @@ function requireNotedropRemote(root: string, remote: string, trustedRemote?: str
 }
 
 export async function updateStatus(opts: Opts = {}): Promise<UpdateStatus> {
-  const root = opts.root ?? ETUDE_ROOT;
+  const root = opts.root ?? PAPERTAIL_ROOT;
   requireInternalUpdates(root, opts.distribution);
   const pkg = pkgOf(root);
   const version: string = pkg.version;
@@ -198,7 +202,7 @@ export async function updateStatus(opts: Opts = {}): Promise<UpdateStatus> {
     try {
       const remote = upstream.split("/")[0];
       if (remote !== "origin") throw new UpdateError(`Updates must track ${UPDATE_REPOSITORY}; branch tracks ${upstream}.`, 409);
-      requireNotedropRemote(root, remote, opts.trustedRemote);
+      requirePapertailRemote(root, remote, opts.trustedRemote);
     } catch (e) {
       const at = new Date().toISOString();
       lastCheck.set(root, { at, error: (e as Error).message });
@@ -270,7 +274,7 @@ function buildWeb(root: string): () => () => void {
   if (!existsSync(vite)) throw new UpdateError("vite isn't installed (node_modules/vite is missing)", 500, { step: "build" });
   rmSync(next, { recursive: true, force: true });
   run("build", process.execPath, [vite, "build", "--config", join(web, "vite.config.ts"), "--outDir", next, "--emptyOutDir"], root);
-  run("build", process.execPath, [vite, "build", "--config", join(web, "vite.kit.config.ts")], root, { ...toolEnv(), ETUDE_KIT_OUT: join(next, "kit") });
+  run("build", process.execPath, [vite, "build", "--config", join(web, "vite.kit.config.ts")], root, { ...toolEnv(), PAPERTAIL_KIT_OUT: join(next, "kit") });
   return () => {
     rmSync(prev, { recursive: true, force: true });
     if (existsSync(dist)) renameSync(dist, prev);
@@ -297,19 +301,19 @@ const freePort = () => new Promise<number>((done, fail) => {
 async function verifyUpdatedStart(root: string, backupDir: string | undefined) {
   const entry = join(root, "bin", "etude.js");
   if (!existsSync(entry)) return;
-  const temp = join(root, ".notedrop-update-verify");
+  const temp = join(root, ".papertail-update-verify");
   rmSync(temp, { recursive: true, force: true });
   mkdirSync(join(temp, "home"), { recursive: true });
   let dbPath: string | undefined;
   if (backupDir) {
     const source = join(backupDir, "collection.db");
     if (!existsSync(source)) throw new Error(`update backup is missing ${source}`);
-    dbPath = join(temp, "home", "etude.db");
+    dbPath = join(temp, "home", "papertail.db");
     cpSync(source, dbPath);
   }
   const port = await freePort();
-  const env: NodeJS.ProcessEnv = { ...process.env, ETUDE_HOME: join(temp, "home"), ...(dbPath ? { ETUDE_DB: dbPath } : {}), ...(process.versions.electron ? { ELECTRON_RUN_AS_NODE: "1" } : {}) };
-  delete env.NOTEDROP_PROFILE;
+  const env: NodeJS.ProcessEnv = { ...process.env, PAPERTAIL_HOME: join(temp, "home"), ...(dbPath ? { PAPERTAIL_DB: dbPath } : {}), ...(process.versions.electron ? { ELECTRON_RUN_AS_NODE: "1" } : {}) };
+  delete env.PAPERTAIL_PROFILE;
   const child = spawn(process.execPath, [entry, "serve", "--host", "127.0.0.1", "--port", String(port)], { cwd: root, env, stdio: ["ignore", "ignore", "pipe"] });
   let stderr = "";
   child.stderr?.on("data", (chunk) => { stderr = (stderr + chunk).slice(-4000); });
@@ -346,14 +350,14 @@ let busy = false;
 
 /** Fast-forwards to the upstream, installs dependencies if the lockfile moved, rebuilds the web app. */
 export async function applyUpdate(opts: Omit<Opts, "fetch"> = {}): Promise<UpdateResult> {
-  const root = opts.root ?? ETUDE_ROOT;
+  const root = opts.root ?? PAPERTAIL_ROOT;
   requireInternalUpdates(root, opts.distribution);
   if (busy) throw new UpdateError("an update is already running");
   busy = true;
   try {
     const st = await updateStatus({ root, fetch: true, force: true, trustedRemote: opts.trustedRemote });
     // Run by the desktop app's program (its etude command), this is the app's copy.
-    if (st.kind !== "git" && process.versions.electron) throw new UpdateError("This copy came with the Notedrop desktop app, which updates itself.", 409);
+    if (st.kind !== "git" && process.versions.electron) throw new UpdateError("This copy came with the Papertail desktop app, which updates itself.", 409);
     if (st.kind !== "git") throw new UpdateError(st.latest ? `This install can't update itself: get ${st.latest} from ${st.url}` : "This install can't update itself (it isn't a git checkout).", 409);
     if (st.checkError) throw new UpdateError(`Couldn't reach the repo: ${st.checkError}`, 502);
     if (st.blocked) throw new UpdateError(st.blocked, 409, { dirty: st.dirty });

@@ -61,7 +61,7 @@ PAPERTAIL_CLI='/opt/${sanitizedProductName}/resources/app/desktop/bin/papertail'
 if [ ! -e /usr/bin/papertail ] || [ "`readlink /usr/bin/papertail`" = "$PAPERTAIL_CLI" ]; then
     ln -sf "$PAPERTAIL_CLI" /usr/bin/papertail
 fi
-ETUDE_CLI='/opt/${sanitizedProductName}/resources/app/desktop/bin/etude'
-if [ ! -e /usr/bin/etude ] || [ "`readlink /usr/bin/etude`" = "$ETUDE_CLI" ]; then
-    ln -sf "$ETUDE_CLI" /usr/bin/etude
+PAPERTAIL_CLI='/opt/${sanitizedProductName}/resources/app/desktop/bin/etude'
+if [ ! -e /usr/bin/etude ] || [ "`readlink /usr/bin/etude`" = "$PAPERTAIL_CLI" ]; then
+    ln -sf "$PAPERTAIL_CLI" /usr/bin/etude
 fi

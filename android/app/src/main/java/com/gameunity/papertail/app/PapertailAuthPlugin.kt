@@ -1,4 +1,4 @@
-package study.etude.app
+package com.gameunity.papertail.app
 
 import android.content.Intent
 import android.net.Uri
@@ -33,7 +33,7 @@ import javax.crypto.spec.GCMParameterSpec
 
 /**
  * Sign in with ChatGPT for the web app inside the Android shell (src/browser/native-chatgpt.ts),
- * with the same JavaScript shape as the iOS plugin (ios/App/App/EtudeAuthPlugin.swift).
+ * with the same JavaScript shape as the iOS plugin (ios/App/App/PapertailAuthPlugin.swift).
  *
  * OpenAI's flow for open-source clients redirects to an HTTP listener on 127.0.0.1. The app runs
  * that listener itself and shows the sign-in page in a Custom Tab on the same phone, so the redirect
@@ -41,14 +41,14 @@ import javax.crypto.spec.GCMParameterSpec
  * go through HttpURLConnection, and the two credential files are encrypted with an AES-GCM key that
  * lives in the Android Keystore; only the ciphertext sits in the app's private storage.
  */
-@CapacitorPlugin(name = "EtudeAuth")
-class EtudeAuthPlugin : Plugin() {
+@CapacitorPlugin(name = "PapertailAuth")
+class PapertailAuthPlugin : Plugin() {
     companion object {
         /** Only OpenAI's sign-in and API hosts: this is not a general way around the WebView's CORS. */
         val allowedHosts = setOf("auth.openai.com", "api.openai.com")
         /** Only the two ChatGPT credential files. */
         val allowedNames = setOf("chatgpt.json", "chatgpt-host-id")
-        private const val KEY_ALIAS = "study.etude.app.chatgpt"
+        private const val KEY_ALIAS = "com.gameunity.papertail.app.chatgpt"
         private const val GCM_IV_BYTES = 12
         private const val GCM_TAG_BITS = 128
         private const val CALLBACK_PAGE =

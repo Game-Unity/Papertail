@@ -7,7 +7,7 @@ import { Etude } from "../src/core/engine.ts";
 
 test("media cleanup keeps referenced parentheses and URL-encoded Unicode filenames", async (t) => {
   const dir = mkdtempSync(join(process.env.TMPDIR ?? tmpdir(), "cleanup-names-"));
-  const e = await Etude.open(join(dir, "etude.db"));
+  const e = await Etude.open(join(dir, "papertail.db"));
   t.after(() => { e.close(); rmSync(dir, { recursive: true, force: true }); });
   mkdirSync(join(e.mediaDir, "anki"), { recursive: true });
   const names = ["Bayern (1).png", "Äpfel.png", "full.png"];
@@ -25,7 +25,7 @@ test("media cleanup keeps referenced parentheses and URL-encoded Unicode filenam
 
 test("leftover cache follows edits even when updated timestamps do not advance", async (t) => {
   const dir = mkdtempSync(join(process.env.TMPDIR ?? tmpdir(), "cleanup-cache-"));
-  const e = await Etude.open(join(dir, "etude.db"));
+  const e = await Etude.open(join(dir, "papertail.db"));
   t.after(() => { e.close(); rmSync(dir, { recursive: true, force: true }); });
   e.saveType({ id: "conditional", name: "Conditional", faces: ["a", "b"], facesWhen: 'return fields.front === "both" ? ["a", "b"] : ["a"];', fields: [{ name: "front", kind: "text" }], template: { html: "{{front}}" }, grader: { kind: "self" } });
   e.upsertItem({ id: "x", type: "conditional", deck: "D", fields: { front: "both" } });

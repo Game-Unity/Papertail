@@ -96,7 +96,7 @@ command({
     OFFSET_FLAG,
     { name: "ids", type: "boolean", description: "Print only item ids, one per line (handy for piping into bulk commands)." },
   ],
-  examples: ['etude item list deck:"Networks" tag:delay', "etude item list type:numeric --ids | etude item tag - -t numeric"],
+  examples: ['papertail item list deck:"Networks" tag:delay', "papertail item list type:numeric --ids | papertail item tag - -t numeric"],
   output: "{ total, rows: [{ id, type, deck, tags, title, source, cards, suspended, archived, generated, updated }] }",
   run(ctx) {
     const q = [queryOf({ deck: ctx.flags.deck }), ctx.args.query.join(" ")].filter(Boolean).join(" ");
@@ -130,7 +130,7 @@ command({
   writes: false,
   dryRun: false,
   confirm: false,
-  examples: ['etude item ai-edit net.router --instruction "Make the answer shorter and add an example"', 'etude item ai-edit sp.perro --instruction-file change.txt --fields-file draft.json'],
+  examples: ['papertail item ai-edit net.router --instruction "Make the answer shorter and add an example"', 'papertail item ai-edit sp.perro --instruction-file change.txt --fields-file draft.json'],
   output: "{ itemId, fields, changed: [fieldNames], model, ms, cost? }",
   async run(ctx) {
     const instruction = textInput(ctx, ctx.flags.instruction, ctx.flags["instruction-file"]);
@@ -147,7 +147,7 @@ command({
   description:
     "Fields come from --fields JSON, --fields-file, --set field=value, --set-file field=path, or a flag per field (`--front \"...\"`, `--back-file a.md`, `--answer 0.1`). Values are parsed by the field's kind: number fields need numbers, list fields take JSON arrays (or one string), json fields take JSON. Without --id an id is made from the deck and the first text field. If --id already exists with different content the command fails unless --upsert.",
   flags: [
-    { name: "type", type: "string", description: "Card type id (see `etude type list`).", default: "basic" },
+    { name: "type", type: "string", description: "Card type id (see `papertail type list`).", default: "basic" },
     { name: "deck", type: "string", description: "Deck path (created if missing).", placeholder: "NAME" },
     { name: "id", type: "string", description: "Stable item id, e.g. course.unit.topic-1. Generated when omitted." },
     ...FIELD_FLAGS,
@@ -161,10 +161,10 @@ command({
   writes: true,
   dryRun: true,
   examples: [
-    'etude item add --deck "Spanish" --front "el perro" --back "the dog" -t vocab',
-    'etude item add --type numeric --deck "Networks::Delay" --id net.dtrans-1 --prompt "1500 B on 10 Mbps: $d_{trans}$ in ms?" --answer 1.2 --unit ms',
-    'etude item add --type mcq --deck Quiz --fields-file q.json',
-    'cat prompt.md | etude item add --type free --deck Essays --prompt - --reference-file ref.md',
+    'papertail item add --deck "Spanish" --front "el perro" --back "the dog" -t vocab',
+    'papertail item add --type numeric --deck "Networks::Delay" --id net.dtrans-1 --prompt "1500 B on 10 Mbps: $d_{trans}$ in ms?" --answer 1.2 --unit ms',
+    'papertail item add --type mcq --deck Quiz --fields-file q.json',
+    'cat prompt.md | papertail item add --type free --deck Essays --prompt - --reference-file ref.md',
   ],
   output: "{ result: created|updated|unchanged, item: { id, type, deck, tags, title, cards: [{ cardId, face, state, due }] } }",
   run(ctx) {
@@ -183,7 +183,7 @@ command({
       let result = "";
       e.db.tx(() => {
         result = e.upsertItem(input);
-        if (result !== "unchanged") throw new CliError(`item "${id}" already exists with different content; use --upsert to update it or \`etude item edit\``, "conflict");
+        if (result !== "unchanged") throw new CliError(`item "${id}" already exists with different content; use --upsert to update it or \`papertail item edit\``, "conflict");
       });
       return answerOut(e, id, result);
     }
@@ -213,7 +213,7 @@ command({
   dynamicFlags: true,
   writes: true,
   dryRun: true,
-  examples: ["etude item edit net.dtrans-1 --set answer=1.2 --set unit=ms", "etude item edit sp.perro --back-file back.md --add-tag review", 'etude item edit q1 --set tags=\'["a","b"]\' --unset extra'],
+  examples: ["papertail item edit net.dtrans-1 --set answer=1.2 --set unit=ms", "papertail item edit sp.perro --back-file back.md --add-tag review", 'papertail item edit q1 --set tags=\'["a","b"]\' --unset extra'],
   output: "{ result, changed: [keys], item }",
   run(ctx) {
     const e = ctx.e;
@@ -256,7 +256,7 @@ command({
   flags: [{ name: "to", type: "string", description: "Destination deck (created if missing).", placeholder: "DECK" }, ...BULK],
   writes: true,
   dryRun: true,
-  examples: ['etude item move q1 q2 --to "Networks::Review"', 'etude item move --query "tag:hard" --to "Hard ones"'],
+  examples: ['papertail item move q1 q2 --to "Networks::Review"', 'papertail item move --query "tag:hard" --to "Hard ones"'],
   output: "{ count, ids, deck }",
   run(ctx) {
     if (!ctx.flags.to) throw new CliError("--to <deck> is required");
@@ -274,7 +274,7 @@ for (const verb of ["tag", "untag"] as const) {
     flags: [{ ...TAG_FLAG, description: `Tag to ${verb === "tag" ? "add" : "remove"} (repeatable; commas split).` }, ...BULK],
     writes: true,
     dryRun: true,
-    examples: [`etude item ${verb} q1 q2 -t exam::core`, `etude item ${verb} --query "deck:Physics prop:lapses>=3" -t leech`],
+    examples: [`papertail item ${verb} q1 q2 -t exam::core`, `papertail item ${verb} --query "deck:Physics prop:lapses>=3" -t leech`],
     output: "{ count, ids, tags }",
     run(ctx) {
       const tags = splitTags(ctx.flags.tag);
@@ -295,7 +295,7 @@ for (const archived of [true, false]) {
     flags: BULK,
     writes: true,
     dryRun: true,
-    examples: [archived ? 'etude item archive --query "tag:outdated"' : "etude item unarchive q1"],
+    examples: [archived ? 'papertail item archive --query "tag:outdated"' : "papertail item unarchive q1"],
     output: "{ count, ids }",
     run(ctx) {
       const ids = resolveItems(ctx, ctx.args.ids, archived ? {} : { archived: "only" });
@@ -313,7 +313,7 @@ command({
   writes: true,
   dryRun: true,
   confirm: true,
-  examples: ["etude item delete scratch.1 --yes", 'etude item delete --query "deck:Scratch" --archived --dry-run'],
+  examples: ["papertail item delete scratch.1 --yes", 'papertail item delete --query "deck:Scratch" --archived --dry-run'],
   output: "{ count, ids }",
   run(ctx) {
     const ids = resolveItems(ctx, ctx.args.ids, ctx.flags.archived ? { archived: "include" } : {});
@@ -332,7 +332,7 @@ command({
   ],
   writes: true,
   dryRun: true,
-  examples: ["etude item duplicate net.dtrans-1", "etude item duplicate q1 --id q1-reverse --to Other"],
+  examples: ["papertail item duplicate net.dtrans-1", "papertail item duplicate q1 --id q1-reverse --to Other"],
   output: "{ id, from, item }",
   run(ctx) {
     const e = ctx.e;
@@ -353,7 +353,7 @@ command({
     FACE_FLAG,
     { name: "with-key", type: "boolean", description: "Include the private answer key and the generated fields. Don't show these to a learner before they answer." },
   ],
-  examples: ["etude item preview net.dtrans-1 --seed 7", "etude item preview q1 --with-key"],
+  examples: ["papertail item preview net.dtrans-1 --seed 7", "papertail item preview q1 --with-key"],
   output: "{ itemId, face, seed, view, key?, fields? }",
   run(ctx) {
     const e = ctx.e;
@@ -373,7 +373,7 @@ command({
     { name: "seed", type: "number", description: "First seed.", default: 1 },
     FACE_FLAG,
   ],
-  examples: ["etude item variants net.dtrans-1 -n 10"],
+  examples: ["papertail item variants net.dtrans-1 -n 10"],
   output: "{ itemId, generated, distinct, variants: [{ seed, view, key }] }",
   run(ctx) {
     const e = ctx.e;
@@ -389,4 +389,4 @@ command({
 });
 
 alias("item search", "item list");
-alias("show", "item show", { summary: "Old spelling of `etude item show`." });
+alias("show", "item show", { summary: "Old spelling of `papertail item show`." });

@@ -11,10 +11,10 @@ import Capacitor
 /// that listener itself and shows the sign-in page in a Safari sheet on the same phone, so the
 /// redirect lands here. The page also can't call auth.openai.com from the WebView (no CORS), so
 /// requests to OpenAI go through URLSession, and the two credential files live in the Keychain.
-@objc(EtudeAuthPlugin)
-public class EtudeAuthPlugin: CAPPlugin, CAPBridgedPlugin, SFSafariViewControllerDelegate {
-    public let identifier = "EtudeAuthPlugin"
-    public let jsName = "EtudeAuth"
+@objc(PapertailAuthPlugin)
+public class PapertailAuthPlugin: CAPPlugin, CAPBridgedPlugin, SFSafariViewControllerDelegate {
+    public let identifier = "PapertailAuthPlugin"
+    public let jsName = "PapertailAuth"
     public let pluginMethods: [CAPPluginMethod] = [
         CAPPluginMethod(name: "request", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "secureGet", returnType: CAPPluginReturnPromise),
@@ -77,7 +77,7 @@ public class EtudeAuthPlugin: CAPPlugin, CAPBridgedPlugin, SFSafariViewControlle
     private func keychainQuery(_ name: String) -> [String: Any] {
         [
             kSecClass as String: kSecClassGenericPassword,
-            kSecAttrService as String: "study.etude.app.chatgpt",
+            kSecAttrService as String: "com.gameunity.papertail.app.chatgpt",
             kSecAttrAccount as String: name,
         ]
     }
@@ -121,7 +121,7 @@ public class EtudeAuthPlugin: CAPPlugin, CAPBridgedPlugin, SFSafariViewControlle
 
     // MARK: - loopback listener
 
-    private let queue = DispatchQueue(label: "study.etude.auth.loopback")
+    private let queue = DispatchQueue(label: "com.gameunity.papertail.auth.loopback")
     private var listener: NWListener?
     private var hits: [[String: String]] = []
     private var waiting: CAPPluginCall?

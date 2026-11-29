@@ -495,7 +495,7 @@ export function createApp(etude: Etude, opts: AppOptions = {}) {
   // Anonymous error reports and usage counts from the app's window (Settings → Privacy; src/core/telemetry.ts).
   app.get("/api/telemetry", (c) => {
     const t = telemetryFor(etude);
-    return c.json({ active: t.active, allowed: telemetryAllowed(), forced: /^(1|on|true|yes)$/i.test(process.env.ETUDE_TELEMETRY ?? ""), prefs: t.prefs(), pending: t.pending() });
+    return c.json({ active: t.active, allowed: telemetryAllowed(), forced: /^(1|on|true|yes)$/i.test(process.env.PAPERTAIL_TELEMETRY ?? ""), prefs: t.prefs(), pending: t.pending() });
   });
   app.post("/api/telemetry/report", async (c) => {
     const b = await body<{ kind?: unknown; message?: unknown; stack?: unknown }>(c);
@@ -508,7 +508,7 @@ export function createApp(etude: Etude, opts: AppOptions = {}) {
     return c.json({ counted: telemetryFor(etude).count(b.name) });
   });
   app.post("/api/telemetry/flush", async (c) => c.json(await telemetryFor(etude).flush()));
-  // One API key into $ETUDE_HOME/.env. The answer says whether it is set, never what it is.
+  // One API key into $PAPERTAIL_HOME/.env. The answer says whether it is set, never what it is.
   app.post("/api/settings/key", async (c) => {
     const b = await body<{ name?: unknown; value?: unknown }>(c);
     if (b.value != null && typeof b.value !== "string") throw new EtudeError("value must be text");
@@ -532,9 +532,9 @@ export function createApp(etude: Etude, opts: AppOptions = {}) {
       return c.json({
         remote: true,
         host,
-        cli: "etude settings chatgpt login",
+        cli: "papertail settings chatgpt login",
         message:
-          "Sign-in finishes on 127.0.0.1, which this browser can't reach. Run `etude settings chatgpt login` on the machine running Etude; if that machine has no browser, sign in here and run `etude settings chatgpt import <file>` there with the copied ~/.etude/chatgpt.json.",
+          "Sign-in finishes on 127.0.0.1, which this browser can't reach. Run `papertail settings chatgpt login` on the machine running Papertail; if that machine has no browser, sign in here and run `papertail settings chatgpt import <file>` there with the copied ~/.papertail/chatgpt.json.",
       });
     if (login && !login.error) return c.json({ pending: true, url: login.url, host, opened: login.opened });
     const session = await etude.chatgptLogin().catch((e) => {

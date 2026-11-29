@@ -1,9 +1,9 @@
 // All the page can ask the app for. It runs in the window's top frame only, never in card frames.
 const { contextBridge, ipcRenderer } = require("electron");
 
-contextBridge.exposeInMainWorld("etudeDesktop", {
+contextBridge.exposeInMainWorld("papertailDesktop", {
   platform: process.platform,
-  distribution: process.env.NOTEDROP_DISTRIBUTION || "development",
+  distribution: process.env.PAPERTAIL_DISTRIBUTION || "development",
   /** A folder picked in the system dialog, or null. */
   pickFolder: () => ipcRenderer.invoke("etude:pick-folder"),
   showLogs: () => ipcRenderer.invoke("etude:show-logs"),

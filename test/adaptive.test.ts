@@ -40,7 +40,7 @@ const LEVELS = ["level::1", "level::2", "level::3"];
 
 async function setup(opts: { levels?: boolean; perLevel?: number } = {}) {
   const dir = mkdtempSync(join(process.env.TMPDIR ?? tmpdir(), "etude-adaptive-"));
-  const e = await Etude.open(join(dir, "etude.db"));
+  const e = await Etude.open(join(dir, "papertail.db"));
   e.saveType(CONTEXT_TYPE);
   const per = opts.perLevel ?? 2;
   let n = 0;
@@ -492,7 +492,7 @@ async function practise(e: Etude, cards: number[], scores: number[]) {
 
 async function drillSetup(t: { after(fn: () => void): void }, config: Record<string, unknown>, typeScheduler = false) {
   const dir = mkdtempSync(join(process.env.TMPDIR ?? tmpdir(), "etude-adaptive-drill-"));
-  const e = await Etude.open(join(dir, "etude.db"));
+  const e = await Etude.open(join(dir, "papertail.db"));
   t.after(() => (e.close(), rmSync(dir, { recursive: true, force: true })));
   e.saveType(typeScheduler ? { ...SKILL_TYPE, scheduler: "drill" } : SKILL_TYPE);
   for (let n = 1; n <= 30; n++) e.upsertItem({ id: `s${n}`, type: "skill", deck: "Drills::Set", tags: [n <= 20 ? "level::1" : "level::2"], fields: { task: `t${n}` } });

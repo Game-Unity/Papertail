@@ -344,7 +344,7 @@ execFileSync(process.execPath, [join(root, "src/browser/tools/build-frame.mjs")]
 execFileSync(process.execPath, [join(root, "node_modules/vite/bin/vite.js"), "build", "--config", join(root, "src/browser/vite.config.ts")], {
   cwd: root,
   stdio: "inherit",
-  env: { ...process.env, VITE_APP_BASE: "/app", ETUDE_BROWSER_OUT: join(out, "app") },
+  env: { ...process.env, VITE_APP_BASE: "/app", PAPERTAIL_BROWSER_OUT: join(out, "app") },
 });
 
 console.log(JSON.stringify({ out, version: pkg.version, demos: demos.map((d) => d.type), gallery: gallery.length }));

@@ -55,15 +55,15 @@
 	     Argon2id key derivation: exempt from export documentation. See store/ios/README.md. -->
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
-	<!-- etude://deck/…, etude://study?deck=… -->
+	<!-- papertail://deck/…, papertail://study?deck=… -->
 	<key>CFBundleURLTypes</key>
 	<array>
 		<dict>
 			<key>CFBundleURLName</key>
-			<string>study.etude.app</string>
+			<string>com.gameunity.papertail.app</string>
 			<key>CFBundleURLSchemes</key>
 			<array>
-				<string>etude</string>
+				<string>papertail</string>
 			</array>
 		</dict>
 	</array>

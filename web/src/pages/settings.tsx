@@ -33,9 +33,9 @@ function GithubMark({ className }: { className?: string }) {
 }
 
 const ABOUT_LINKS = [
-  { label: "GitHub", href: "https://github.com/Game-Unity/Notedrop", icon: GithubMark },
+  { label: "GitHub", href: "https://github.com/Game-Unity/Papertail", icon: GithubMark },
   { label: "Website · Coming soon", href: null, icon: Globe },
-  { label: "Docs", href: "https://github.com/Game-Unity/Notedrop/tree/main/docs", icon: BookOpen },
+  { label: "Docs", href: "https://github.com/Game-Unity/Papertail/tree/main/docs", icon: BookOpen },
 ];
 
 export function SettingsPage() {

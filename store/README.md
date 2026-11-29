@@ -20,8 +20,8 @@ Screenshot sizes: iPhone 6.9" 1320 × 2868, iPhone 6.5" 1284 × 2778, iPad 13" 2
 They come from the real web app, the same build the phone apps wrap, on a scratch copy of a collection. Never point them at a live collection.
 
 ```sh
-export ETUDE_HOME=$(mktemp -d)
-sqlite3 ~/path/to/etude.db ".backup $ETUDE_HOME/etude.db"     # or import the Showcase and Market decks
+export PAPERTAIL_HOME=$(mktemp -d)
+sqlite3 ~/path/to/papertail.db ".backup $PAPERTAIL_HOME/papertail.db"     # or import the Showcase and Market decks
 node src/cli/main.ts deck archive "<deck you don't want shown>"
 npm run build && npm run site                                  # the captions use the site's fonts from site/dist
 node src/cli/main.ts serve --port 4632 &

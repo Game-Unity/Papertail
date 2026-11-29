@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { Etude } from "../src/core/engine.ts";
 import { compile } from "../src/core/query.ts";
-import { LEARNING_SEARCH, MASTERED_SEARCH, masterySearch, partitionProgress } from "../web/src/lib/notedrop-metrics.ts";
+import { LEARNING_SEARCH, MASTERED_SEARCH, masterySearch, partitionProgress } from "../web/src/lib/papertail-metrics.ts";
 
 const type = {
   id: "metric-card",
@@ -32,8 +32,8 @@ test("learning is the exclusive remainder and the three metrics partition total"
 
 test("empty decks have zero mastery and invalid overlapping counts fail", () => {
   assert.deepEqual(partitionProgress(0, 0, 0), { total: 0, new: 0, learning: 0, mastered: 0, percent: 0 });
-  assert.throws(() => partitionProgress(2, 1, 2), /Invalid NoteDrop progress counts/);
-  assert.throws(() => partitionProgress(3, 1.5, 0), /Invalid NoteDrop progress counts/);
+  assert.throws(() => partitionProgress(2, 1, 2), /Invalid Papertail progress counts/);
+  assert.throws(() => partitionProgress(3, 1.5, 0), /Invalid Papertail progress counts/);
 });
 
 test("strict mastery boundary partitions cards across a deck and its subdecks", async () => {

@@ -6,7 +6,7 @@ The suspected cause is a browser incompatibility with sandboxed iframe navigatio
 
 When working on the Study view:
 
-- Do not automatically treat a blank card iframe in the VS Code Integrated Browser as a NoteDrop regression.
+- Do not automatically treat a blank card iframe in the VS Code Integrated Browser as a Papertail regression.
 - Verify Study view changes in Microsoft Edge, including Front, Back, Show Answer, and the rating actions.
 - For CSS or layout-only work, do not modify the existing iframe sandbox, Content Security Policy (CSP), or card runtime.
 - Never disable or weaken Etude security mechanisms merely to work around this browser issue.

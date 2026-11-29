@@ -120,7 +120,7 @@ export function DataSection({ dbPath, mediaDir }: { dbPath: string; mediaDir: st
         stackAside
         aside={
           <Button asChild variant="outline" size="sm" className="h-10 gap-1.5 md:h-8">
-            <a href={api.exportUrl({})} download={`etude-${stamp}.pack.json`} onClick={etudeDownload}>
+            <a href={api.exportUrl({})} download={`papertail-${stamp}.pack.json`} onClick={etudeDownload}>
               <Download className="size-4" />Export pack
             </a>
           </Button>
@@ -144,7 +144,7 @@ function BrowserBackup() {
       const a = document.createElement("a");
       a.href = url;
       const d = new Date();
-      a.download = `etude-backup-${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}.zip`;
+      a.download = `papertail-backup-${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}.zip`;
       document.body.appendChild(a);
       a.click();
       a.remove();

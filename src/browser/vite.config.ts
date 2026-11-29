@@ -31,7 +31,7 @@ const webEdition = {
   apply: "build" as const,
   transformIndexHtml(html: string) {
     if (!webBase) return html;
-    const links = `<link rel="manifest" href="${webBase}/app.webmanifest?v=13" />\n    <link rel="apple-touch-icon" href="${webBase}/notedrop-apple-touch-icon.png" />\n  </head>`;
+    const links = `<link rel="manifest" href="${webBase}/app.webmanifest?v=13" />\n    <link rel="apple-touch-icon" href="${webBase}/papertail-apple-touch-icon.png" />\n  </head>`;
     return html.replace("</head>", () => links);
   },
   generateBundle(_: unknown, bundle: Record<string, unknown>) {
@@ -84,7 +84,7 @@ export default defineConfig({
   optimizeDeps: { exclude: ["@sqlite.org/sqlite-wasm"] },
   server: { fs: { allow: [here("../..")] }, headers: { "Cross-Origin-Opener-Policy": "same-origin", "Cross-Origin-Embedder-Policy": "require-corp" } },
   build: {
-    outDir: process.env.ETUDE_BROWSER_OUT ?? here("../../dist-browser"),
+    outDir: process.env.PAPERTAIL_BROWSER_OUT ?? here("../../dist-browser"),
     emptyOutDir: true,
     target: "es2022",
     chunkSizeWarningLimit: 4000,

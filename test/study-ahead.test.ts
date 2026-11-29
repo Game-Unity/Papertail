@@ -7,7 +7,7 @@ import { Etude } from "../src/core/engine.ts";
 
 test("study ahead: cards that aren't due still come up, soonest first, and rating them is a real review", async (t) => {
   const dir = mkdtempSync(join(process.env.TMPDIR ?? tmpdir(), "etude-ahead-"));
-  const e = await Etude.open(join(dir, "etude.db"));
+  const e = await Etude.open(join(dir, "papertail.db"));
   t.after(() => e.close());
   t.after(() => rmSync(dir, { recursive: true, force: true }));
   e.upsertItem({ id: "a", type: "basic", deck: "D", fields: { front: "a", back: "A" } });

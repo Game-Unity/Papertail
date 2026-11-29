@@ -11,7 +11,7 @@ command({
   summary: "The deck tree with due counts.",
   description: "Each row has the deck's name, depth, card totals and today's queue (new, learning, review). Archived decks are hidden unless --archived.",
   flags: [{ name: "archived", type: "boolean", description: "Include archived decks." }],
-  examples: ["etude deck list", "etude deck list --format table"],
+  examples: ["papertail deck list", "papertail deck list --format table"],
   output: "array of decks: { name, depth, presetId, cards, unseen, new, learning, review, doneToday, nextDue, deadline, archived, archivedAt }",
   run(ctx) {
     return ctx.e.deckTree({ archived: !!ctx.flags.archived }).map(({ at, config, description, instructions, ...d }) => ({ ...d, overrides: Object.keys(config) }));
@@ -22,7 +22,7 @@ command({
   name: "deck faces",
   summary: "The faces of the cards in a deck and its subdecks, with the types that make each and how many are new: what `newPerFace` can limit.",
   args: [{ name: "deck", description: "Deck name.", required: true }],
-  examples: ['etude deck faces "German"', 'etude deck set "German" newPerFace.t1=5'],
+  examples: ['papertail deck faces "German"', 'papertail deck set "German" newPerFace.t1=5'],
   output: "array of { face, types: [{ id, name }], cards, new }",
   run: (ctx) => ctx.e.deckFaces(ctx.args.deck),
 });
@@ -33,7 +33,7 @@ command({
   description:
     "`resolved` is what applies to the deck's cards. `config` is the deck's own overrides, `inherited` what applies without them (parents and preset), `presetBase` what applies without the preset. `sources` names, per setting, the layer it comes from: default, parent-preset, parent, preset or deck. `typeSchedulers` lists the card types here that pick their own scheduler: their cards use it while `sources.scheduler` is default.",
   args: [{ name: "deck", description: "Deck name; `::` separates levels.", required: true }],
-  examples: ['etude deck show "Networks::Week 1"'],
+  examples: ['papertail deck show "Networks::Week 1"'],
   run(ctx) {
     const e = ctx.e;
     const d = e.deck(ctx.args.deck);
@@ -64,7 +64,7 @@ command({
   ],
   writes: true,
   dryRun: true,
-  examples: ['etude deck create "Physics::Waves" --preset exam --instructions "Units must be right."'],
+  examples: ['papertail deck create "Physics::Waves" --preset exam --instructions "Units must be right."'],
   output: "{ created: bool, deck } with the deck as `deck show` returns it",
   run(ctx) {
     const e = ctx.e;
@@ -93,7 +93,7 @@ command({
   ],
   writes: true,
   dryRun: true,
-  examples: ['etude deck rename "Physics::Waves" "Physics::Oscillations and waves"', 'etude deck rename "Inbox::Networking" "Networks::Transport"'],
+  examples: ['papertail deck rename "Physics::Waves" "Physics::Oscillations and waves"', 'papertail deck rename "Inbox::Networking" "Networks::Transport"'],
   output: "{ from, to, decks: [{ from, to }] }",
   run(ctx) {
     const e = ctx.e;
@@ -120,7 +120,7 @@ command({
   ],
   writes: true,
   dryRun: true,
-  examples: ['etude deck move "Inbox::Networking" "Networks"', 'etude deck move "Networks::Week 1" --top', 'etude deck move "Chess" "Games" --index 0'],
+  examples: ['papertail deck move "Inbox::Networking" "Networks"', 'papertail deck move "Networks::Week 1" --top', 'papertail deck move "Chess" "Games" --index 0'],
   output: "the moved deck, as `deck show` returns it (without counts)",
   run(ctx) {
     const e = ctx.e;
@@ -138,7 +138,7 @@ command({
   args: [{ name: "decks", description: "Full deck names, in the new order.", required: true, variadic: true }],
   writes: true,
   dryRun: true,
-  examples: ['etude deck reorder "Morse code" "Networks"', 'etude deck reorder "Networks::Week 2" "Networks::Week 1"'],
+  examples: ['papertail deck reorder "Morse code" "Networks"', 'papertail deck reorder "Networks::Week 2" "Networks::Week 1"'],
   output: "{ parent, order: [full names of every sibling, in the new order] }",
   run(ctx) {
     const e = ctx.e;
@@ -158,7 +158,7 @@ for (const archived of [true, false]) {
     flags: [{ name: "subdecks", type: "boolean", description: `Also ${archived ? "archive" : "unarchive"} every deck below it.` }],
     writes: true,
     dryRun: true,
-    examples: [`etude deck ${archived ? "archive" : "unarchive"} "Old course" --subdecks`],
+    examples: [`papertail deck ${archived ? "archive" : "unarchive"} "Old course" --subdecks`],
     output: "{ decks: [names changed], archived }",
     run(ctx) {
       return ctx.e.setDeckArchived(ctx.args.deck, archived, { subdecks: !!ctx.flags.subdecks });
@@ -174,7 +174,7 @@ command({
   writes: true,
   dryRun: true,
   confirm: true,
-  examples: ['etude deck delete "Scratch" --yes', 'etude deck delete "Old course" --items --yes'],
+  examples: ['papertail deck delete "Scratch" --yes', 'papertail deck delete "Old course" --items --yes'],
   output: "{ deleted: [names] }",
   run(ctx) {
     const e = ctx.e;
@@ -203,7 +203,7 @@ for (const field of ["description", "instructions"] as const) {
     ],
     writes: true,
     dryRun: true,
-    examples: [`etude deck ${field} "Networks"`, `etude deck ${field} "Networks" --file notes.md`],
+    examples: [`papertail deck ${field} "Networks"`, `papertail deck ${field} "Networks" --file notes.md`],
     output: `{ deck, ${field} }`,
     run(ctx) {
       const e = ctx.e;
@@ -221,7 +221,7 @@ const RESCHEDULE_FLAG = { name: "reschedule", type: "boolean" as const, descript
 command({
   name: "deck set",
   summary: "Override settings on this deck (they win over its preset and parents).",
-  description: `Values are JSON when they parse, text otherwise. Steps accept "1m 10m" or '["1m","10m"]'. Dates accept anything Date can read. Keys: ${CONFIG_KEYS.join(", ")}; also autoRate.good and autoRate.hard, and newPerFace.<face>=N for a face's own new-card limit (null drops an inherited one; see \`etude deck faces\`).`,
+  description: `Values are JSON when they parse, text otherwise. Steps accept "1m 10m" or '["1m","10m"]'. Dates accept anything Date can read. Keys: ${CONFIG_KEYS.join(", ")}; also autoRate.good and autoRate.hard, and newPerFace.<face>=N for a face's own new-card limit (null drops an inherited one; see \`papertail deck faces\`).`,
   args: [
     { name: "deck", description: "Deck name.", required: true },
     { name: "pairs", description: "key=value pairs.", required: true, variadic: true },
@@ -233,11 +233,11 @@ command({
   writes: true,
   dryRun: true,
   examples: [
-    'etude deck set "Networks" deadline=2026-10-23T16:30:00-07:00 desiredRetention=0.92 --reschedule',
-    'etude deck set "Spanish" newPerDay=30 learningSteps="1m 10m 1h"',
-    'etude deck set "Networks" newPerDay=40 --to-preset',
-    'etude deck set "Typing" scheduler=drill schedulerOptions.perDay=3',
-    'etude deck set "German" newPerFace.t1=5 newPerFace.t3=2',
+    'papertail deck set "Networks" deadline=2026-10-23T16:30:00-07:00 desiredRetention=0.92 --reschedule',
+    'papertail deck set "Spanish" newPerDay=30 learningSteps="1m 10m 1h"',
+    'papertail deck set "Networks" newPerDay=40 --to-preset',
+    'papertail deck set "Typing" scheduler=drill schedulerOptions.perDay=3',
+    'papertail deck set "German" newPerFace.t1=5 newPerFace.t3=2',
   ],
   output: "{ deck, config (own overrides), changed: { key: { from, to } } (effective values), rescheduled? }",
   run(ctx) {
@@ -249,7 +249,7 @@ command({
       if (!d.presetId) {
         const parts = d.name.split("::");
         const owner = parts.slice(0, -1).map((_, i) => parts.slice(0, parts.length - 1 - i).join("::")).map((n) => e.deck(n)).find((p) => p.presetId);
-        const hint = owner ? ` (its settings come from "${owner.name}", which uses preset "${owner.presetId}": run this on that deck, or \`etude preset set ${owner.presetId} ...\`)` : "; attach one with `etude deck preset` or create one with `etude preset create <id> --from-deck`";
+        const hint = owner ? ` (its settings come from "${owner.name}", which uses preset "${owner.presetId}": run this on that deck, or \`papertail preset set ${owner.presetId} ...\`)` : "; attach one with `papertail deck preset` or create one with `papertail preset create <id> --from-deck`";
         throw new CliError(`deck "${d.name}" has no preset of its own${hint}`, "validation");
       }
       const p = e.preset(d.presetId);
@@ -263,7 +263,7 @@ command({
     const changed = diffConfig(d.resolved, after.resolved);
     Object.assign(out, { config: after.config, changed });
     if (ctx.flags.reschedule) out.rescheduled = e.reschedule({ deck: d.name }).rescheduled;
-    else if (needsReschedule(changed)) out.hint = `scheduling settings changed; run \`etude card reschedule --deck "${d.name}"\` to apply them to cards already studied`;
+    else if (needsReschedule(changed)) out.hint = `scheduling settings changed; run \`papertail card reschedule --deck "${d.name}"\` to apply them to cards already studied`;
     return out;
   },
 });
@@ -278,7 +278,7 @@ command({
   flags: [{ name: "all", type: "boolean", description: "Remove every override." }, RESCHEDULE_FLAG],
   writes: true,
   dryRun: true,
-  examples: ['etude deck unset "Networks" deadline', 'etude deck unset "Networks" --all'],
+  examples: ['papertail deck unset "Networks" deadline', 'papertail deck unset "Networks" --all'],
   output: "{ deck, removed, config, changed }",
   run(ctx) {
     const e = ctx.e;
@@ -290,7 +290,7 @@ command({
     const changed = diffConfig(d.resolved, after.resolved);
     const out: Record<string, unknown> = { deck: d.name, removed, config: after.config, changed };
     if (ctx.flags.reschedule) out.rescheduled = e.reschedule({ deck: d.name }).rescheduled;
-    else if (needsReschedule(changed)) out.hint = `run \`etude card reschedule --deck "${d.name}"\` to apply the change to studied cards`;
+    else if (needsReschedule(changed)) out.hint = `run \`papertail card reschedule --deck "${d.name}"\` to apply the change to studied cards`;
     return out;
   },
 });
@@ -303,7 +303,7 @@ command({
   flags: OPTIMIZE_FLAGS,
   writes: true,
   dryRun: "self",
-  examples: ['etude deck optimize "Networks"', 'etude deck optimize "Networks" --apply --reschedule'],
+  examples: ['papertail deck optimize "Networks"', 'papertail deck optimize "Networks" --apply --reschedule'],
   output: OPTIMIZE_OUTPUT,
   run: (ctx) => optimizeCommand(ctx, { deck: ctx.args.deck }),
 });
@@ -318,7 +318,7 @@ command({
   flags: [{ name: "clear-overrides", type: "boolean", description: "Also drop the deck's own overrides so the preset fully applies." }, RESCHEDULE_FLAG],
   writes: true,
   dryRun: true,
-  examples: ['etude deck preset "Networks" exam', 'etude deck preset "Networks" none'],
+  examples: ['papertail deck preset "Networks" exam', 'papertail deck preset "Networks" none'],
   output: "{ deck, presetId, changed }",
   run(ctx) {
     const e = ctx.e;
@@ -328,7 +328,7 @@ command({
     const changed = diffConfig(d.resolved, after.resolved);
     const out: Record<string, unknown> = { deck: d.name, presetId: after.presetId, changed };
     if (ctx.flags.reschedule) out.rescheduled = e.reschedule({ deck: d.name }).rescheduled;
-    else if (needsReschedule(changed)) out.hint = `run \`etude card reschedule --deck "${d.name}"\` to apply the change to studied cards`;
+    else if (needsReschedule(changed)) out.hint = `run \`papertail card reschedule --deck "${d.name}"\` to apply the change to studied cards`;
     return out;
   },
 });

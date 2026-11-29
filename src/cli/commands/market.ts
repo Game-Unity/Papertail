@@ -40,7 +40,7 @@ command({
     { name: "refresh", type: "boolean", description: "Skip the one-minute cache of the index." },
     URL_FLAG,
   ],
-  examples: ["etude market list", "etude market list --kind theme", 'etude market list -q "japanese"'],
+  examples: ["papertail market list", "papertail market list --kind theme", 'papertail market list -q "japanese"'],
   output: "array of { id, kind, name, description, author, tags, version, updated, bytes, installed: installed|update|null }",
   async run(ctx) {
     const url = ctx.flags.url ?? marketSettings(ctx.e).url;
@@ -59,7 +59,7 @@ command({
   summary: "One entry: its details from the index and what it contains.",
   args: [{ name: "id", description: "Entry id.", required: true }],
   flags: [KIND_FLAG, URL_FLAG, { name: "content", type: "boolean", description: "Download the entry and print the whole file." }],
-  examples: ["etude market show dusk-rose", "etude market show morse-code --content"],
+  examples: ["papertail market show dusk-rose", "papertail market show morse-code --content"],
   output: "{ id, kind, name, …, summary, installed } or the entry file with --content",
   async run(ctx) {
     const url = ctx.flags.url ?? marketSettings(ctx.e).url;
@@ -81,7 +81,7 @@ command({
   flags: [KIND_FLAG, URL_FLAG, { name: "file", type: "string", description: "Install this entry file (`-` for stdin).", placeholder: "FILE" }, { name: "use", type: "boolean", description: "Themes: also select it." }],
   writes: true,
   dryRun: "self",
-  examples: ["etude market install dusk-rose --use", "etude market install morse-code --dry-run", "etude market install --file my-deck.json"],
+  examples: ["papertail market install dusk-rose --use", "papertail market install morse-code --dry-run", "papertail market install --file my-deck.json"],
   output: "{ entry, result: created|updated|unchanged, ids, dryRun, report }",
   async run(ctx) {
     let out;
@@ -132,7 +132,7 @@ command({
   flags: [...PUBLISH_FLAGS, { name: "out", type: "string", short: "o", description: "Write the entry file here instead of publishing.", placeholder: "FILE" }, { name: "force", type: "boolean", description: "Overwrite an existing --out file." }],
   writes: true,
   dryRun: "self",
-  examples: ["etude market publish my-theme --kind theme --tag dark", 'etude market publish "Japanese::Kana" --kind deck --description "All 92 kana, both ways"', "etude market publish morse --kind type -o morse.json"],
+  examples: ["papertail market publish my-theme --kind theme --tag dark", 'papertail market publish "Japanese::Kana" --kind deck --description "All 92 kana, both ways"', "papertail market publish morse --kind type -o morse.json"],
   output: "{ url, number, branch, repo, fork, path, updated } or { written } with --out, or { dryRun, path, bytes, entry, manualUrl }",
   run(ctx) {
     if (!ctx.flags.kind) throw new CliError("say what you're publishing with --kind theme|deck|type", "usage");
@@ -169,7 +169,7 @@ command({
   summary: "Validate market entry files without a database. Exits 4 on problems.",
   args: [{ name: "files", description: "Entry files.", required: true, variadic: true }],
   noDb: true,
-  examples: ["etude market check entries/themes/*.json"],
+  examples: ["papertail market check entries/themes/*.json"],
   output: "{ ok, files: [{ file, ok, errors }] }",
   async run(ctx) {
     // Card types are checked by running their prepare and grade scripts, which needs the sandbox.
@@ -199,7 +199,7 @@ command({
   ],
   noDb: true,
   writes: true,
-  examples: ["etude market index .", "etude market index . --check"],
+  examples: ["papertail market index .", "papertail market index . --check"],
   output: "{ ok, entries, problems: [{ path, errors }], written? }",
   async run(ctx) {
     await initSandbox();

@@ -100,7 +100,7 @@ async function property(kind:"folder"|"cloud") {
     for(let i=0;i<3;i++)es.push(await Etude.open(join(dir,`d${i}.db`),{home:join(dir,`h${i}`)}));
     const ss=es.map(syncFor);const folder=join(dir,"shared");
     for(let i=0;i<3;i++) {
-      if(kind==="folder")ss[i].setup({folder});else await login(ss[i],process.env.ETUDE_SYNC_TEST_SERVER!,process.env.ETUDE_SYNC_TEST_OUTBOX!,`property-${dir.split("/").at(-1)}@example.test`);
+      if(kind==="folder")ss[i].setup({folder});else await login(ss[i],process.env.PAPERTAIL_SYNC_TEST_SERVER!,process.env.PAPERTAIL_SYNC_TEST_OUTBOX!,`property-${dir.split("/").at(-1)}@example.test`);
       await ss[i].unlock({password});
       await ss[i].now();
     }
@@ -134,7 +134,7 @@ async function property(kind:"folder"|"cloud") {
   } finally {for(const e of es)e.close();rmSync(dir,{recursive:true,force:true});}
 }
 test("seed 0x5eed1234: 3 offline devices converge through encrypted folder (240 rounds)",()=>property("folder"));
-test("seed 0x5eed1234: 3 offline devices converge through real etude-cloud HTTP (240 rounds)",{skip:!process.env.ETUDE_SYNC_TEST_SERVER},()=>property("cloud"));
+test("seed 0x5eed1234: 3 offline devices converge through real etude-cloud HTTP (240 rounds)",{skip:!process.env.PAPERTAIL_SYNC_TEST_SERVER},()=>property("cloud"));
 test("synced settings can't carry provider URLs or unsanitized theme CSS from another device",async()=>{
   const dir=temp();const e=await Etude.open(join(dir,"a.db"),{home:join(dir,"home")});
   try {

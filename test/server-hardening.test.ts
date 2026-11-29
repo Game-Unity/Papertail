@@ -10,7 +10,7 @@ import { openPackage, ANKI_LIMITS } from "../src/core/anki/package.ts";
 
 async function collection() {
   const dir = mkdtempSync(join(process.env.TMPDIR ?? tmpdir(), "etude-hard-"));
-  return Etude.open(join(dir, "etude.db"), { home: dir });
+  return Etude.open(join(dir, "papertail.db"), { home: dir });
 }
 
 test("hostAllowed: loopback and tailnet names pass, anything else is refused", () => {

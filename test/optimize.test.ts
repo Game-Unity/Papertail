@@ -53,7 +53,7 @@ function history(e: Etude, deck: string, prefix: string, cards: number, seed: nu
 async function collection() {
   const dir = mkdtempSync(join(process.env.TMPDIR ?? tmpdir(), "etude-optimize-"));
   dirs.push(dir);
-  const e = await Etude.open(join(dir, "etude.db"));
+  const e = await Etude.open(join(dir, "papertail.db"));
   e.savePreset({ id: "lang", name: "Languages", config: { weights: POOR } });
   e.ensureDeck("Lang::Verbs");
   e.ensureDeck("Lang::Own");
@@ -123,7 +123,7 @@ test("preset optimize reports without saving, and --dry-run never applies", asyn
   const { dir } = await collection();
   const cli = async (args: string[]) => {
     let out = "", err = "";
-    const code = await run(args, { stdout: (s) => (out += s), stderr: (s) => (err += s), stdin: () => "", isTTY: false, env: { ETUDE_HOME: dir } });
+    const code = await run(args, { stdout: (s) => (out += s), stderr: (s) => (err += s), stdin: () => "", isTTY: false, env: { PAPERTAIL_HOME: dir } });
     return { code, json: out ? JSON.parse(out) : null, err };
   };
   const plain = await cli(["preset", "optimize", "lang"]);

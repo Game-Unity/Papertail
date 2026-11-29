@@ -17,7 +17,7 @@ import { usePhone } from "@/lib/phone";
 import { ActionSheet } from "@/components/phone-shell";
 import { SketchBar, SketchLayer, sketchTransform, useSketch } from "@/components/sketch-pad";
 import { track } from "@/lib/telemetry";
-import { invalidateProgress } from "@/lib/notedrop-progress";
+import { invalidateProgress } from "@/lib/papertail-progress";
 
 type Phase = "loading" | "answer" | "grading" | "result" | "done";
 

@@ -26,7 +26,7 @@ import { MorePage } from "@/pages/more";
 import { usePhone } from "@/lib/phone";
 import { Onboarding, ONBOARDING_EVENT } from "@/components/onboarding";
 import { api } from "@/lib/api";
-import { invalidateProgress } from "@/lib/notedrop-progress";
+import { invalidateProgress } from "@/lib/papertail-progress";
 import { SidebarManager } from "@/components/sidebar/SidebarManager";
 import type { SidebarContext } from "@/components/sidebar/SidebarTypes";
 import { upstreamServices } from "@/lib/feature-flags";

@@ -11,9 +11,9 @@ command({
   name: "db path",
   summary: "Which database and media directory the CLI uses, and how it was chosen.",
   noDb: true,
-  output: "{ db, exists, bytes, mediaDir, source: flag|ETUDE_DB|ETUDE_HOME|default, home }",
+  output: "{ db, exists, bytes, mediaDir, source: flag|PAPERTAIL_DB|PAPERTAIL_HOME|default, home }",
   run(ctx) {
-    const source = ctx.flags.db ? "flag" : ctx.env.ETUDE_DB ? "ETUDE_DB" : ctx.env.ETUDE_HOME ? "ETUDE_HOME" : "default";
+    const source = ctx.flags.db ? "flag" : ctx.env.PAPERTAIL_DB ? "PAPERTAIL_DB" : ctx.env.PAPERTAIL_HOME ? "PAPERTAIL_HOME" : "default";
     const exists = existsSync(ctx.dbPath);
     return { db: ctx.dbPath, exists, bytes: exists ? statSync(ctx.dbPath).size : 0, mediaDir: join(dirname(ctx.dbPath), "media"), source, home: ctx.home };
   },
@@ -26,7 +26,7 @@ command({
   args: [{ name: "dest", description: "Destination file or directory." }],
   flags: [{ name: "force", type: "boolean", description: "Overwrite an existing file." }],
   writes: true,
-  examples: ["etude db backup", "etude db backup ~/backups/etude-before-cleanup.db"],
+  examples: ["papertail db backup", "papertail db backup ~/backups/etude-before-cleanup.db"],
   output: "{ backup, bytes, pages }",
   async run(ctx) {
     let dest = ctx.args.dest ? resolve(ctx.args.dest) : join(dirname(ctx.dbPath), "backups", `etude-${stamp()}.db`);
@@ -81,12 +81,12 @@ command({
 
 command({
   name: "db restore",
-  summary: "Restore a database or Notedrop update backup. The current data is backed up first; stop the server before restoring.",
+  summary: "Restore a database or Papertail update backup. The current data is backed up first; stop the server before restoring.",
   args: [{ name: "backup", description: "Database file or update-backup directory.", required: true }],
   writes: true,
   confirm: true,
   noDb: true,
-  examples: ["papertail db restore ~/.notedrop/backups/etude-20261020-190000.db --yes", "papertail db restore ~/.notedrop/update-backups/update-1.0.0-20261020-190000 --yes"],
+  examples: ["papertail db restore ~/.papertail/backups/etude-20261020-190000.db --yes", "papertail db restore ~/.papertail/update-backups/update-1.0.0-20261020-190000 --yes"],
   output: "{ restored, previous, from? }",
   async run(ctx) {
     const src = resolve(ctx.args.backup);

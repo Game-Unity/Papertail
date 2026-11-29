@@ -26,12 +26,12 @@ const twoWay: CardTypeDef = {
 async function setup(t: TestContext) {
   const dir = mkdtempSync(join(process.env.TMPDIR ?? tmpdir(), "etude-cleanup-"));
   dirs.push(dir);
-  const e = await Etude.open(join(dir, "etude.db"));
+  const e = await Etude.open(join(dir, "papertail.db"));
   t.after(() => e.close());
   const cli = async (...args: string[]) => {
     let out = "";
     let err = "";
-    const code = await run(["--db", e.path, ...args], { stdout: (s) => (out += s), stderr: (s) => (err += s), stdin: () => "", isTTY: false, env: { ETUDE_HOME: dir } });
+    const code = await run(["--db", e.path, ...args], { stdout: (s) => (out += s), stderr: (s) => (err += s), stdin: () => "", isTTY: false, env: { PAPERTAIL_HOME: dir } });
     return { code, json: out ? JSON.parse(out) : null, err };
   };
   const app = createApp(e, { webDist: null });

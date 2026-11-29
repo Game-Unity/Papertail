@@ -1,4 +1,4 @@
 export const CLI_NAME =
-  process.env.NOTEDROP_CLI_NAME === "papertail"
-    ? "papertail"
-    : "etude";
+  process.env.PAPERTAIL_CLI_NAME === "etude"
+    ? "etude"
+    : "papertail";

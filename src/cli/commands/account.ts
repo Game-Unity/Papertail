@@ -37,15 +37,15 @@ async function call<T>(fn: () => Promise<T>): Promise<T> {
 command({ name: "account status", summary: "Server, sign-in state, account, Sync plan and storage.", output: "{ server, offering, signedIn, email, me, billing, vault }", run: (c) => call(() => a(c).status()) });
 command({
   name: "account server",
-  summary: "Show or change the Etude server this install uses (default https://sync.etude.study, or $ETUDE_CLOUD_URL).",
+  summary: "Show or change the Etude server this install uses (default https://sync.etude.study, or $PAPERTAIL_CLOUD_URL).",
   args: [{ name: "url", description: "Server address. Empty string goes back to the default." }],
   writes: true,
-  examples: ["etude account server", "etude account server http://localhost:4870"],
+  examples: ["papertail account server", "papertail account server http://localhost:4870"],
   output: "{ server }",
   run: (c) => (c.args.url === undefined ? { server: a(c).server() } : call(async () => a(c).setServer(c.args.url))),
 });
 command({ name: "account signin", summary: "Email a one-time 6-digit sign-in code (valid 15 minutes).", args: [{ name: "email", description: "Account email.", required: true }], writes: true, output: "{ ok, server, email }", run: (c) => call(() => a(c).signin(c.args.email)) });
-command({ name: "account verify", summary: "Redeem the 6-digit code from the sign-in email. When already signed in, it re-confirms this device.", description: "The code goes with the address from the last `account signin` (or --email). Spaces are fine (`482 913`). A long token from the email's link works too. A code allows 5 wrong tries, then ask for a new one.", args: [{ name: "code", description: "The 6-digit code from the email (or the link's token).", required: true }], flags: [{ name: "name", type: "string", description: "Name for this device." }, { name: "email", type: "string", description: "The address the code was sent to, if not the last `account signin`." }], writes: true, output: "{ reauth, email }", examples: ["etude account signin you@example.com", "etude account verify \"482 913\""], run: (c) => call(() => a(c).verify(c.args.code, c.flags.name, c.flags.email)) });
+command({ name: "account verify", summary: "Redeem the 6-digit code from the sign-in email. When already signed in, it re-confirms this device.", description: "The code goes with the address from the last `account signin` (or --email). Spaces are fine (`482 913`). A long token from the email's link works too. A code allows 5 wrong tries, then ask for a new one.", args: [{ name: "code", description: "The 6-digit code from the email (or the link's token).", required: true }], flags: [{ name: "name", type: "string", description: "Name for this device." }, { name: "email", type: "string", description: "The address the code was sent to, if not the last `account signin`." }], writes: true, output: "{ reauth, email }", examples: ["papertail account signin you@example.com", "papertail account verify \"482 913\""], run: (c) => call(() => a(c).verify(c.args.code, c.flags.name, c.flags.email)) });
 command({ name: "account signout", summary: "Sign this device out of the account. Local data stays.", writes: true, output: "{ signedIn }", run: (c) => call(() => a(c).signout()) });
 command({ name: "account devices", summary: "Devices signed in to the account.", output: "{ devices: [{ id, name, via, created, lastSeen, current }] }", run: (c) => call(() => a(c).devices()) });
 command({ name: "account revoke", summary: "Sign a device out. Another device needs a sign-in on this one within 10 minutes.", args: [{ name: "device", description: "Device id.", required: true }], writes: true, output: "{ ok }", run: (c) => call(() => a(c).revokeDevice(c.args.device)) });
@@ -115,7 +115,7 @@ command({
     { name: "cover", type: "string", description: "Cover image (.webp, .png or .jpg, ≤ 600 KB).", placeholder: "FILE" },
   ],
   writes: true,
-  examples: ['etude account list-deck "Pharmacology" --price 12 --cover cover.webp --description "…"'],
+  examples: ['papertail account list-deck "Pharmacology" --price 12 --cover cover.webp --description "…"'],
   output: "the listing",
   run: (c) => call(() => a(c).createListing({ deck: c.args.deck, price: cents(c.flags.price), name: c.flags.name, description: c.flags.description, tags: c.flags.tag, cover: cover(c.flags.cover) })),
 });
@@ -132,7 +132,7 @@ command({
     { name: "cover", type: "string", description: "New cover image (.webp, .png or .jpg, ≤ 600 KB).", placeholder: "FILE" },
   ],
   writes: true,
-  examples: ['etude account edit-listing pharmacology-101 --price 15 --description "…"'],
+  examples: ['papertail account edit-listing pharmacology-101 --price 15 --description "…"'],
   output: "the listing (top-level fields are the approved page; `revision` holds the change waiting for review)",
   run: (c) =>
     call(async () => {

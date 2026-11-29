@@ -8,7 +8,7 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { Input } from "@/components/ui/input";
 import { api, type DeckNode } from "@/lib/api";
 import { cn } from "@/lib/utils";
-import { invalidateProgress } from "@/lib/notedrop-progress";
+import { invalidateProgress } from "@/lib/papertail-progress";
 import { canMoveDeckWithinScope, isDeckWithinScope } from "@/lib/deck-tree-scope";
 
 export const parentOf = (name: string) => name.split("::").slice(0, -1).join("::");

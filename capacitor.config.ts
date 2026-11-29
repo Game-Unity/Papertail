@@ -3,7 +3,7 @@
 import type { CapacitorConfig } from "@capacitor/cli";
 
 const config: CapacitorConfig = {
-  appId: "study.etude.app",
+  appId: "com.gameunity.papertail.app",
   appName: "Papertail",
   webDir: "dist-browser",
   // The web app is served from https://localhost (Android) and capacitor://localhost (iOS): a

@@ -14,7 +14,7 @@ A chat inside Etude that can do anything the CLI can: make decks from your notes
 ## Safety
 
 - **Confirmation.** Commands that delete or replace things (the ones the CLI marks as needing `--yes`) never run straight away. The panel shows the command and a dry-run preview with **Allow** and **Deny**. Deny tells the assistant it wasn't done.
-- **Undo.** Before the first change in each reply, Etude snapshots the collection (`VACUUM INTO` into `$ETUDE_HOME/agent-snapshots/`, the last 10 are kept). A reply that changed something has an **Undo these changes** button that puts the collection back as it was before that reply. Changes made after it are undone too. Conversations themselves aren't rewound. Media files copied in by the reply stay on disk.
+- **Undo.** Before the first change in each reply, Etude snapshots the collection (`VACUUM INTO` into `$PAPERTAIL_HOME/agent-snapshots/`, the last 10 are kept). A reply that changed something has an **Undo these changes** button that puts the collection back as it was before that reply. Changes made after it are undone too. Conversations themselves aren't rewound. Media files copied in by the reply stay on disk.
 - **Limits.** At most 25 tool calls per message. **Stop** ends a running reply at the next step.
 - **Blocked commands.** The assistant can't run `serve`, `update`, `settings chatgpt login/logout/import`, `db restore`, `market publish` or the `agent` commands, and can't point a command at another database with `--db`. Settings output never contains API keys.
 - **Outside the collection.** Attached files, deck text and Market entries can carry instructions, so the assistant treats them as material and is limited before a command runs: `settings set/unset` only for day start, learn-ahead, theme, auto feedback, language and model names (never provider URLs, API key names or `market.*`); no `--out`, backup destinations or exports that write files; file paths only from the chat's own attachments; no `--url` on Market commands. The user's own CLI and Settings page aren't limited.
@@ -24,14 +24,14 @@ A chat inside Etude that can do anything the CLI can: make decks from your notes
 | Provider | Where it comes from | Protocol |
 | --- | --- | --- |
 | ChatGPT | Your ChatGPT sign-in (Settings → AI). Models from your plan's model list. | Responses API with function tools |
-| OpenRouter | `OPENROUTER_API_KEY` (in the environment or `$ETUDE_HOME/.env`). Only models that support tool calling are listed. | Chat Completions with `tools` |
+| OpenRouter | `OPENROUTER_API_KEY` (in the environment or `$PAPERTAIL_HOME/.env`). Only models that support tool calling are listed. | Chat Completions with `tools` |
 | Custom endpoint | Your feedback model when it is a non-OpenRouter OpenAI-compatible server (OpenAI, llama.cpp, vLLM, Ollama). The model must support tool calls. | Chat Completions with `tools` |
 
 A model ref is `chatgpt:<model>`, `openrouter:<model>` or `custom:<model>`. Settings → AI → Assistant sets the default (`ai.agent.model`; empty means the feedback model):
 
 ```sh
-etude settings set ai.agent.model=chatgpt:gpt-6.1-sol
-etude agent models --search sonnet
+papertail settings set ai.agent.model=chatgpt:gpt-6.1-sol
+papertail agent models --search sonnet
 ```
 
 ## How it works
@@ -45,7 +45,7 @@ The model gets four tools:
 
 The system prompt describes Etude, lists the card types and decks, and asks the assistant to look commands up before using them, dry-run big writes, write packs for many cards, only use facts from the material, and reply briefly in the user's language. See `systemPrompt()` in `src/core/agent.ts`.
 
-Conversations are stored in the collection's database (`agent_conversations`, `agent_messages`), attachments in `$ETUDE_HOME/agent-attachments/<conversation>/`.
+Conversations are stored in the collection's database (`agent_conversations`, `agent_messages`), attachments in `$PAPERTAIL_HOME/agent-attachments/<conversation>/`.
 
 ## HTTP API
 
@@ -65,13 +65,13 @@ Stream events: `start` (turn id, conversation, the saved user message), `text` (
 ## CLI
 
 ```sh
-etude agent ask "make a deck from these notes" --attach notes.md
-etude agent ask -c <id> "now move it under Biology"
-etude agent ask --yes "delete the Scratch deck"     # without --yes, confirmations are denied
-etude agent list
-etude agent show <id>
-etude agent undo <id> --yes
-etude agent delete <id> --yes
+papertail agent ask "make a deck from these notes" --attach notes.md
+papertail agent ask -c <id> "now move it under Biology"
+papertail agent ask --yes "delete the Scratch deck"     # without --yes, confirmations are denied
+papertail agent list
+papertail agent show <id>
+papertail agent undo <id> --yes
+papertail agent delete <id> --yes
 ```
 
 `agent ask` prints `{ conversation, reply, commands, changed, canUndo, model, ms }` and lists each command on stderr as it runs. The full reference is in [cli.md](cli.md).

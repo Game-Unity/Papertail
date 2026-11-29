@@ -143,7 +143,7 @@ test("field search: one field by name, case-insensitive, empty for missing", asy
 });
 
 test("stored titles and search text are rebuilt when a collection is opened by a version that derives them differently", async () => {
-  const path = join(mkdtempSync(join(process.env.TMPDIR ?? tmpdir(), "etude-search-")), "etude.db");
+  const path = join(mkdtempSync(join(process.env.TMPDIR ?? tmpdir(), "etude-search-")), "papertail.db");
   let e = await Etude.open(path);
   e.saveType(vocab);
   for (const w of words) e.upsertItem({ id: w.id, type: "vocab", deck: "German", fields: w.fields });
@@ -164,13 +164,13 @@ test("stored titles and search text are rebuilt when a collection is opened by a
 
 test("CLI: item list and --query use field search and relevance", async () => {
   const dir = mkdtempSync(join(process.env.TMPDIR ?? tmpdir(), "etude-search-cli-"));
-  const e = await Etude.open(join(dir, "etude.db"));
+  const e = await Etude.open(join(dir, "papertail.db"));
   e.saveType(vocab);
   for (const w of words) e.upsertItem({ id: w.id, type: "vocab", deck: "German", fields: w.fields });
   e.close();
   const cli = async (args: string[]) => {
     let out = "";
-    const code = await run(args, { stdout: (s) => (out += s), stderr: () => {}, stdin: () => "", isTTY: false, env: { ETUDE_HOME: dir } });
+    const code = await run(args, { stdout: (s) => (out += s), stderr: () => {}, stdin: () => "", isTTY: false, env: { PAPERTAIL_HOME: dir } });
     return { code, out };
   };
   assert.equal((await cli(["item", "list", "besonders", "--ids"])).out.trim(), "besonders\njunge");

@@ -41,7 +41,7 @@ const TERM = {
 
 async function setup(t: TestContext) {
   const home = mkdtempSync(join(tmpdir(), "etude-retry-"));
-  const e = await Etude.open(join(home, "etude.db"), { home });
+  const e = await Etude.open(join(home, "papertail.db"), { home });
   t.after(() => {
     e.close();
     rmSync(home, { recursive: true, force: true });
@@ -180,7 +180,7 @@ test("API and CLI return retries; explicit ratings and feedback flags neither ra
     ["study", "answer", String(cardId), "--seed", "1", "--answer", "coffee shop", "--rate", "easy"],
   ]) {
     let out = "", err = "";
-    const code = await run(args, { stdout: (s) => (out += s), stderr: (s) => (err += s), stdin: () => "", isTTY: false, env: { ETUDE_HOME: home } });
+    const code = await run(args, { stdout: (s) => (out += s), stderr: (s) => (err += s), stdin: () => "", isTTY: false, env: { PAPERTAIL_HOME: home } });
     assert.equal(code, 0, err);
     const result = JSON.parse(out);
     if (args[0] === "type") assert.ok(result.grade.retry);

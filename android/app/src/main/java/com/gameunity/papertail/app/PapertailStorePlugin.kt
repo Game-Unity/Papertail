@@ -1,4 +1,4 @@
-package study.etude.app
+package com.gameunity.papertail.app
 
 import android.content.Intent
 import android.net.Uri
@@ -22,15 +22,15 @@ import com.getcapacitor.annotation.CapacitorPlugin
 
 /**
  * Etude Sync through Google Play Billing, with the same JavaScript shape as the iOS plugin
- * (ios/App/App/EtudeStorePlugin.swift), so web/src/lib/storekit.ts drives both.
+ * (ios/App/App/PapertailStorePlugin.swift), so web/src/lib/storekit.ts drives both.
  *
  * A plan is "productId:basePlanId" (etude_sync:monthly). Prices come from Play, localized. A purchase
  * is bought with obfuscatedAccountId = the token the Sync server gives for the signed-in account and
  * is acknowledged ("finished") only after the server accepted it; Play refunds anything left
  * unacknowledged for three days, which is what should happen to a purchase the server refused.
  */
-@CapacitorPlugin(name = "EtudeStore")
-class EtudeStorePlugin : Plugin(), PurchasesUpdatedListener {
+@CapacitorPlugin(name = "PapertailStore")
+class PapertailStorePlugin : Plugin(), PurchasesUpdatedListener {
     private lateinit var client: BillingClient
     private val details = HashMap<String, ProductDetails>()
     private var purchaseCall: PluginCall? = null

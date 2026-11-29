@@ -2,7 +2,7 @@
 
 The account is optional. Etude works fully offline without one. An account gives three things: Etude Sync (encrypted sync between devices, US$5/month or US$40/year, 1 GB), purchased decks from the paid Market, and selling decks on it.
 
-The app talks to an etude-cloud server. The default is `https://sync.etude.study`. Change it in Settings → Account → Server, with `etude account server <url>`, or with `$ETUDE_CLOUD_URL` (the saved choice wins). The account token lives in `<ETUDE_HOME>/account.json` (mode 600) and never reaches the web page; the UI goes through `/api/account/*` on the local server, which forwards to the cloud.
+The app talks to an etude-cloud server. The default is `https://sync.etude.study`. Change it in Settings → Account → Server, with `papertail account server <url>`, or with `$PAPERTAIL_CLOUD_URL` (the saved choice wins). The account token lives in `<PAPERTAIL_HOME>/account.json` (mode 600) and never reaches the web page; the UI goes through `/api/account/*` on the local server, which forwards to the cloud.
 
 ## Settings → Account
 
@@ -39,8 +39,8 @@ In Market → Selling (desktop and web only):
 5. Edit page: name, description, tags, price and cover. Before a listing has been on sale, edits apply right away (it's reviewed when submitted). Once it has been on sale, every edit goes to the Etude team first: the listing shows "Changes waiting for review" with what changed, buyers keep seeing the approved page (and pay the approved price) until it's approved, and the change can be edited further or withdrawn. If it isn't approved, the reviewer's notes appear under the listing and the approved page stays.
 6. Sales: orders, gross, Etude's 20% fee, and the creator's share before Stripe's processing fee.
 
-The same flow is in the CLI: `etude account sell`, `list-deck`, `submit`, `update-listing`, `edit-listing`, `withdraw-changes`, `listings`, `sales`.
+The same flow is in the CLI: `papertail account sell`, `list-deck`, `submit`, `update-listing`, `edit-listing`, `withdraw-changes`, `listings`, `sales`.
 
 ## Review (admins)
 
-Admins are the account ids in the server's `ETUDE_CLOUD_ADMINS`. Everything waits for review: new decks, new pack versions, and every change to the page of a deck that has been on sale. Signed in as an admin, Market → Selling lists the queue and opens each item on the server's review screen (`/account/admin/review`), which shows the approved and proposed page side by side (covers included), the pack diff with the card-type code that changed, and automatic flags (links, e-mail addresses, card code that reaches the network or the host page, unusual media). Approve sends the exact hashes shown, so a change made during the review can't slip through; reject needs notes, which the creator sees. The queue is also `etude account review`; the HTTP routes are `GET /v1/admin/review[/:id]`, `POST /v1/admin/listings/:id/{approve,reject,hide}` and `POST /v1/admin/revisions/:id/{approve,reject}`.
+Admins are the account ids in the server's `PAPERTAIL_CLOUD_ADMINS`. Everything waits for review: new decks, new pack versions, and every change to the page of a deck that has been on sale. Signed in as an admin, Market → Selling lists the queue and opens each item on the server's review screen (`/account/admin/review`), which shows the approved and proposed page side by side (covers included), the pack diff with the card-type code that changed, and automatic flags (links, e-mail addresses, card code that reaches the network or the host page, unusual media). Approve sends the exact hashes shown, so a change made during the review can't slip through; reject needs notes, which the creator sees. The queue is also `papertail account review`; the HTTP routes are `GET /v1/admin/review[/:id]`, `POST /v1/admin/listings/:id/{approve,reject,hide}` and `POST /v1/admin/revisions/:id/{approve,reject}`.

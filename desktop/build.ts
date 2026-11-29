@@ -23,7 +23,7 @@ const OUT = join(DESKTOP, "dist", "out");
 const read = (path: string) => JSON.parse(readFileSync(path, "utf8"));
 const pkg = read(join(ROOT, "package.json"));
 const desktopPkg = read(join(DESKTOP, "package.json"));
-const distribution = parseUpdateDistribution(process.env.NOTEDROP_DISTRIBUTION ?? "github");
+const distribution = parseUpdateDistribution(process.env.PAPERTAIL_DISTRIBUTION ?? "github");
 const storeBuild = updatesManagedExternally(distribution);
 if (storeBuild && process.platform !== "win32") throw new Error("A Microsoft Store build is only supported on Windows.");
 const required = (name: string) => {
@@ -80,7 +80,7 @@ writeFileSync(
   join(APP, "package.json"),
   JSON.stringify(
     {
-      name: "notedrop",
+      name: "papertail",
       productName: "Papertail",
       version: pkg.version,
       description: pkg.description,
@@ -90,12 +90,12 @@ writeFileSync(
       type: "module",
       main: "desktop/main.mjs",
       // Linux desktops match the window to its menu entry by this name.
-      desktopName: "notedrop-desktop.desktop",
+      desktopName: "papertail-desktop.desktop",
       dependencies: { ...pkg.dependencies, ...desktopPkg.dependencies },
       optionalDependencies: pkg.optionalDependencies,
-      notedrop: { distribution },
+      papertail: { distribution },
       // How this build updates on a Mac: by itself once signed, else through a link.
-      etudeDesktop: { macSigned: signed },
+      papertailDesktop: { macSigned: signed },
     },
     null,
     2,
@@ -125,7 +125,7 @@ const hasRpmbuild = (() => {
 if (process.platform === "linux" && !hasRpmbuild) console.warn("rpmbuild isn't installed: skipping the .rpm");
 
 const config: Configuration = {
-  appId: "com.gameunity.notedrop.desktop",
+  appId: "com.gameunity.papertail.desktop",
   productName: "Papertail",
   copyright: "© 2026 Etude contributors",
   directories: { app: "dist/app", output: "dist/out", buildResources: "build" },
@@ -140,7 +140,7 @@ const config: Configuration = {
     enableNodeOptionsEnvironmentVariable: false,
     enableNodeCliInspectArguments: false,
   },
-  ...(storeBuild ? {} : { publish: { provider: "github" as const, owner: "Game-Unity", repo: "Notedrop" } }),
+  ...(storeBuild ? {} : { publish: { provider: "github" as const, owner: "Game-Unity", repo: "Papertail" } }),
   mac: {
     category: "public.app-category.education",
     target: [
@@ -176,7 +176,7 @@ const config: Configuration = {
   linux: {
     target: ["AppImage", "deb", ...(hasRpmbuild ? ["rpm"] : [])],
     // /usr/bin/etude is the etude command; the app's program gets another name.
-    executableName: "notedrop-desktop",
+    executableName: "papertail-desktop",
     category: "Education",
     maintainer: "Papertail contributors",
     synopsis: "Spaced repetition with programmable card types",

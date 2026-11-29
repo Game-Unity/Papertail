@@ -94,7 +94,7 @@ test("etude type prefs shows, sets and resets", async () => {
   const dir = temp();
   const cli = async (args: string[]) => {
     let out = "";
-    const code = await run(args, { stdout: (s) => (out += s), stderr: () => {}, stdin: () => "", isTTY: false, env: { ETUDE_HOME: dir } });
+    const code = await run(args, { stdout: (s) => (out += s), stderr: () => {}, stdin: () => "", isTTY: false, env: { PAPERTAIL_HOME: dir } });
     return { code, json: out ? JSON.parse(out) : null };
   };
   try {

@@ -1,4 +1,4 @@
-export interface NoteDropProgress {
+export interface PapertailProgress {
   total: number;
   new: number;
   learning: number;
@@ -21,7 +21,7 @@ export function dueSearch(deck: string) {
   return `deck:"${escapeDeckSearch(deck)}" is:due`;
 }
 
-export function partitionProgress(total: number, newCards: number, mastered: number): NoteDropProgress {
+export function partitionProgress(total: number, newCards: number, mastered: number): PapertailProgress {
   if (![total, newCards, mastered].every(Number.isInteger) || total < 0 || newCards < 0 || mastered < 0 || newCards + mastered > total) {
     throw new Error("Invalid Papertail progress counts");
   }

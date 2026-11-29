@@ -5,13 +5,13 @@ import { homedir } from "node:os";
 import { join, resolve } from "node:path";
 import type { UpdateDistribution } from "../src/core/distribution.ts";
 
-/** Where `etude serve` listens unless told otherwise: $ETUDE_PORT, else 4610. */
-export const usualPort = (env: Record<string, string | undefined>) => Number(env.ETUDE_PORT) || 4610;
+/** Where `etude serve` listens unless told otherwise: $PAPERTAIL_PORT, else 4610. */
+export const usualPort = (env: Record<string, string | undefined>) => Number(env.PAPERTAIL_PORT) || 4610;
 
-/** The collection the CLI opens: $ETUDE_DB, else $ETUDE_HOME/etude.db, else ~/.etude/etude.db. */
+/** The collection the CLI opens: $PAPERTAIL_DB, else $PAPERTAIL_HOME/papertail.db, else ~/.papertail/papertail.db. */
 export function collectionPath(env: Record<string, string | undefined>): string {
-  const home = resolve(env.ETUDE_HOME ?? join(homedir(), ".etude"));
-  return resolve(env.ETUDE_DB ?? join(home, "etude.db"));
+  const home = resolve(env.PAPERTAIL_HOME ?? join(homedir(), ".papertail"));
+  return resolve(env.PAPERTAIL_DB ?? join(home, "papertail.db"));
 }
 
 /** Mac and Windows file names ignore case. */

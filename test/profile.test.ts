@@ -4,25 +4,25 @@ import { mkdirSync, mkdtempSync, rmSync } from "node:fs";
 import { homedir, tmpdir } from "node:os";
 import { join } from "node:path";
 import { run } from "../src/cli/run.ts";
-import { claimNoteDropProfile, profileEnvironment, ProfileConfigurationError, resolveNoteDropProfile } from "../src/core/profile.ts";
+import { claimPapertailProfile, profileEnvironment, ProfileConfigurationError, resolvePapertailProfile } from "../src/core/profile.ts";
 
 function fixture() {
-  const dir = mkdtempSync(join(tmpdir(), "notedrop-profile-"));
+  const dir = mkdtempSync(join(tmpdir(), "papertail-profile-"));
   const root = join(dir, "app");
   mkdirSync(root);
   return { dir, root };
 }
 
-test("NoteDrop profiles resolve distinct homes and backend ports", () => {
+test("Papertail profiles resolve distinct homes and backend ports", () => {
   const { dir, root } = fixture();
   try {
-    const dev = resolveNoteDropProfile("dev", {}, root);
-    const stable = resolveNoteDropProfile("stable", {}, root);
-    assert.equal(dev.home, join(homedir(), ".notedrop-dev"));
-    assert.equal(dev.dbPath, join(dev.home, "etude.db"));
+    const dev = resolvePapertailProfile("dev", {}, root);
+    const stable = resolvePapertailProfile("stable", {}, root);
+    assert.equal(dev.home, join(homedir(), ".papertail-dev"));
+    assert.equal(dev.dbPath, join(dev.home, "papertail.db"));
     assert.equal(dev.port, 4612);
-    assert.equal(stable.home, join(homedir(), ".notedrop"));
-    assert.equal(stable.dbPath, join(stable.home, "etude.db"));
+    assert.equal(stable.home, join(homedir(), ".papertail"));
+    assert.equal(stable.dbPath, join(stable.home, "papertail.db"));
     assert.equal(stable.port, 4613);
     assert.notEqual(dev.dbPath, stable.dbPath);
   } finally {
@@ -34,15 +34,15 @@ test("profile overrides stay inside their isolated home", () => {
   const { dir, root } = fixture();
   try {
     const home = join(dir, "data");
-    const configured = resolveNoteDropProfile("dev", {
-      ETUDE_HOME: home,
-      ETUDE_DB: join(home, "custom.db"),
-      ETUDE_PORT: "4712",
+    const configured = resolvePapertailProfile("dev", {
+      PAPERTAIL_HOME: home,
+      PAPERTAIL_DB: join(home, "custom.db"),
+      PAPERTAIL_PORT: "4712",
     }, root);
     assert.equal(configured.home, home);
     assert.equal(configured.dbPath, join(home, "custom.db"));
     assert.equal(configured.port, 4712);
-    assert.equal(profileEnvironment("stable", {}, root).ETUDE_HOME, join(homedir(), ".notedrop"));
+    assert.equal(profileEnvironment("stable", {}, root).PAPERTAIL_HOME, join(homedir(), ".papertail"));
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
@@ -52,17 +52,17 @@ test("profiles reject Etude Original, cross-profile, repository, and escaping da
   const { dir, root } = fixture();
   try {
     const originalHome = join(homedir(), ".etude");
-    const stableHome = join(homedir(), ".notedrop");
-    assert.throws(() => resolveNoteDropProfile("dev", { ETUDE_HOME: originalHome }, root), ProfileConfigurationError);
-    assert.throws(() => resolveNoteDropProfile("dev", { ETUDE_HOME: stableHome }, root), ProfileConfigurationError);
-    assert.throws(() => resolveNoteDropProfile("stable", { ETUDE_HOME: root }, root), ProfileConfigurationError);
+    const stableHome = join(homedir(), ".papertail");
+    assert.throws(() => resolvePapertailProfile("dev", { PAPERTAIL_HOME: originalHome }, root), ProfileConfigurationError);
+    assert.throws(() => resolvePapertailProfile("dev", { PAPERTAIL_HOME: stableHome }, root), ProfileConfigurationError);
+    assert.throws(() => resolvePapertailProfile("stable", { PAPERTAIL_HOME: root }, root), ProfileConfigurationError);
     assert.throws(
-      () => resolveNoteDropProfile("dev", { ETUDE_HOME: join(dir, "data"), ETUDE_DB: join(dir, "elsewhere.db") }, root),
+      () => resolvePapertailProfile("dev", { PAPERTAIL_HOME: join(dir, "data"), PAPERTAIL_DB: join(dir, "elsewhere.db") }, root),
       ProfileConfigurationError,
     );
-    assert.throws(() => resolveNoteDropProfile("stable", { ETUDE_PORT: "0" }, root), ProfileConfigurationError);
-    assert.throws(() => resolveNoteDropProfile("stable", { ETUDE_PORT: "4612" }, root), ProfileConfigurationError);
-    assert.throws(() => resolveNoteDropProfile("dev", { ETUDE_PORT: "4610" }, root), ProfileConfigurationError);
+    assert.throws(() => resolvePapertailProfile("stable", { PAPERTAIL_PORT: "0" }, root), ProfileConfigurationError);
+    assert.throws(() => resolvePapertailProfile("stable", { PAPERTAIL_PORT: "4612" }, root), ProfileConfigurationError);
+    assert.throws(() => resolvePapertailProfile("dev", { PAPERTAIL_PORT: "4610" }, root), ProfileConfigurationError);
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
@@ -72,9 +72,9 @@ test("a data directory stays assigned to the profile that first claimed it", () 
   const { dir, root } = fixture();
   try {
     const home = join(dir, "claimed");
-    claimNoteDropProfile("dev", home);
-    assert.equal(resolveNoteDropProfile("dev", { ETUDE_HOME: home }, root).home, home);
-    assert.throws(() => resolveNoteDropProfile("stable", { ETUDE_HOME: home }, root), ProfileConfigurationError);
+    claimPapertailProfile("dev", home);
+    assert.equal(resolvePapertailProfile("dev", { PAPERTAIL_HOME: home }, root).home, home);
+    assert.throws(() => resolvePapertailProfile("stable", { PAPERTAIL_HOME: home }, root), ProfileConfigurationError);
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
@@ -87,7 +87,7 @@ test("the CLI rejects profile data inside the checkout before opening a database
     stderr: (s) => (stderr += s),
     stdin: () => "",
     isTTY: false,
-    env: { NOTEDROP_PROFILE: "stable", ETUDE_HOME: process.cwd() },
+    env: { PAPERTAIL_PROFILE: "stable", PAPERTAIL_HOME: process.cwd() },
   });
   assert.equal(code, 4);
   assert.match(stderr, /outside the repository or installation directory/);

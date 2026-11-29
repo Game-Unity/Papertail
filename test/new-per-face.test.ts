@@ -17,7 +17,7 @@ test("face limits merge face by face, and null drops an inherited one", () => {
 
 async function setup() {
   const dir = mkdtempSync(join(process.env.TMPDIR ?? tmpdir(), "etude-faces-"));
-  const e = await Etude.open(join(dir, "etude.db"));
+  const e = await Etude.open(join(dir, "papertail.db"));
   e.saveType({
     id: "vocab",
     name: "Vocab",
@@ -69,7 +69,7 @@ test("deckFaces and the CLI: list the faces, set and clear a face's limit", asyn
 
   const cli = async (...args: string[]) => {
     let out = "";
-    const code = await run(["--db", join(dir, "etude.db"), ...args], { stdout: (s) => (out += s), stderr: () => {}, stdin: () => "", isTTY: false, env: { ETUDE_HOME: dir } });
+    const code = await run(["--db", join(dir, "papertail.db"), ...args], { stdout: (s) => (out += s), stderr: () => {}, stdin: () => "", isTTY: false, env: { PAPERTAIL_HOME: dir } });
     return { code, json: out ? JSON.parse(out) : null };
   };
   assert.deepEqual((await cli("deck", "faces", "Lang")).json.map((f: { face: string }) => f.face), ["t0", "t1"]);

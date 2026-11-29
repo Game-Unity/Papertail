@@ -1,14 +1,14 @@
 import { spawn } from "node:child_process";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { claimNoteDropProfile, profileEnvironment, type NoteDropProfile } from "../src/core/profile.ts";
+import { claimPapertailProfile, profileEnvironment, type PapertailProfile } from "../src/core/profile.ts";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const profile = process.argv[2];
-if (profile !== "dev" && profile !== "stable") throw new Error("Choose the NoteDrop profile: dev or stable.");
+if (profile !== "dev" && profile !== "stable") throw new Error("Choose the Papertail profile: dev or stable.");
 
 const env = profileEnvironment(profile, process.env, ROOT) as NodeJS.ProcessEnv;
-claimNoteDropProfile(profile, env.ETUDE_HOME!);
+claimPapertailProfile(profile, env.PAPERTAIL_HOME!);
 const args =
   profile === "dev"
     ? ["--watch", "src/cli/main.ts", "serve", "--dev"]

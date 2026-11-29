@@ -38,7 +38,7 @@ jobs:
           mkdir -p ~/.ssh && printf '%s\n' "$AUR_SSH_KEY" > ~/.ssh/aur && chmod 600 ~/.ssh/aur
           printf 'Host aur.archlinux.org\n  IdentityFile ~/.ssh/aur\n  User aur\n' > ~/.ssh/config
           ssh-keyscan aur.archlinux.org >> ~/.ssh/known_hosts
-          git clone ssh://aur@aur.archlinux.org/notedrop-bin.git aur
+          git clone ssh://aur@aur.archlinux.org/papertail-bin.git aur
           cp desktop/aur/PKGBUILD aur/PKGBUILD
           sed -i "s/^pkgver=.*/pkgver=$version/; s/^pkgrel=.*/pkgrel=1/; s/^sha256sums=.*/sha256sums=('$sum')/" aur/PKGBUILD
           useradd -m builder && chown -R builder aur

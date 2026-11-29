@@ -15,7 +15,7 @@ process.on("exit", () => {
 async function setup(t: TestContext) {
   const dir = mkdtempSync(join(process.env.TMPDIR ?? tmpdir(), "etude-bury-"));
   dirs.push(dir);
-  const e = await Etude.open(join(dir, "etude.db"));
+  const e = await Etude.open(join(dir, "papertail.db"));
   t.after(() => e.close());
   e.saveType({
     id: "two-way",

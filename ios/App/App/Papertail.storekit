@@ -91,7 +91,7 @@
               "locale" : "en_US"
             }
           ],
-          "productID" : "study.etude.sync.monthly",
+          "productID" : "com.gameunity.papertail.sync.monthly",
           "recurringSubscriptionPeriod" : "P1M",
           "referenceName" : "Etude Sync Monthly",
           "subscriptionGroupID" : "21581001",
@@ -113,7 +113,7 @@
               "locale" : "en_US"
             }
           ],
-          "productID" : "study.etude.sync.yearly",
+          "productID" : "com.gameunity.papertail.sync.yearly",
           "recurringSubscriptionPeriod" : "P1Y",
           "referenceName" : "Etude Sync Yearly",
           "subscriptionGroupID" : "21581001",

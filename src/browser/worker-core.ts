@@ -9,7 +9,7 @@ import { unzipSync, zipSync, type Zippable } from "fflate";
 import { Buffer } from "buffer";
 import { localFrame } from "./frame-local.ts";
 
-const DATA = "/etude/data";
+const DATA = "/papertail/data";
 let etude: any = null;
 let app: { fetch(req: Request): Response | Promise<Response> } | null = null;
 
@@ -17,7 +17,7 @@ let app: { fetch(req: Request): Response | Promise<Response> } | null = null;
 const revive = (v: unknown) => (v instanceof Uint8Array && !Buffer.isBuffer(v) ? Buffer.from(v.buffer, v.byteOffset, v.byteLength) : v);
 const post = (msg: unknown, transfer: Transferable[] = []) => (self as any).postMessage(msg, transfer);
 
-// API keys (OPENROUTER_API_KEY=…): the desktop reads ~/.etude/.env; here the same file lives in the
+// API keys (OPENROUTER_API_KEY=…): the desktop reads ~/.papertail/.env; here the same file lives in the
 // app's private storage and is written from Settings → AI grading.
 const ENV_FILE = `${DATA}/home/.env`;
 const ENV_NAME = /^[A-Z_][A-Z0-9_]{0,63}$/;
@@ -48,8 +48,8 @@ const SQLITE_MAGIC = "SQLite format 3\u0000";
 
 function backup(): Uint8Array {
   const zip: Zippable = {
-    "etude-backup.json": new TextEncoder().encode(JSON.stringify({ etudeBackup: 1, created: new Date().toISOString() }) + "\n"),
-    "etude.db": etude.db.sql.serialize(),
+    "papertail-backup.json": new TextEncoder().encode(JSON.stringify({ papertailBackup: 1, created: new Date().toISOString() }) + "\n"),
+    "papertail.db": etude.db.sql.serialize(),
   };
   for (const [rel, data] of filesUnder(etude.mediaDir)) zip[`media/${rel}`] = [data, { level: 0 }];
   return zipSync(zip, { level: 6 });
@@ -61,10 +61,10 @@ async function restore(bytes: Uint8Array): Promise<{ media: number }> {
   try {
     files = unzipSync(bytes);
   } catch {
-    throw new Error("that file isn't a Notedrop backup (not a zip)");
+    throw new Error("that file isn't a Papertail backup (not a zip)");
   }
-  const image = files["etude.db"];
-  if (!image || new TextDecoder().decode(image.subarray(0, 16)) !== SQLITE_MAGIC) throw new Error("that file isn't a Notedrop backup (no etude.db inside)");
+  const image = files["papertail.db"];
+  if (!image || new TextDecoder().decode(image.subarray(0, 16)) !== SQLITE_MAGIC) throw new Error("that file isn't a Papertail backup (no papertail.db inside)");
   // Check it opens as a collection, and drop its sync state: this device would otherwise reuse the
   // identity of the one the backup came from.
   const { createWasmConnection, importOpfsImage } = await import("../core/sql-wasm.ts");
@@ -72,13 +72,13 @@ async function restore(bytes: Uint8Array): Promise<{ media: number }> {
   let clean: Uint8Array;
   try {
     const tables = (probe.prepare("SELECT name FROM sqlite_master WHERE type = 'table'").all() as { name: string }[]).map((r) => r.name);
-    if (!tables.includes("items") || !tables.includes("cards")) throw new Error("that backup has no Notedrop collection in it");
+    if (!tables.includes("items") || !tables.includes("cards")) throw new Error("that backup has no Papertail collection in it");
     for (const t of tables) if (t.startsWith("sync_")) probe.exec(`DELETE FROM "${t}"`);
     clean = probe.serialize!();
   } finally {
     probe.close();
   }
-  const dbPath = `${DATA}/etude.db`;
+  const dbPath = `${DATA}/papertail.db`;
   const mediaDir = etude.mediaDir as string;
   etude.close();
   etude = null;
@@ -105,7 +105,7 @@ async function boot() {
   await mountOpfs(DATA); // media, answers, agent files: mirrored to OPFS
   loadEnv();
   const { Etude } = await import("../core/engine.ts");
-  etude = await Etude.open(`${DATA}/etude.db`, { home: `${DATA}/home` });
+  etude = await Etude.open(`${DATA}/papertail.db`, { home: `${DATA}/home` });
   const { createApp } = await import("../server/app.ts");
   app = createApp(etude);
   return { ms: Math.round(performance.now() - t0) };
@@ -116,7 +116,7 @@ counts.core++;
 const ready = boot();
 
 // ------------------------------------------------- native host (phone apps)
-// The main thread answers these with the EtudeAuth plugin (native-chatgpt.ts).
+// The main thread answers these with the PapertailAuth plugin (native-chatgpt.ts).
 const nat = {
   nid: 0,
   waits: new Map<number, { resolve: (v: any) => void; reject: (e: Error) => void }>(),

@@ -636,7 +636,7 @@ function KeySetup({ provider, newcomer, apply, onDone }: { provider: "openrouter
         )}
       </Note>
       <p className="mt-3 text-[12px] leading-normal text-muted-foreground">
-        {serverless() ? "Kept only on this device, in the app's private storage." : <>Saved to <span className="font-mono">~/.etude/.env</span> as <span className="font-mono">{env}</span>, readable only by you.</>}
+        {serverless() ? "Kept only on this device, in the app's private storage." : <>Saved to <span className="font-mono">~/.papertail/.env</span> as <span className="font-mono">{env}</span>, readable only by you.</>}
       </p>
       <Spacer />
       {result?.ok ? (

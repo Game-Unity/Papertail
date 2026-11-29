@@ -535,7 +535,7 @@ test("the CLI reports ChatGPT status without a database and resolves three-word 
     stderr: (s) => (err += s),
     stdin: () => "",
     isTTY: false,
-    env: { ETUDE_HOME: home },
+    env: { PAPERTAIL_HOME: home },
   });
   assert.equal(code, 0, err);
   const body = JSON.parse(out);
@@ -578,7 +578,7 @@ test("the HTTP routes point a remote browser at the CLI", async () => {
     assert.equal(remote.status, 200);
     const body = (await remote.json()) as any;
     assert.equal(body.remote, true);
-    assert.equal(body.cli, "etude settings chatgpt login");
+    assert.equal(body.cli, "papertail settings chatgpt login");
 
     const status = await app.request("/api/chatgpt/status", { headers: { "x-forwarded-host": "127.0.0.1:4610" } });
     const st = (await status.json()) as any;
@@ -593,7 +593,7 @@ test("the HTTP routes point a remote browser at the CLI", async () => {
 // ------------------------------------------------------- phone apps (native host)
 
 /**
- * What the phone apps' EtudeAuth plugin does, in memory: HTTP that hands back the whole body as
+ * What the phone apps' PapertailAuth plugin does, in memory: HTTP that hands back the whole body as
  * text (like URLSession), a Keychain-like store, a listener whose callbacks the test pushes, and
  * a browser sheet that records the URL it was asked to open.
  */
